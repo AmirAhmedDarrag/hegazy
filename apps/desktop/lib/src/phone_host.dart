@@ -43,7 +43,8 @@ class PhoneHost extends ChangeNotifier {
         remote: remote,
       );
       await server.start();
-      if (certificate.port != server.port) {
+      // Another program may hold it today; tomorrow it is asked for again.
+      if (certificate.port == null) {
         await certificate.on(server.port).keepIn(_kept);
       }
       _server = server;

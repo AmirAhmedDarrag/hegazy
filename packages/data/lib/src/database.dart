@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
+import 'package:sqlite3/sqlite3.dart' show Database;
 
 import 'access.dart';
 import 'kinds.dart';
@@ -53,6 +54,7 @@ class Customers extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+@TableIndex(name: 'operations_by_time', columns: {#at})
 class MoneyOperations extends Table {
   TextColumn get id => text()();
   TextColumn get kind => textEnum<OperationKind>()();
@@ -73,6 +75,8 @@ class MoneyOperations extends Table {
 }
 
 @TableIndex(name: 'entries_by_account', columns: {#accountId})
+@TableIndex(name: 'entries_sum', columns: {#accountId, #amount})
+@TableIndex(name: 'entries_owed', columns: {#customerId, #amount})
 @TableIndex(name: 'entries_by_operation', columns: {#operationId})
 class MoneyEntries extends Table {
   IntColumn get id => integer().autoIncrement()();
@@ -169,6 +173,11 @@ class StockMovements extends Table {
   IntColumn get at => integer()();
   TextColumn get userId => text().references(Users, #id)();
   TextColumn get note => text().nullable()();
+
+  /// What one was bought at when goods came in, and what the item cost before
+  /// that, for taking a mistake back.
+  IntColumn get cost => integer().nullable()();
+  IntColumn get costBefore => integer().nullable()();
 
   @override
   List<String> get customConstraints => [
@@ -332,13 +341,18 @@ class HegazyDatabase extends _$HegazyDatabase {
 
   HegazyDatabase.open(File file)
     : super(
-        NativeDatabase(
-          file,
-          setup: (db) => db.execute('PRAGMA journal_mode = WAL'),
-        ),
+        // On its own isolate: a long report must not hold the screen.
+        onItsOwn
+            ? NativeDatabase.createInBackground(file, setup: _setUp)
+            : NativeDatabase(file, setup: _setUp),
       );
 
-  static const version = 8;
+  static void _setUp(Database db) => db.execute('PRAGMA journal_mode = WAL');
+
+  /// Widget tests, whose time stands still, keep it on their own isolate.
+  static var onItsOwn = true;
+
+  static const version = 9;
 
   static const drawerId = 'drawer';
   static const instapayId = 'instapay';
@@ -356,12 +370,34 @@ class HegazyDatabase extends _$HegazyDatabase {
     ).watch();
   }
 
+  var _written = 0;
+  late final _writing = tableUpdates(
+    TableUpdateQuery.onAllTables([
+      for (final t in allTables)
+        // Written whenever a phone comes by; nothing of the shop changed.
+        if (t != phones && t != phoneRequests) t,
+    ]),
+  ).listen((_) => _written++);
+
+  /// Grows whenever something of the shop was written, from the first time it
+  /// is asked.
+  int get changes {
+    _writing;
+    return _written;
+  }
+
   @override
   int get schemaVersion => version;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-    beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
+    beforeOpen: (_) async {
+      await customStatement('PRAGMA foreign_keys = ON');
+      // How much each table holds, so a year of work is still searched by the
+      // right index.
+      await customStatement('PRAGMA analysis_limit = 1000');
+      await customStatement('ANALYZE');
+    },
     onUpgrade: (m, from, _) async {
       if (from < 2) {
         // An agent was tied to one machine.
@@ -408,6 +444,16 @@ class HegazyDatabase extends _$HegazyDatabase {
       }
       // Before 7 the table was just made with it.
       if (from == 7) await m.addColumn(phones, phones.owner);
+      if (from < 9) {
+        await m.createIndex(entriesSum);
+        await m.createIndex(entriesOwed);
+        await m.createIndex(operationsByTime);
+        // Before 3 the table was just made with them.
+        if (from >= 3) {
+          await m.addColumn(stockMovements, stockMovements.cost);
+          await m.addColumn(stockMovements, stockMovements.costBefore);
+        }
+      }
     },
     onCreate: (m) async {
       await m.createAll();

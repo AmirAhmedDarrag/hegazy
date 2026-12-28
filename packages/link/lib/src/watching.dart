@@ -61,6 +61,7 @@ class ShopWatch implements ShopSource {
     this.every = const Duration(minutes: 5),
     this.patience = const Duration(seconds: 4),
     Uri Function(String file, String? resource)? address,
+    this.keepToWifi,
   }) : _address = address ?? _google;
 
   final LinkStore _store;
@@ -73,6 +74,10 @@ class ShopWatch implements ShopSource {
   /// takes its place on the screen.
   final Duration patience;
   final Uri Function(String file, String? resource) _address;
+
+  /// Android keeps the app on the Wi-Fi, where the computer is. Drive is
+  /// reached by whatever has internet, so it is let go while downloading.
+  final Future<void> Function({required bool keep})? keepToWifi;
 
   static const _remoteKey = 'watch.remote';
 
@@ -127,8 +132,8 @@ class ShopWatch implements ShopSource {
       await _then(_openCopy);
     }
     _tell();
-    unawaited(refresh());
-    _timer = Timer.periodic(every, (_) => unawaited(refresh()));
+    unawaited(_keepUp());
+    _timer = Timer.periodic(every, (_) => unawaited(_keepUp()));
   }
 
   Future<void> pair(PairingCode code, {required String name}) async {
@@ -148,7 +153,7 @@ class ShopWatch implements ShopSource {
     await _link.wake();
     final at = _copyAt;
     if (at == null || DateTime.now().difference(at) >= every) {
-      unawaited(refresh());
+      unawaited(_keepUp());
     }
   }
 
@@ -182,7 +187,9 @@ class ShopWatch implements ShopSource {
   }
 
   void _become({required bool live}) {
+    final left = _live && !live;
     _live = live;
+    if (left) unawaited(refresh());
     if (!_moved.isClosed) _moved.add(null);
     _tell();
   }
@@ -249,9 +256,22 @@ class ShopWatch implements ShopSource {
     }
   }
 
+  /// While it is connected to the computer the copy is not on the screen. It is
+  /// only kept from growing old, not downloaded at every turn.
+  Future<void> _keepUp() async {
+    final at = _copyAt;
+    if (_live &&
+        at != null &&
+        DateTime.now().difference(at) < const Duration(hours: 1)) {
+      return;
+    }
+    await refresh();
+  }
+
   /// Brings a newer copy when there is one.
   Future<void> refresh() => _fetch ??= () async {
     _tell();
+    final asked = _remote;
     try {
       _problem = await _bring();
     } catch (_) {
@@ -259,6 +279,8 @@ class ShopWatch implements ShopSource {
     }
     _fetch = null;
     _tell();
+    // Another file was named meanwhile.
+    if (!_closed && !identical(asked, _remote)) unawaited(refresh());
   }();
 
   /// The address anyone with the link may download from.
@@ -327,6 +349,7 @@ class ShopWatch implements ShopSource {
     Uri from,
   ) async {
     final http = HttpClient()..connectionTimeout = const Duration(seconds: 15);
+    await keepToWifi?.call(keep: false);
     try {
       final request = await http.getUrl(from);
       final response = await request.close().timeout(
@@ -361,6 +384,7 @@ class ShopWatch implements ShopSource {
     } on TimeoutException {
       return (sealed: null, problem: WatchProblem.offline);
     } finally {
+      await keepToWifi?.call(keep: true);
       http.close(force: true);
     }
   }

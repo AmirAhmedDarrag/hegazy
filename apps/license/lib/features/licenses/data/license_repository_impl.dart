@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
@@ -81,6 +82,11 @@ class LicenseRepositoryImpl extends BaseRepository
     return unit;
   });
 
+  final _changes = StreamController<void>.broadcast();
+
+  @override
+  Stream<void> get changes => _changes.stream;
+
   @override
   Future<Either<Failure, List<Customer>>> customers() =>
       execute(() => _customers(_unlocked));
@@ -137,6 +143,7 @@ class LicenseRepositoryImpl extends BaseRepository
               if (c.id != customer.id) c,
           ]),
         );
+        _changes.add(null);
         return customer;
       });
 

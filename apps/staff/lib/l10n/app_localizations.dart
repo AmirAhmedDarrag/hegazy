@@ -1205,6 +1205,12 @@ abstract class AppLocalizations {
   /// **'بقى جاهز'**
   String get repairBecameReady;
 
+  /// No description provided for @formEdited.
+  ///
+  /// In ar, this message translates to:
+  /// **'حد عدّل البيانات دي وانت فاتحها. ارجع وافتحها تاني'**
+  String get formEdited;
+
   /// No description provided for @repairChanged.
   ///
   /// In ar, this message translates to:

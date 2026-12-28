@@ -21,6 +21,9 @@ class FakeGoogle {
   final _uploads = <String, String>{};
   var _next = 0;
   var down = false, revoked = false, sayNo = false, full = false;
+
+  /// The account may not give files to anyone with the link.
+  var noSharing = false;
   var uploads = 0, downloads = 0;
 
   String get _here => 'http://127.0.0.1:${_server.port}';
@@ -140,8 +143,12 @@ class FakeGoogle {
       if (!files.containsKey(id)) {
         say(null, 404);
       } else if (path.endsWith('/permissions')) {
-        shared.add(id);
-        say({});
+        if (noSharing) {
+          say({'error': 'sharingNotAllowed'}, 403);
+        } else {
+          shared.add(id);
+          say({});
+        }
       } else if (request.method == 'DELETE') {
         files.remove(id);
         contents.remove(id);

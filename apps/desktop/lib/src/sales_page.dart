@@ -20,8 +20,11 @@ class SalesPage extends StatefulWidget {
     required this.stock,
     required this.book,
     required this.ledger,
+    this.shown = true,
   });
 
+  /// False while another section is open, with a sale begun here kept.
+  final bool shown;
   final SignedInUser user;
   final SaleBook sales;
   final StockBook stock;
@@ -66,7 +69,7 @@ class _SalesPageState extends State<SalesPage> {
             sizing: StackFit.expand,
             children: [
               if (sells)
-                _NewSale(page: widget, shown: !past)
+                _NewSale(page: widget, shown: !past && widget.shown)
               else
                 const SizedBox(),
               _PastSales(page: widget),
@@ -129,6 +132,16 @@ class _NewSaleState extends State<_NewSale> {
   String? _account;
   String? _problem;
   var _busy = false;
+
+  @override
+  void didUpdateWidget(_NewSale old) {
+    super.didUpdateWidget(old);
+    if (!widget.shown || old.shown) return;
+    // It can take the cursor only once it is on the screen.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _searchFocus.requestFocus();
+    });
+  }
 
   @override
   void dispose() {
@@ -267,8 +280,9 @@ class _NewSaleState extends State<_NewSale> {
       _problem = null;
     });
     final page = widget.page;
+    final sold = [..._lines];
     final lines = [
-      for (final l in _lines)
+      for (final l in sold)
         SaleLine(
           productId: l.item.id,
           pieceId: l.piece?.id,
@@ -287,9 +301,13 @@ class _NewSaleState extends State<_NewSale> {
           : await page.sales.sell(lines, accountId: account!);
       final sale = await page.sales.sale(id);
       if (!mounted) return;
-      final sold = [..._lines];
       setState(() {
-        _lines.clear();
+        // What was scanned meanwhile is the next customer's.
+        for (final (i, line) in sold.indexed) {
+          final more = line.quantity - lines[i].quantity;
+          _lines.remove(line);
+          if (more > 0) _lines.add(_CartLine(line.item)..quantity = more);
+        }
         _customer.clear();
         _pay = _Pay.cash;
         _account = null;
@@ -423,74 +441,86 @@ class _NewSaleState extends State<_NewSale> {
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: HColors.rule),
                 ),
-                child: Row(
-                  spacing: 10,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l.item.name,
-                            style: const TextStyle(fontWeight: FontWeight.w600),
-                          ),
-                          if (l.piece case final piece?)
-                            Text(
-                              piece.serial,
-                              textDirection: TextDirection.ltr,
-                              style: const TextStyle(color: HColors.muted),
-                            ),
-                        ],
-                      ),
-                    ),
-                    if (l.piece == null) ...[
-                      IconButton(
-                        tooltip: 'قلّل',
-                        icon: const Icon(Icons.remove),
-                        onPressed: l.quantity == 1
-                            ? null
-                            : () => setState(() => l.quantity--),
-                      ),
-                      Text(
-                        '${l.quantity}',
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                      IconButton(
-                        tooltip: 'زوّد',
-                        icon: const Icon(Icons.add),
-                        onPressed: () => _take(l.item.id),
-                      ),
-                    ],
-                    SizedBox(
-                      width: 110,
-                      child: TextField(
-                        controller: l.price,
-                        textDirection: TextDirection.ltr,
-                        textAlign: TextAlign.end,
-                        onChanged: (_) => setState(() => _problem = null),
-                        decoration: const InputDecoration(
-                          labelText: 'السعر',
-                          isDense: true,
-                        ),
-                      ),
-                    ),
-                    SizedBox(
-                      width: 70,
-                      child: Align(
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: Amount(l.total),
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: 'شيل',
-                      icon: const Icon(Icons.close),
-                      onPressed: () => _remove(l),
-                    ),
-                  ],
+                child: LayoutBuilder(
+                  builder: (context, space) => _cartLine(
+                    l,
+                    // On a small screen the name has its own line.
+                    narrow: space.maxWidth < 520,
+                  ),
                 ),
               ),
           ],
         );
+
+  Widget _cartLine(_CartLine l, {required bool narrow}) {
+    final name = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l.item.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+        if (l.piece case final piece?)
+          Text(
+            piece.serial,
+            textDirection: TextDirection.ltr,
+            style: const TextStyle(color: HColors.muted),
+          ),
+      ],
+    );
+    final row = Row(
+      spacing: narrow ? 4 : 10,
+      children: [
+        narrow ? const Spacer() : Expanded(child: name),
+        if (l.piece == null) ...[
+          IconButton(
+            tooltip: 'قلّل',
+            icon: const Icon(Icons.remove),
+            onPressed: l.quantity == 1
+                ? null
+                : () => setState(() => l.quantity--),
+          ),
+          Text(
+            '${l.quantity}',
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+          IconButton(
+            tooltip: 'زوّد',
+            icon: const Icon(Icons.add),
+            onPressed: () => _take(l.item.id),
+          ),
+        ],
+        SizedBox(
+          width: narrow ? 90 : 110,
+          child: TextField(
+            controller: l.price,
+            textDirection: TextDirection.ltr,
+            textAlign: TextAlign.end,
+            onChanged: (_) => setState(() => _problem = null),
+            decoration: const InputDecoration(
+              labelText: 'السعر',
+              isDense: true,
+            ),
+          ),
+        ),
+        SizedBox(
+          width: 70,
+          child: Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: Amount(l.total),
+          ),
+        ),
+        IconButton(
+          tooltip: 'شيل',
+          icon: const Icon(Icons.close),
+          onPressed: () => _remove(l),
+        ),
+      ],
+    );
+    if (!narrow) return row;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 6,
+      children: [name, row],
+    );
+  }
 
   Widget _payment(List<Account> all) {
     final user = widget.page.user;
@@ -613,8 +643,11 @@ class _PastSalesState extends State<_PastSales> {
   late var _sales = widget.page.sales.watchSales();
   String? _chosen;
 
-  void _open(Widget dialog) =>
-      showDialog<void>(context: context, builder: (_) => dialog);
+  void _open(Widget dialog) => showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => dialog,
+  );
 
   @override
   Widget build(BuildContext context) => StreamBuilder(
@@ -795,7 +828,7 @@ class _SaleTile extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(10),
         side: BorderSide(
-          color: chosen ? HColors.action : HColors.rule,
+          color: chosen ? Theme.of(context).colorScheme.primary : HColors.rule,
           width: chosen ? 2 : 1,
         ),
       ),

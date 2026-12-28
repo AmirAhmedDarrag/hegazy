@@ -637,6 +637,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get repairBecameReady => 'Now ready';
 
   @override
+  String get formEdited =>
+      'Someone edited this while you had it open. Go back and open it again';
+
+  @override
   String get repairChanged => 'What is left changed. Check it and try again';
 
   @override

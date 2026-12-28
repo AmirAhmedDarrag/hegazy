@@ -114,9 +114,13 @@ class ReportBook {
       // One moment for all the figures.
       _db.transaction(() async {
         await _users.require(userId, Permission.profitView);
-        final since = from ?? await _lastClosing();
+        final last = from == null ? await _lastClosing() : null;
+        final since = from ?? last?.at;
+        // The open day goes by order, as closing does: the clock may have been
+        // put back since.
+        final within = last == null ? _within : _afterLast;
         final range = [
-          Variable(since?.millisecondsSinceEpoch ?? 0),
+          Variable(last?.row ?? since?.millisecondsSinceEpoch ?? 0),
           Variable(to?.millisecondsSinceEpoch),
         ];
         final days = <DateTime, ({int sales, int transfers, int repairs})>{};
@@ -147,7 +151,7 @@ JOIN (SELECT sale_id, sum(quantity * price) AS money,
     sum(quantity * (price - ifnull(cost, price))) AS profit,
     sum(CASE WHEN cost IS NULL THEN quantity ELSE 0 END) AS unknown
   FROM sale_items GROUP BY sale_id) i ON i.sale_id = s.id
-WHERE $_within GROUP BY day''', variables: range).get()) {
+WHERE $within GROUP BY day''', variables: range).get()) {
           count += r.read<int>('count');
           sold += r.read<int>('sold');
           returned += r.read<int>('returned');
@@ -173,7 +177,7 @@ LEFT JOIN money_operations c ON c.id = o.cancels
 JOIN money_entries m ON m.operation_id = o.id
 JOIN accounts a ON a.id = m.account_id
   AND a.kind IN ('line', 'instapay', 'machine')
-WHERE ifnull(c.kind, o.kind) IN ($earning) AND $_within
+WHERE ifnull(c.kind, o.kind) IN ($earning) AND $within
 GROUP BY day, a.id ORDER BY a.rowid''', variables: range).get()) {
           final id = r.read<String>('id');
           final before = accounts[id];
@@ -195,7 +199,7 @@ FROM money_operations o
 LEFT JOIN money_operations c ON c.id = o.cancels
 JOIN money_entries e ON e.operation_id = o.id
 WHERE ifnull(c.kind, o.kind) IN ('repairPayment', 'repairRefund', 'cashIn',
-  'cashOut', 'goodsPurchase', 'adjustment') AND $_within
+  'cashOut', 'goodsPurchase', 'adjustment') AND $within
 GROUP BY day, ifnull(c.kind, o.kind)''', variables: range).get()) {
           final kind = OperationKind.values.byName(r.read('kind'));
           final amount = r.read<int>('n');
@@ -308,17 +312,25 @@ GROUP BY day''',
 
   static const _day = "date(o.at / 1000, 'unixepoch', 'localtime')";
   static const _within = 'o.at >= ?1 AND (?2 IS NULL OR o.at < ?2)';
+  static const _afterLast = 'o.rowid > ?1 AND ?2 IS NULL';
   static const _sign = '(CASE WHEN o.cancels IS NULL THEN 1 ELSE -1 END)';
 
-  /// Just after it: the differences it found belong to the day it closed.
-  Future<DateTime?> _lastClosing() async {
+  /// Just after it, and the last operation it closed: the differences it found
+  /// belong to the day it closed.
+  Future<({DateTime at, int row})?> _lastClosing() async {
     final last = await _db
         .customSelect(
-          'SELECT at FROM day_closings ORDER BY through_entry DESC LIMIT 1',
+          'SELECT d.at, o.rowid AS row FROM day_closings d '
+          'JOIN money_entries e ON e.id = d.through_entry '
+          'JOIN money_operations o ON o.id = e.operation_id '
+          'ORDER BY d.through_entry DESC LIMIT 1',
         )
         .getSingleOrNull();
     return last == null
         ? null
-        : DateTime.fromMillisecondsSinceEpoch(last.read<int>('at') + 1);
+        : (
+            at: DateTime.fromMillisecondsSinceEpoch(last.read<int>('at') + 1),
+            row: last.read<int>('row'),
+          );
   }
 }

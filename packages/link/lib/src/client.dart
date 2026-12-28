@@ -33,10 +33,19 @@ enum LinkStage {
 }
 
 class LinkState {
-  const LinkState(this.stage, {this.shop = '', this.user, this.locked = false});
+  const LinkState(
+    this.stage, {
+    this.shop = '',
+    this.color,
+    this.user,
+    this.locked = false,
+  });
 
   final LinkStage stage;
   final String shop;
+
+  /// The colour the shop chose, as ARGB.
+  final int? color;
 
   /// Who is signed in, as last heard from the computer.
   final SignedInUser? user;
@@ -49,11 +58,14 @@ class LinkState {
   LinkState _with({LinkStage? stage, String? shop, bool? locked}) => LinkState(
     stage ?? this.stage,
     shop: shop ?? this.shop,
+    color: color,
     user: user,
     locked: locked ?? this.locked,
   );
   LinkState _of(SignedInUser? user) =>
-      LinkState(stage, shop: shop, user: user, locked: locked);
+      LinkState(stage, shop: shop, color: color, user: user, locked: locked);
+  LinkState _named(String shop, int? color) =>
+      LinkState(stage, shop: shop, color: color, user: user, locked: locked);
 }
 
 /// What became of an operation whose answer was lost with the connection.
@@ -127,7 +139,13 @@ class ShopLink implements ShopSource {
       _pending = _Pending(json['id']! as String, json['what']! as String)
         ..waited = false;
     }
-    _become(LinkState(LinkStage.searching, shop: _pairing!.shop));
+    _become(
+      LinkState(
+        LinkStage.searching,
+        shop: _pairing!.shop,
+        color: _pairing!.color,
+      ),
+    );
     unawaited(_stay(++_turn));
   }
 
@@ -219,7 +237,13 @@ class ShopLink implements ShopSource {
           line.close();
           if (turn != _turn) return;
           if (e.problem == LinkProblem.cancelled) {
-            return _become(LinkState(LinkStage.cancelled, shop: pairing.shop));
+            return _become(
+              LinkState(
+                LinkStage.cancelled,
+                shop: pairing.shop,
+                color: pairing.color,
+              ),
+            );
           }
           if (e.problem == LinkProblem.versions) {
             return _become(_state._with(stage: LinkStage.versions));
@@ -248,12 +272,17 @@ class ShopLink implements ShopSource {
       'secret': pairing.secret,
     }, wait: answerWait) as Json;
     final shop = hello['shop']! as String;
-    if (pairing.hosts.first != line.host || pairing.shop != shop) {
-      _pairing = pairing.at([
-        line.host,
-        ...pairing.hosts.where((h) => h != line.host).take(5),
-      ], shop: shop);
-      await _store.write(_pairingKey, jsonEncode(_pairing!.toJson()));
+    final color = hello['color'] as int?;
+    if (pairing.hosts.first != line.host ||
+        pairing.shop != shop ||
+        pairing.color != color) {
+      await _keep(
+        pairing.at(
+          [line.host, ...pairing.hosts.where((h) => h != line.host).take(5)],
+          shop: shop,
+          color: color,
+        ),
+      );
     }
     await _settle(line);
     _line = line;
@@ -262,6 +291,7 @@ class ShopLink implements ShopSource {
       LinkState(
         LinkStage.online,
         shop: shop,
+        color: color,
         user: switch (hello['user']) {
           final Json user => userFromJson(user),
           _ => null,
@@ -272,11 +302,21 @@ class ShopLink implements ShopSource {
     _followAll();
   }
 
+  Future<void> _keep(Pairing pairing) {
+    _pairing = pairing;
+    return _store.write(_pairingKey, jsonEncode(pairing.toJson()));
+  }
+
   void _heard(_Line line, Json event) {
     if (line != _line) return;
     switch (event['event']) {
       case 'user':
         _become(_state._of(userFromJson(event['user']! as Json)));
+      case 'shop':
+        final shop = event['shop']! as String, color = event['color'] as int?;
+        final pairing = _pairing!;
+        unawaited(_keep(pairing.at(pairing.hosts, shop: shop, color: color)));
+        _become(_state._named(shop, color));
       case 'remote':
         onRemote?.call(event['remote'] as Json?);
       case 'signedOut':
@@ -287,7 +327,13 @@ class ShopLink implements ShopSource {
         _become(_state._with(locked: false));
         _followAll();
       case 'cancelled':
-        _become(LinkState(LinkStage.cancelled, shop: _state.shop));
+        _become(
+          LinkState(
+            LinkStage.cancelled,
+            shop: _state.shop,
+            color: _state.color,
+          ),
+        );
     }
   }
 
@@ -305,11 +351,17 @@ class ShopLink implements ShopSource {
     return _reach(found, pairing.port, pairing.fingerprint);
   }
 
+  /// Another program may hold the computer's usual port, so the others it
+  /// takes are tried as well.
   static Future<_Line?> _reach(List<String> hosts, int port, String trusted) {
     if (hosts.isEmpty) return Future.value();
+    final ports = {port, ...PairingCode.ports};
     final first = Completer<_Line?>();
-    var left = hosts.length;
-    for (final host in hosts) {
+    var left = hosts.length * ports.length;
+    for (final (host, port) in [
+      for (final h in hosts)
+        for (final p in ports) (h, p),
+    ]) {
       _Line.to(
         host,
         port,

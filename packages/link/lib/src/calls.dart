@@ -216,6 +216,15 @@ final writes = <String, Future<Object?> Function(Books, Json)>{
     price: a['price']! as int,
     barcode: a['barcode'] as String?,
     cost: a['cost'] as int?,
+    seen: switch (a['seen']) {
+      final Json seen => (
+        name: seen['name']! as String,
+        price: seen['price']! as int,
+        barcode: seen['barcode'] as String?,
+        cost: seen['cost'] as int?,
+      ),
+      _ => null,
+    },
   ),
   'stopItem': (b, a) =>
       b.stock.setActive(a['id']! as String, active: a['active']! as bool),
@@ -238,6 +247,10 @@ final writes = <String, Future<Object?> Function(Books, Json)>{
   'editRepair': (b, a) => b.repairs.edit(
     a['id']! as String,
     repairDetailsFromJson(a['details']! as Json),
+    seen: switch (a['seen']) {
+      final Json seen => repairDetailsFromJson(seen),
+      _ => null,
+    },
   ),
   'repairReady': (b, a) =>
       b.repairs.setReady(a['id']! as String, ready: a['ready']! as bool),

@@ -5,6 +5,9 @@ const linkVersion = 1;
 
 /// What the computer's QR holds. [token] works once, for a few minutes.
 class PairingCode {
+  /// Where the computer listens: the first of these that is free.
+  static const ports = [47815, 47816, 47817, 47818, 47819];
+
   const PairingCode({
     required this.hosts,
     required this.port,
@@ -65,6 +68,7 @@ class Pairing {
     required this.phoneId,
     required this.secret,
     required this.shop,
+    this.color,
   });
 
   factory Pairing.fromJson(Map<String, Object?> json) => Pairing(
@@ -74,20 +78,26 @@ class Pairing {
     phoneId: json['phoneId']! as String,
     secret: json['secret']! as String,
     shop: json['shop']! as String,
+    color: json['color'] as int?,
   );
 
   final List<String> hosts;
   final int port;
   final String fingerprint, phoneId, secret, shop;
 
-  Pairing at(List<String> hosts, {String? shop}) => Pairing(
-    hosts: hosts,
-    port: port,
-    fingerprint: fingerprint,
-    phoneId: phoneId,
-    secret: secret,
-    shop: shop ?? this.shop,
-  );
+  /// The shop's own colour, as ARGB.
+  final int? color;
+
+  Pairing at(List<String> hosts, {required String shop, required int? color}) =>
+      Pairing(
+        hosts: hosts,
+        port: port,
+        fingerprint: fingerprint,
+        phoneId: phoneId,
+        secret: secret,
+        shop: shop,
+        color: color,
+      );
 
   Map<String, Object?> toJson() => {
     'hosts': hosts,
@@ -96,5 +106,6 @@ class Pairing {
     'phoneId': phoneId,
     'secret': secret,
     'shop': shop,
+    'color': ?color,
   };
 }

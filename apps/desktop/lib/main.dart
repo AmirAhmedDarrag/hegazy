@@ -199,7 +199,12 @@ class _HegazyAppState extends State<HegazyApp> {
   }
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: _shop,
+    builder: (context, shop, _) => _app(ShopColor.of(shop.color)),
+  );
+
+  Widget _app(ShopColor color) => MaterialApp(
     title: 'حجازي',
     debugShowCheckedModeBanner: false,
     navigatorKey: _navigator,
@@ -208,7 +213,7 @@ class _HegazyAppState extends State<HegazyApp> {
       notifier: _shop,
       child: LicenseScope(notifier: widget.licensing, child: child!),
     ),
-    theme: hegazyTheme(),
+    theme: hegazyTheme(color),
     locale: const Locale('ar'),
     supportedLocales: const [Locale('ar')],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,

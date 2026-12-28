@@ -33,18 +33,19 @@ class MovementsCubit extends ShopCubit {
   /// One may be in several: a service on credit is under its machine and under
   /// credit.
   static Map<String, int> _groupsOf(RecordedOperation o) => {
-    if (o.kind == OperationKind.cardWithdrawal) l10n.groupCard: 4,
-    if (o.kind == OperationKind.cashIn || o.kind == OperationKind.cashOut)
+    if (o.about == OperationKind.cardWithdrawal) l10n.groupCard: 4,
+    if (o.about == OperationKind.cashIn || o.about == OperationKind.cashOut)
       l10n.sectionCash: 7,
-    if (o.kind == OperationKind.sale || o.kind == OperationKind.saleReturn) ...{
+    if (o.about == OperationKind.sale ||
+        o.about == OperationKind.saleReturn) ...{
       l10n.sectionSales: 8,
       if (o.entries.any((e) => e.kind == AccountKind.machine))
         l10n.groupCard: 4,
     },
-    if (o.kind == OperationKind.repairPayment ||
-        o.kind == OperationKind.repairRefund)
+    if (o.about == OperationKind.repairPayment ||
+        o.about == OperationKind.repairRefund)
       l10n.sectionRepairs: 9,
-    if (o.kind == OperationKind.goodsPurchase) l10n.groupGoods: 10,
+    if (o.about == OperationKind.goodsPurchase) l10n.groupGoods: 10,
     for (final e in o.entries)
       ...switch (e.kind) {
         AccountKind.drawer => {l10n.groupDrawer: 0},

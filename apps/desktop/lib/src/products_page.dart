@@ -97,6 +97,7 @@ class _ProductsPageState extends State<ProductsPage> {
   Future<void> _add() async {
     final id = await showDialog<String>(
       context: context,
+      barrierDismissible: false,
       builder: (_) => AddProductDialog(stock: widget.stock),
     );
     if (id != null && mounted) _choose(id);
@@ -238,7 +239,7 @@ class _ItemTile extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(10),
         side: BorderSide(
-          color: chosen ? HColors.action : HColors.rule,
+          color: chosen ? Theme.of(context).colorScheme.primary : HColors.rule,
           width: chosen ? 2 : 1,
         ),
       ),
@@ -281,8 +282,11 @@ class _Details extends StatelessWidget {
   Widget build(BuildContext context) {
     final item = details.item;
     final records = user.can(Permission.productsRecord);
-    void open(Widget dialog) =>
-        showDialog<void>(context: context, builder: (_) => dialog);
+    void open(Widget dialog) => showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => dialog,
+    );
     void label({String? serial}) {
       if (!BarcodeStrip.fits(
         serial ?? item.barcode!,
@@ -400,7 +404,9 @@ class _Details extends StatelessWidget {
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
-                        color: p.id == piece ? HColors.action : HColors.rule,
+                        color: p.id == piece
+                            ? Theme.of(context).colorScheme.primary
+                            : HColors.rule,
                         width: p.id == piece ? 2 : 1,
                       ),
                     ),

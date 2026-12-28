@@ -50,8 +50,6 @@ class PhoneServer {
   final PhoneBook _phones;
   final DateTime Function() _clock;
 
-  static const firstPort = 47815, _ports = 5;
-
   /// Connections that have not said who they are.
   static const _strangers = 16;
 
@@ -59,6 +57,10 @@ class PhoneServer {
   StreamSubscription<void>? _changes;
   final _connections = <_Connection>{};
   ({String token, DateTime until, bool owner, void Function() used})? _pairing;
+
+  /// The shop's name and colour, as phones were last told.
+  StreamSubscription<ShopSettings>? _shop;
+  (String, int?)? _named;
 
   /// What is being recorded now, by request, whichever connection asked.
   final _running = <String, Future<void>>{};
@@ -69,10 +71,7 @@ class PhoneServer {
   Future<void> start({InternetAddress? address, int? at}) async {
     final ports = at != null
         ? [at]
-        : {
-            ?certificate.port,
-            for (var i = 0; i < _ports; i++) firstPort + i,
-          }.toList();
+        : {?certificate.port, ...PairingCode.ports}.toList();
     for (final port in ports) {
       try {
         _http = await HttpServer.bindSecure(
@@ -91,11 +90,21 @@ class PhoneServer {
         unawaited(c.lookAgain());
       }
     }, onError: (_) {});
+    _shop = ShopBook(_db).watch().listen((shop) {
+      final now = (shop.name, shop.color);
+      if (now == _named) return;
+      _named = now;
+      for (final c in [..._connections]) {
+        if (c.phoneId == null) continue;
+        c._send({'event': 'shop', 'shop': shop.name, 'color': ?shop.color});
+      }
+    }, onError: (_) {});
   }
 
   Future<void> stop() async {
     _pairing = null;
     await _changes?.cancel();
+    await _shop?.cancel();
     final all = [..._connections];
     await Future.wait([for (final c in all) c.close()]);
     await _http?.close(force: true);
@@ -407,6 +416,7 @@ class _Connection {
     final shop = await ShopBook(_server._db).watch().first;
     return {
       'shop': shop.name,
+      'color': ?shop.color,
       'locked': !_open,
       if (_user case final user?) 'user': userToJson(user),
       if (_owner) 'remote': _server.remote?.call(),

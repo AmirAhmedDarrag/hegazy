@@ -12,6 +12,7 @@ class ShopSettings {
     this.address = '',
     this.footer = '',
     this.logo,
+    this.color,
     this.invoicePrinter,
     this.invoiceWidth = 80,
     this.invoiceDriverPaper = false,
@@ -32,6 +33,7 @@ class ShopSettings {
       address: text('address'),
       footer: text('footer'),
       logo: some('logo') == null ? null : base64Decode(text('logo')),
+      color: int.tryParse(text('color')),
       invoicePrinter: some('invoicePrinter'),
       invoiceWidth: number('invoiceWidth', 80),
       invoiceDriverPaper: some('invoiceDriverPaper') != null,
@@ -48,6 +50,9 @@ class ShopSettings {
   /// A picture file, small enough to be kept with the shop's data. Null when
   /// the shop has none.
   final Uint8List? logo;
+
+  /// Of the program, as ARGB. Null until the shop chooses one.
+  final int? color;
 
   /// The system's name of a printer. Null asks each time.
   final String? invoicePrinter, labelPrinter;
@@ -69,6 +74,7 @@ class ShopSettings {
     'address': address.trim(),
     'footer': footer.trim(),
     'logo': logo == null ? '' : base64Encode(logo!),
+    'color': color == null ? '' : '$color',
     'invoicePrinter': invoicePrinter ?? '',
     'invoiceWidth': '$invoiceWidth',
     'invoiceDriverPaper': invoiceDriverPaper ? '1' : '',

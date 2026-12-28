@@ -141,11 +141,18 @@ class _AppWithLocale extends StatelessWidget {
       selector: (state) => state.locale,
       builder: (context, locale) {
         AppL10n.setCurrent(lookupAppLocalizations(locale));
+        final shop = context.select((SessionCubit s) {
+          final state = s.state;
+          return switch (state.link.color) {
+            final color? => Color(color),
+            null => null,
+          };
+        });
         return MaterialApp.router(
           title: EnvConfig.appName,
           debugShowCheckedModeBanner: EnvConfig.isDev,
-          theme: AppTheme.light(locale),
-          darkTheme: AppTheme.dark(locale),
+          theme: AppTheme.light(locale, shop: shop),
+          darkTheme: AppTheme.dark(locale, shop: shop),
           themeMode: themeMode,
           locale: locale,
           supportedLocales: AppLocalizations.supportedLocales,

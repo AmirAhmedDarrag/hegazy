@@ -1,15 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'colors.dart';
+import 'shop_color.dart';
 
-ThemeData hegazyTheme() {
+ThemeData hegazyTheme([ShopColor color = ShopColor.blue]) {
   const family = 'packages/hegazy_design/IBMPlexSansArabic';
   final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(10));
   const button = Size(64, 46);
   return ThemeData(
     fontFamily: family,
-    colorScheme: ColorScheme.fromSeed(seedColor: HColors.action).copyWith(
-      primary: HColors.action,
+    colorScheme: ColorScheme.fromSeed(seedColor: color.action).copyWith(
+      primary: color.action,
+      // The side menu, and messages over the page.
+      inverseSurface: color.side,
+      onInverseSurface: Colors.white,
       onPrimary: Colors.white,
       surface: HColors.surface,
       onSurface: HColors.text,

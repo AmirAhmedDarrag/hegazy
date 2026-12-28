@@ -217,4 +217,21 @@ void main() {
     await expectLater(other.repair(id), denies(Permission.repairsView));
     await expectLater(other.find('1'), denies(Permission.repairsView));
   });
+
+  test('two who edit one repair do not undo each other', () async {
+    final id = await repairs.receive(screen());
+    final seen = (await repairs.repair(id)).details;
+    await repairs.edit(id, screen(cost: 600), seen: seen);
+    await expectLater(
+      repairs.edit(id, screen(customer: 'محمود'), seen: seen),
+      refusesRepair(RepairProblem.edited),
+    );
+    expect((await repairs.repair(id)).details.cost, p(600));
+  });
+
+  test('the repair with the number searched for comes first', () async {
+    final first = await repairs.receive(screen());
+    await repairs.receive(screen());
+    expect((await repairs.repairs(search: '1')).first.id, first);
+  });
 }

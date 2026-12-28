@@ -10,6 +10,7 @@ import 'package:hegazy_link/server.dart';
 import 'phone_host.dart';
 import 'reset_form.dart';
 import 'shell.dart';
+import 'shop_look.dart';
 import 'user_form.dart';
 
 /// Nothing of the program shows until someone has signed in.
@@ -51,6 +52,13 @@ class _GateState extends State<Gate> {
   @override
   Widget build(BuildContext context) {
     final user = _user;
+    if (user != null && _settingUp) {
+      return ShopSetup(
+        shop: ShopBook(widget.db),
+        admin: user,
+        onDone: () => setState(() => _settingUp = false),
+      );
+    }
     if (user != null) {
       return StreamBuilder(
         key: ValueKey(user.id),
@@ -107,7 +115,7 @@ class _GateState extends State<Gate> {
                   name: name,
                   password: password,
                 );
-                _made = true;
+                _made = _settingUp = true;
                 _enter(admin);
               },
             ),
@@ -151,6 +159,9 @@ class _GateState extends State<Gate> {
   }
 
   var _forgot = false;
+
+  /// The admin was just made, and says what the shop is called.
+  var _settingUp = false;
 
   /// The admin was made since the program opened.
   var _made = false;

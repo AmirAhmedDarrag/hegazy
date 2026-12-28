@@ -1,7 +1,5 @@
 import 'dart:typed_data';
-import 'dart:ui' as ui;
 
-import 'package:file_selector/file_selector.dart';
 import 'package:hegazy_data/hegazy_data.dart';
 import 'package:hegazy_design/hegazy_design.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,52 +11,9 @@ import 'money_page.dart';
 import 'paper_dialog.dart';
 import 'paper_head.dart';
 import 'printer.dart';
+import 'shop_look.dart';
 import 'shop_scope.dart';
 import 'words.dart';
-
-/// Asks for a picture file. Tests put their own in its place.
-Future<Uint8List?> Function() choosePicture = () async {
-  final file = await openFile(
-    acceptedTypeGroups: const [
-      XTypeGroup(
-        label: 'صور',
-        extensions: ['png', 'jpg', 'jpeg'],
-        uniformTypeIdentifiers: ['public.png', 'public.jpeg'],
-      ),
-    ],
-  );
-  return file?.readAsBytes();
-};
-
-/// [file] no larger than paper needs, on white.
-Future<Uint8List> _smallPicture(Uint8List file) async {
-  const most = 720.0;
-  final codec = await ui.instantiateImageCodec(file);
-  final whole = (await codec.getNextFrame()).image;
-  codec.dispose();
-  final scale = [
-    1.0,
-    most / whole.width,
-    most / whole.height,
-  ].reduce((a, b) => a < b ? a : b);
-  final width = (whole.width * scale).ceil();
-  final height = (whole.height * scale).ceil();
-  final area = Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble());
-  final recorder = ui.PictureRecorder();
-  Canvas(recorder)
-    ..drawRect(area, Paint()..color = Colors.white)
-    ..drawImageRect(
-      whole,
-      Rect.fromLTWH(0, 0, whole.width.toDouble(), whole.height.toDouble()),
-      area,
-      Paint()..filterQuality = FilterQuality.high,
-    );
-  final small = await recorder.endRecording().toImage(width, height);
-  final png = await small.toByteData(format: ui.ImageByteFormat.png);
-  whole.dispose();
-  small.dispose();
-  return png!.buffer.asUint8List();
-}
 
 /// The admin's page: what the shop's papers say, and which printers print them.
 class PrintingPage extends StatefulWidget {
@@ -81,6 +36,7 @@ class _PrintingPageState extends State<PrintingPage> {
   late Future<List<Printer>> _printers = _look();
   String? _invoicePrinter, _labelPrinter, _problem;
   Uint8List? _logo;
+  var _color = ShopColor.blue;
   var _invoiceWidth = 80;
   var _invoiceDriver = false, _labelDriver = false;
   var _filled = false, _busy = false;
@@ -105,6 +61,7 @@ class _PrintingPageState extends State<PrintingPage> {
     _address.text = kept.address;
     _footer.text = kept.footer;
     _logo = kept.logo;
+    _color = ShopColor.of(kept.color);
     _invoicePrinter = kept.invoicePrinter;
     _invoiceWidth = kept.invoiceWidth;
     _invoiceDriver = kept.invoiceDriverPaper;
@@ -144,6 +101,7 @@ class _PrintingPageState extends State<PrintingPage> {
       address: _address.text,
       footer: _footer.text,
       logo: _logo,
+      color: _color.action.toARGB32(),
       invoicePrinter: _invoicePrinter,
       invoiceWidth: _invoiceWidth,
       invoiceDriverPaper: _invoiceDriver,
@@ -162,19 +120,6 @@ class _PrintingPageState extends State<PrintingPage> {
       ),
       labelDriverPaper: _labelDriver,
     );
-  }
-
-  Future<void> _chooseLogo() async {
-    String? problem;
-    try {
-      final file = await choosePicture();
-      if (file == null) return;
-      _logo = await _smallPicture(file);
-    } catch (error) {
-      debugPrint('The logo was not read: $error');
-      problem = 'الملف ده مش صورة. اختار صورة PNG أو JPG';
-    }
-    if (mounted) setState(() => _problem = problem);
   }
 
   Future<void> _save() async {
@@ -242,33 +187,11 @@ class _PrintingPageState extends State<PrintingPage> {
       spacing: 16,
       children: [
         PageCard(
-          title: 'بيانات المحل على الفواتير والملصقات',
+          title: 'بيانات المحل',
           children: [
-            Row(
-              spacing: 12,
-              children: [
-                if (_logo case final logo?)
-                  ShopLogo(logo, height: 56, width: 120),
-                OutlinedButton.icon(
-                  onPressed: _chooseLogo,
-                  icon: const Icon(Icons.image_outlined),
-                  label: Text(
-                    _logo == null ? 'اختار لوجو المحل' : 'غيّر اللوجو',
-                  ),
-                ),
-                if (_logo != null)
-                  TextButton(
-                    onPressed: () => setState(() => _logo = null),
-                    child: const Text('شيل اللوجو'),
-                  )
-                else
-                  const Expanded(
-                    child: Text(
-                      'صورة PNG أو JPG. اللوجو الغامق على خلفية بيضا بيطلع أوضح',
-                      style: TextStyle(color: HColors.muted),
-                    ),
-                  ),
-              ],
+            ShopLogoField(
+              logo: _logo,
+              onChosen: (logo) => setState(() => _logo = logo),
             ),
             Row(
               spacing: 12,
@@ -279,6 +202,10 @@ class _PrintingPageState extends State<PrintingPage> {
             ),
             _text(_address, 'العنوان'),
             _text(_footer, 'كلام آخر الفاتورة (زي مدة الاسترجاع)', lines: 2),
+            ShopColorField(
+              chosen: _color,
+              onChosen: (c) => setState(() => _color = c),
+            ),
           ],
         ),
         FutureBuilder(

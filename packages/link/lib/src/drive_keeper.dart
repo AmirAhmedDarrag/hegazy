@@ -20,6 +20,10 @@ class _Kept {
       watchKey = json['watchKey'] as String?,
       watchId = json['watchId'] as String?,
       resource = json['resource'] as String?,
+      shared = json['shared'] as bool? ?? json['watchId'] != null,
+      renewing = json['renewing'] as bool? ?? false,
+      backupId = json['backupId'] as String?,
+      backupName = json['backupName'] as String?,
       watched = _time(json['watched']),
       backedUp = _time(json['backedUp']),
       doomed = [for (final d in json['doomed'] as List? ?? []) d as String];
@@ -28,6 +32,16 @@ class _Kept {
       at == null ? null : DateTime.fromMillisecondsSinceEpoch(at as int);
 
   String? refresh, code, watchKey, watchId, resource;
+
+  /// Whether the owner's phone may read the watching file.
+  bool shared;
+
+  /// A phone was cancelled, and what it knows still has to be changed.
+  bool renewing;
+
+  /// The day's copy this computer made. One that another computer made is never
+  /// written over.
+  String? backupId, backupName;
   String email;
   DateTime? watched, backedUp;
 
@@ -41,6 +55,10 @@ class _Kept {
     'watchKey': watchKey,
     'watchId': watchId,
     'resource': resource,
+    'shared': shared,
+    'renewing': renewing,
+    'backupId': backupId,
+    'backupName': backupName,
     'watched': watched?.millisecondsSinceEpoch,
     'backedUp': backedUp?.millisecondsSinceEpoch,
     'doomed': doomed,
@@ -82,6 +100,10 @@ class DriveKeeper {
   Timer? _timer;
   Future<void> _work = Future.value();
   int? _watchSeen, _backupSeen;
+
+  /// How large the watching copy was, and when it was last sent.
+  var _watchSize = 0;
+  DateTime? _watchSent;
   DriveProblem? _problem;
   var _closed = false;
 
@@ -99,7 +121,8 @@ class DriveKeeper {
   String? get recoveryCode => _kept.code;
 
   /// What the owner's phone needs to watch from outside.
-  Json? get remote => _kept.watchId == null || !isConnected
+  Json? get remote =>
+      _kept.watchId == null || !_kept.shared || _kept.renewing || !isConnected
       ? null
       : {
           'file': _kept.watchId,
@@ -135,11 +158,13 @@ class DriveKeeper {
     _phones = phones;
     // Another database may stand where the last one was.
     _watchSeen = _backupSeen = null;
+    // The program was closed before it was done.
+    if (_kept.renewing) await _renew();
     if (_kept.refresh case final refresh? when client.isSetUp) {
       _drive ??= GoogleDrive(client, refresh);
     }
     _timer?.cancel();
-    _timer = Timer.periodic(every, (_) => unawaited(sendNow()));
+    _timer = Timer.periodic(every, (_) => unawaited(_send(asked: false)));
     unawaited(sendNow());
     _tell();
   });
@@ -163,7 +188,12 @@ class DriveKeeper {
     await _changes.close();
   }
 
-  Future<void> _save() async {
+  Future<void> _saving = Future.value();
+
+  Future<void> _save() =>
+      _saving = _saving.then((_) => _write(), onError: (_) => _write());
+
+  Future<void> _write() async {
     final part = File('${_file.path}.part');
     await part.writeAsString(jsonEncode(_kept.toJson()), flush: true);
     // Windows keeps the user's folder from other users by itself.
@@ -189,8 +219,11 @@ class DriveKeeper {
         _kept
           ..watchId = null
           ..resource = null
+          ..shared = false
           ..watched = null
           ..backedUp = null
+          ..backupId = null
+          ..backupName = null
           ..doomed.clear();
       }
       _drive?.close();
@@ -230,55 +263,94 @@ class DriveKeeper {
   /// After an owner's phone was cancelled: what it knows opens nothing new.
   Future<void> renewWatching() async {
     if (_kept.watchKey == null) return;
-    await _then(() async {
-      if (_kept.watchId case final old?) _kept.doomed.add(old);
-      _kept
-        ..watchId = null
-        ..resource = null
-        ..watched = null
-        ..watchKey = Sealed.newKey();
-      _watchSeen = null;
-      await _save();
-    });
+    // On the disk before anything that is being sent now is waited for.
+    _kept.renewing = true;
+    await _save();
+    await _then(_renew);
     onRemote?.call();
     _tell();
     unawaited(sendNow());
   }
 
+  Future<void> _renew() async {
+    if (_kept.watchId case final old?) _kept.doomed.add(old);
+    _kept
+      ..watchId = null
+      ..resource = null
+      ..shared = false
+      ..watched = null
+      ..watchKey = Sealed.newKey()
+      ..renewing = false;
+    _watchSeen = null;
+    await _save();
+  }
+
   /// Sending ------------------------------------------------------------------
 
+  /// A copy that grew with the years is sent less often than a small one, which
+  /// goes at every turn: once more for each of these bytes.
+  static const _aTurn = 6 * 1024 * 1024;
+
   /// Sends what is new, now instead of at the next turn.
-  Future<void> sendNow() => _then(() async {
+  Future<void> sendNow() => _send(asked: true);
+
+  Future<void> _send({required bool asked}) => _then(() async {
     final drive = _drive, book = _book, phones = _phones;
     if (drive == null || book == null || phones == null) return;
-    try {
+    DriveProblem? problem;
+    // One that fails does not hold the others back.
+    Future<void> step(Future<void> Function() work) async {
+      if (!identical(_drive, drive)) return;
+      try {
+        await work();
+      } on DriveException catch (e) {
+        // Closed on purpose, not a problem.
+        if (identical(_drive, drive)) problem ??= e.problem;
+      } catch (_) {
+        problem ??= DriveProblem.failed;
+      }
+    }
+
+    await step(() async {
       while (_kept.doomed.isNotEmpty) {
         await drive.remove(_kept.doomed.first);
         _kept.doomed.removeAt(0);
         await _save();
       }
-      if (!await book.hasAdmin()) return;
-      final changes = await book.changes();
-      if (await phones.hasOwner() && changes != _watchSeen) {
+    });
+    if (!await book.hasAdmin()) return;
+    final changes = book.changes();
+    final now = _clock();
+    await step(() async {
+      final last = _kept.backedUp;
+      if (changes == _backupSeen ||
+          last != null &&
+              last.day == now.day &&
+              now.difference(last).abs() < backupEvery) {
+        return;
+      }
+      await _sendBackup(drive, book, now);
+      _backupSeen = changes;
+    });
+    await step(() async {
+      if (!await phones.hasOwner()) return;
+      final sent = _watchSent;
+      final due =
+          asked ||
+          sent == null ||
+          now.difference(sent).abs() >= every * (_watchSize / _aTurn);
+      if (changes != _watchSeen && due) {
         await _sendWatching(drive, book);
         _watchSeen = changes;
       }
-      final last = _kept.backedUp;
-      final now = _clock();
-      if (changes != _backupSeen &&
-          (last == null ||
-              last.day != now.day ||
-              now.difference(last).abs() >= backupEvery)) {
-        await _sendBackup(drive, book, now);
-        _backupSeen = changes;
-      }
-      _problem = null;
-    } on DriveException catch (e) {
-      // Closed on purpose, not a problem.
-      if (identical(_drive, drive)) _problem = e.problem;
-    } catch (_) {
-      _problem = DriveProblem.failed;
-    }
+      final id = _kept.watchId;
+      if (id == null || _kept.shared) return;
+      await drive.share(id);
+      _kept.shared = true;
+      await _save();
+      onRemote?.call();
+    });
+    if (identical(_drive, drive)) _problem = problem;
     _tell();
   });
 
@@ -321,14 +393,15 @@ class DriveKeeper {
           file = await put(null);
         }
         if (file.id != before) {
-          await drive.share(file.id);
           _kept
             ..watchId = file.id
-            ..resource = file.resource;
+            ..resource = file.resource
+            ..shared = false;
         }
         _kept.watched = at;
+        _watchSent = at;
+        _watchSize = await sealed.length();
         await _save();
-        if (file.id != before) onRemote?.call();
       },
     );
   }
@@ -341,23 +414,26 @@ class DriveKeeper {
     String two(int n) => '$n'.padLeft(2, '0');
     final name = 'hegazy-${now.year}-${two(now.month)}-${two(now.day)}.hgz';
     final all = await drive.all(_backup);
-    await _sealed(
+    // Another computer may have made one today, with another code on paper.
+    final mine =
+        _kept.backupName == name && all.any((f) => f.id == _kept.backupId)
+        ? _kept.backupId
+        : null;
+    final sent = await _sealed(
       book,
       forWatching: false,
       key: RecoveryCode.keyOf(_kept.code!)!,
       at: now,
-      use: (sealed) => drive.put(
-        sealed,
-        id: all.where((f) => f.name == name).firstOrNull?.id,
-        name: name,
-        kind: _backup,
-      ),
+      use: (sealed) => drive.put(sealed, id: mine, name: name, kind: _backup),
     );
-    _kept.backedUp = now;
+    _kept
+      ..backedUp = now
+      ..backupId = sent.id
+      ..backupName = name;
     await _save();
     final older = [
       for (final f in all)
-        if (f.name != name) f,
+        if (f.id != sent.id) f,
     ];
     for (final old in older.skip(BackupBook.daysKept - 1)) {
       await drive.remove(old.id);

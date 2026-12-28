@@ -5,6 +5,7 @@ import 'access.dart';
 import 'database.dart';
 import 'kinds.dart';
 import 'money_error.dart';
+import 'stock.dart';
 import 'users.dart';
 
 /// The lines, machines, agents and customers the shop deals with, for one user.
@@ -41,7 +42,7 @@ class AccountBook {
             id: id,
             kind: kind,
             name: clean,
-            phone: Value(phone?.trim()),
+            phone: Value(phone == null ? null : cleanCode(phone)),
           ),
         );
     return id;

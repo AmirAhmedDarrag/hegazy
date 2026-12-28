@@ -165,6 +165,12 @@ class ProductFormCubit extends ShopCubit {
             barcode: barcode.text,
             price: asked,
             cost: bought,
+            seen: (
+              name: item.name,
+              price: item.price,
+              barcode: item.barcode,
+              cost: item.cost,
+            ),
             what: what,
           ),
         );

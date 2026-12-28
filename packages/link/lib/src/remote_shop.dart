@@ -167,6 +167,7 @@ class RemoteShop {
     required int price,
     String? barcode,
     int? cost,
+    SeenItem? seen,
     required String what,
   }) => _link.record('editItem', {
     'id': id,
@@ -174,6 +175,13 @@ class RemoteShop {
     'price': price,
     'barcode': ?barcode,
     'cost': ?cost,
+    if (seen != null)
+      'seen': {
+        'name': seen.name,
+        'price': seen.price,
+        'barcode': ?seen.barcode,
+        'cost': ?seen.cost,
+      },
   }, what: what);
 
   Future<void> setItemActive(
@@ -239,10 +247,12 @@ class RemoteShop {
   Future<void> editRepair(
     String id,
     RepairDetails details, {
+    RepairDetails? seen,
     required String what,
   }) => _link.record('editRepair', {
     'id': id,
     'details': repairDetailsToJson(details),
+    if (seen != null) 'seen': repairDetailsToJson(seen),
   }, what: what);
 
   Future<void> setRepairReady(

@@ -77,7 +77,11 @@ class RepairFormCubit extends ShopCubit {
         final details = _details();
         if (details == null) return;
         final what = l10n.repairEditOf(name);
-        await record(what, (s) => s.editRepair(id, details, what: what));
+        final seen = about.repair?.details;
+        await record(
+          what,
+          (s) => s.editRepair(id, details, seen: seen, what: what),
+        );
       case RepairAction.pay:
         final paid = amount(money, l10n.moneyAmount);
         if (paid == null) return;

@@ -51,16 +51,17 @@ class AppTheme {
     outlineVariant: ColorPrimitives.gray700,
   );
 
-  static ThemeData light(Locale locale) => _buildTheme(
+  /// [shop] is the colour the shop chose for its own.
+  static ThemeData light(Locale locale, {Color? shop}) => _buildTheme(
     brightness: Brightness.light,
-    colorScheme: _lightColorScheme,
+    colorScheme: _lightColorScheme.copyWith(primary: shop),
     appColors: AppColors.light,
     locale: locale,
   );
 
-  static ThemeData dark(Locale locale) => _buildTheme(
+  static ThemeData dark(Locale locale, {Color? shop}) => _buildTheme(
     brightness: Brightness.dark,
-    colorScheme: _darkColorScheme,
+    colorScheme: _darkColorScheme.copyWith(primary: shop),
     appColors: AppColors.dark,
     locale: locale,
   );

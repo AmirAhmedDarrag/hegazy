@@ -40,6 +40,7 @@ class _UsersPageState extends State<UsersPage> {
   Future<void> _add() async {
     final id = await showDialog<String>(
       context: context,
+      barrierDismissible: false,
       builder: (dialog) => AlertDialog(
         title: const Text('مستخدم جديد'),
         content: SizedBox(
@@ -113,7 +114,7 @@ class _UsersPageState extends State<UsersPage> {
                               borderRadius: BorderRadius.circular(10),
                               side: BorderSide(
                                 color: u.id == _chosen
-                                    ? HColors.action
+                                    ? Theme.of(context).colorScheme.primary
                                     : HColors.rule,
                                 width: u.id == _chosen ? 2 : 1,
                               ),
@@ -212,6 +213,7 @@ class _UserPanelState extends State<_UserPanel> {
 
   Future<void> _password() => showDialog<void>(
     context: context,
+    barrierDismissible: false,
     builder: (dialog) => AlertDialog(
       title: Text('كلمة سر جديدة: ${widget.user.name}'),
       content: SizedBox(

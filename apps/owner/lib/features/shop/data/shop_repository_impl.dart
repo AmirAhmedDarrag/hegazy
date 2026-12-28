@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:dartz/dartz.dart';
+import 'package:flutter/services.dart';
 import 'package:hegazy_link/hegazy_link.dart';
 import 'package:injectable/injectable.dart';
 import 'package:path/path.dart' as p;
@@ -28,7 +29,23 @@ class _Store implements LinkStore {
 @LazySingleton(as: ShopRepository)
 class ShopRepositoryImpl extends BaseRepository implements ShopRepository {
   ShopRepositoryImpl(SecureDataStorage storage)
-    : _watch = ShopWatch(_Store(storage), folder, address: address);
+    : _watch = ShopWatch(
+        _Store(storage),
+        folder,
+        address: address,
+        keepToWifi: Platform.isAndroid ? _keepToWifi : null,
+      );
+
+  static const _network = MethodChannel('shop/network');
+
+  /// `MainActivity` does it. A failure leaves the network as it was.
+  static Future<void> _keepToWifi({required bool keep}) async {
+    try {
+      await _network.invokeMethod<void>('keepToWifi', keep);
+    } on PlatformException {
+      return;
+    }
+  }
 
   /// Where the copy is downloaded from; Google Drive unless a test says else.
   static Uri Function(String file, String? resource)? address;

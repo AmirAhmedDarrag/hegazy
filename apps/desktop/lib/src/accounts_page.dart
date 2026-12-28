@@ -27,6 +27,7 @@ class _AccountsPageState extends State<AccountsPage> {
   Future<void> _edit(AccountKind kind, {Account? account, int opening = 0}) =>
       showDialog<void>(
         context: context,
+        barrierDismissible: false,
         builder: (_) => _AccountDialog(
           kind: kind,
           account: account,

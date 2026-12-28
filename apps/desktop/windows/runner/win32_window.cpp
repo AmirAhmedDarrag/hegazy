@@ -209,6 +209,21 @@ Win32Window::MessageHandler(HWND hwnd,
 
       return 0;
     }
+    case WM_GETMINMAXINFO: {
+      // The smallest the screens fit in, but never more than the monitor has.
+      HMONITOR monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
+      MONITORINFO screen = {sizeof(MONITORINFO)};
+      if (!GetMonitorInfo(monitor, &screen)) break;
+      double scale = FlutterDesktopGetDpiForMonitor(monitor) / 96.0;
+      auto limits = reinterpret_cast<MINMAXINFO*>(lparam);
+      limits->ptMinTrackSize.x =
+          std::min(static_cast<LONG>(1060 * scale),
+                   screen.rcWork.right - screen.rcWork.left);
+      limits->ptMinTrackSize.y =
+          std::min(static_cast<LONG>(660 * scale),
+                   screen.rcWork.bottom - screen.rcWork.top);
+      return 0;
+    }
     case WM_SIZE: {
       RECT rect = GetClientArea();
       if (child_content_ != nullptr) {

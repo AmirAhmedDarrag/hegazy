@@ -325,4 +325,26 @@ void main() {
     await expectLater(other.details(id), denies(Permission.productsView));
     await expectLater(other.find('S1'), denies(Permission.productsView));
   });
+
+  test('two who edit one item do not undo each other', () async {
+    final id = await stock.add(
+      section: accessory,
+      name: 'جراب',
+      price: p(100),
+      first: boxes(1),
+    );
+    final now = await item(id);
+    final seen = (
+      name: now.name,
+      price: now.price,
+      barcode: now.barcode,
+      cost: now.cost,
+    );
+    await stock.edit(id, name: 'جراب', price: p(120), seen: seen);
+    await expectLater(
+      stock.edit(id, name: 'جراب جلد', price: p(100), seen: seen),
+      refusesStock(StockProblem.edited),
+    );
+    expect((await item(id)).price, p(120));
+  });
 }

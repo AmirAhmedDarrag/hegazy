@@ -196,7 +196,7 @@ class _AccountTile extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(10),
         side: BorderSide(
-          color: chosen ? HColors.action : HColors.rule,
+          color: chosen ? Theme.of(context).colorScheme.primary : HColors.rule,
           width: chosen ? 2 : 1,
         ),
       ),

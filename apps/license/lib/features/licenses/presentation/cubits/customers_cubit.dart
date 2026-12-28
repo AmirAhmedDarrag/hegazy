@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/base/base_cubit.dart';
@@ -20,9 +22,18 @@ final class BackupReadyState extends BaseState {
 @injectable
 class CustomersCubit extends BaseCubit<BaseState> {
   /// Constructor & Data ########################################################
-  CustomersCubit(this._repository) : super(const LoadingState());
+  CustomersCubit(this._repository) : super(const LoadingState()) {
+    _changes = _repository.changes.listen((_) => unawaited(load()));
+  }
 
   final LicenseRepository _repository;
+  late final StreamSubscription<void> _changes;
+
+  @override
+  Future<void> close() async {
+    await _changes.cancel();
+    return super.close();
+  }
 
   /// APIs & Requests ###########################################################
   Future<void> load() async {

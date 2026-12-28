@@ -117,7 +117,7 @@ class SaleBook {
     String? id,
   }) => _db.transaction(() async {
     await _users.require(userId, Permission.salesRecord);
-    if (lines.any((l) => l.price < 0 || l.quantity <= 0)) {
+    if (lines.isEmpty || lines.any((l) => l.price < 0 || l.quantity <= 0)) {
       throw const MoneyException(MoneyProblem.notPositive);
     }
     return _ledger.sale(
@@ -206,14 +206,14 @@ class SaleBook {
           'SELECT customer_id FROM money_entries WHERE operation_id = ?1',
           variables: [Variable(saleId)],
         )
-        .getSingle();
+        .getSingleOrNull();
     final words = await _words([
       for (final i in items) (i.productId, i.pieceId, back[i.id]!),
     ]);
     return _ledger.saleReturn(
       items.fold(0, (n, i) => n + back[i.id]! * i.price),
       accountId: toSameAccount ? sale.accountId : HegazyDatabase.drawerId,
-      customerId: debtor.read('customer_id'),
+      customerId: debtor?.read('customer_id'),
       note: 'فاتورة ${sale.number}: $words',
       id: id,
       after: (operation) async {
@@ -267,6 +267,7 @@ OR ?3 AND (instr(ifnull(c.name, ''), ?4) OR instr(ifnull(c.phone, ''), ?1))''',
         Variable(sees),
         Variable(search.trim()),
       ],
+      first: int.tryParse(cleanCode(search)),
     );
   }
 
@@ -308,7 +309,12 @@ OR ?3 AND (instr(ifnull(c.name, ''), ?4) OR instr(ifnull(c.phone, ''), ?1))''',
     return row.read('n');
   }
 
-  Future<List<Sale>> _load(String where, List<Variable> values) async {
+  /// The one numbered [first] comes before the rest.
+  Future<List<Sale>> _load(
+    String where,
+    List<Variable> values, {
+    int? first,
+  }) async {
     final sees = (await _users.current(userId)).can(Permission.creditView);
     final rows = await _db
         .customSelect(
@@ -318,11 +324,14 @@ OR ?3 AND (instr(ifnull(c.name, ''), ?4) OR instr(ifnull(c.phone, ''), ?1))''',
           'WHERE x.cancels = s.id) AS cancelled FROM sales s '
           'JOIN money_operations o ON o.id = s.id '
           'JOIN users u ON u.id = o.user_id '
-          'JOIN money_entries e ON e.operation_id = s.id '
-          'JOIN accounts a ON a.id = e.account_id '
+          // Gifts alone moved no money; they are shown as cash.
+          'LEFT JOIN money_entries e ON e.operation_id = s.id '
+          'JOIN accounts a ON a.id = '
+          "ifnull(e.account_id, '${HegazyDatabase.drawerId}') "
           'LEFT JOIN customers c ON c.id = e.customer_id '
           'WHERE s.number IS NOT NULL AND ($where) '
-          'ORDER BY s.number DESC LIMIT $limit',
+          'ORDER BY ${first == null ? '' : 's.number = $first DESC, '}'
+          's.number DESC LIMIT $limit',
           variables: values,
         )
         .get();

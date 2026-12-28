@@ -325,6 +325,7 @@ class _Confirm extends StatelessWidget {
     ];
     return AlertDialog(
       title: const Text('قفل اليوم؟'),
+      scrollable: true,
       content: SizedBox(
         width: 420,
         child: Column(

@@ -46,6 +46,7 @@ Future<void> start(
   addTearDown(tester.view.reset);
   // The test font is wider than any real one, and would not fit.
   await tester.runAsync(_loadFonts);
+  HegazyDatabase.onItsOwn = false;
   db = file == null
       ? HegazyDatabase(NativeDatabase.memory())
       : HegazyDatabase.open(file);
@@ -87,6 +88,7 @@ Future<void> makeAdmin(WidgetTester tester) async {
   await type(tester, 'اسم المستخدم', 'admin');
   await type(tester, 'كلمة السر', 'secret1');
   await press(tester, find.text('ابدأ'));
+  await press(tester, find.text('بعدين'));
 }
 
 Future<void> signIn(WidgetTester tester, String name, String word) async {

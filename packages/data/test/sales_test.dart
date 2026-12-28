@@ -179,10 +179,6 @@ void main() {
     );
     await expectLater(sales.sell([]), refuses(MoneyProblem.notPositive));
     await expectLater(
-      sales.sell([cables(1, 0)]),
-      refuses(MoneyProblem.notPositive),
-    );
-    await expectLater(
       sales.sell([cables(-1)]),
       refuses(MoneyProblem.notPositive),
     );
@@ -334,5 +330,81 @@ void main() {
     await users.setPermissions(staff, {Permission.productsView}, by: admin);
     await expectLater(other.sales(), denies(Permission.salesView));
     await expectLater(other.sale(id), denies(Permission.salesView));
+  });
+
+  test('an invoice of gifts alone is shown, and comes back', () async {
+    await expectLater(sales.sell([]), throwsA(isA<MoneyException>()));
+    final id = await sales.sell([cables(2, 0)]);
+    expect(await ledger.balance(drawer), 0);
+    expect(await left(cable), 8);
+    final sale = (await sales.sales()).single;
+    expect((sale.id, sale.total, sale.accountId), (id, 0, drawer));
+    await sales.giveBack(id, {sale.items.single.id: 2});
+    expect(await left(cable), 10);
+    expect((await sales.sale(id)).items.single.left, 0);
+  });
+
+  test('the invoice with the number searched for comes first', () async {
+    final first = await sales.sell([cables(1)]);
+    // Its serial has the number in it.
+    await sales.sell([device()]);
+    expect((await sales.sales(search: '1')).first.id, first);
+  });
+
+  test('a cancelled sale says what was cancelled', () async {
+    final id = await sales.sell([cables(1)]);
+    await ledger.cancel(id);
+    final now = await ledger.latest(drawer);
+    expect(now.first.kind, OperationKind.cancellation);
+    expect(now.first.about, OperationKind.sale);
+    final moved = await DayBook(db, userId: admin).movements();
+    expect(moved.first.about, OperationKind.sale);
+  });
+
+  test('a purchase cancelled takes its cost with it', () async {
+    await ledger.cashIn(p(20000), note: 'x');
+    Future<int?> cost() async => (await stock.details(cable)).item.cost;
+    await stock.receive(
+      cable,
+      Arrival(cost: p(500), quantity: 1, fromDrawer: true),
+    );
+    expect(await cost(), p(500));
+    await ledger.cancel((await ledger.latest(drawer)).first.id);
+    expect(await cost(), p(50));
+
+    // What was corrected after it stays.
+    await stock.receive(
+      cable,
+      Arrival(cost: p(500), quantity: 1, fromDrawer: true),
+    );
+    final bad = (await ledger.latest(drawer)).first.id;
+    await stock.edit(cable, name: 'كابل', price: p(90), cost: p(55));
+    await ledger.cancel(bad);
+    expect(await cost(), p(55));
+  });
+
+  test('without the prices goods were bought at, no list tells them', () async {
+    await ledger.cashIn(p(20000), note: 'x');
+    await stock.receive(
+      cable,
+      Arrival(cost: p(70), quantity: 1, fromDrawer: true),
+    );
+    final other = await users.add(
+      by: admin,
+      username: 'b',
+      name: 'أحمد',
+      password: 'secret',
+      permissions: {...Permission.values}..remove(Permission.costsView),
+    );
+    final latest = await Ledger(db, userId: other).latest(drawer);
+    final moved = await DayBook(db, userId: other).movements();
+    for (final all in [latest, moved]) {
+      final bought = all.firstWhere(
+        (o) => o.kind == OperationKind.goodsPurchase,
+      );
+      expect(bought.note, isNull);
+    }
+    expect(await DayBook(db, userId: other).movements(search: 'كابل'), isEmpty);
+    expect((await ledger.latest(drawer)).first.note, contains('كابل'));
   });
 }

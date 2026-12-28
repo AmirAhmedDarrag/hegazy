@@ -53,6 +53,8 @@ String wordsFor(Object error) => switch (error) {
     StockProblem.stopped => 'الصنف ده موقوف',
     StockProblem.stockLeft => 'لسه فيه كمية من الصنف ده، فما ينفعش يتوقف',
     StockProblem.quantityChanged => 'الكمية اتغيّرت وانت بتعدّ. راجعها تاني',
+    StockProblem.edited =>
+      'حد عدّل البيانات دي وانت فاتحها. اقفل النافذة وافتحها تاني',
     StockProblem.goodsGone => 'البضاعة دي مبقتش في المخزون',
     StockProblem.notEnough => 'الكمية دي أكتر من المتاح من «$item»',
   },
@@ -66,6 +68,8 @@ String wordsFor(Object error) => switch (error) {
     RepairProblem.costBelowPaid => 'التكلفة أقل من اللي العميل دفعه',
     RepairProblem.closed => 'الجهاز ده خرج من المحل خلاص',
     RepairProblem.changed => 'المتبقي اتغيّر. راجعه وجرّب تاني',
+    RepairProblem.edited =>
+      'حد عدّل البيانات دي وانت فاتحها. اقفل النافذة وافتحها تاني',
   },
   DriveException(:final problem) => wordsForDrive(problem),
   BackupException(:final problem) => switch (problem) {

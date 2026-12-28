@@ -304,26 +304,33 @@ WITH found AS (
   JOIN accounts a ON a.id = e.account_id
   JOIN users u ON u.id = o.user_id
   LEFT JOIN customers c ON c.id = e.customer_id
+  LEFT JOIN money_operations b ON b.id = o.cancels
   WHERE e.id > ?1 AND (?2 IS NULL OR e.id <= ?2)
   GROUP BY e.operation_id
   HAVING (?3 = '' OR max(
-      ifnull(instr(o.note, ?3), 0) + instr(a.name, ?3) + instr(u.name, ?3)
+      (?9 OR ifnull(b.kind, o.kind) <> 'goodsPurchase')
+        * ifnull(instr(o.note, ?3), 0) + instr(a.name, ?3) + instr(u.name, ?3)
       + (?4 AND ifnull(instr(c.name, ?3), 0) + ifnull(instr(c.phone, ?3), 0))
       + (abs(e.amount) = ifnull(?5, -1))) > 0)
     -- The drawer only counts when nothing else moved.
-    AND max((?7 AND o.kind IN ('sale', 'saleReturn'))
-      OR (?8 AND o.kind IN ('repairPayment', 'repairRefund')) OR a.kind IN ($allowed)
+    AND max((?7 AND ifnull(b.kind, o.kind) IN ('sale', 'saleReturn'))
+      OR (?8 AND ifnull(b.kind, o.kind)
+        IN ('repairPayment', 'repairRefund')) OR a.kind IN ($allowed)
       AND (a.kind <> 'drawer' OR o.kind IN
         ('cashIn', 'cashOut', 'opening', 'adjustment')
         OR (SELECT count(*) FROM money_entries x
           WHERE x.operation_id = o.id) = 1))
   ORDER BY last DESC LIMIT ?6
 )
-SELECT o.id, o.kind, o.at, o.note, u.name AS by_name, e.amount,
+SELECT o.id, o.kind, o.at, u.name AS by_name, e.amount,
+  b.kind AS undoes,
+  CASE WHEN ?9 OR ifnull(b.kind, o.kind) <> 'goodsPurchase'
+    THEN o.note END AS note,
   a.name AS account, a.kind AS account_kind, c.name AS customer,
   EXISTS (SELECT 1 FROM money_operations x WHERE x.cancels = o.id) AS cancelled
 FROM found f
 JOIN money_operations o ON o.id = f.id
+LEFT JOIN money_operations b ON b.id = o.cancels
 JOIN users u ON u.id = o.user_id
 JOIN money_entries e ON e.operation_id = o.id
 JOIN accounts a ON a.id = e.account_id
@@ -338,6 +345,8 @@ ORDER BY f.last DESC, e.id''',
             const Variable(movementsLimit),
             Variable(user.can(Permission.salesView)),
             Variable(user.can(Permission.repairsView)),
+            // Beside the amount, the item's name says what it was bought at.
+            Variable(user.can(Permission.costsView)),
           ],
         )
         .get();
@@ -347,6 +356,7 @@ ORDER BY f.last DESC, e.id''',
       (found[r.read<String>('id')] ??= RecordedOperation(
         id: r.read('id'),
         kind: OperationKind.values.byName(r.read('kind')),
+        undoes: OperationKind.values.asNameMap()[r.read<String?>('undoes')],
         at: _time(r.read('at')),
         by: r.read('by_name'),
         note: r.read('note'),

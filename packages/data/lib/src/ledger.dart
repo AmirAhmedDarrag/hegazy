@@ -23,10 +23,17 @@ class RecordedOperation {
     required this.note,
     required this.cancelled,
     required this.entries,
+    this.undoes,
   });
 
   final String id;
   final OperationKind kind;
+
+  /// What a cancellation took back; null for anything else.
+  final OperationKind? undoes;
+
+  /// The kind of work it belongs to, also when it is a cancellation.
+  OperationKind get about => undoes ?? kind;
   final DateTime at;
 
   /// The name of who recorded it.
@@ -278,18 +285,22 @@ class Ledger {
   });
 
   Future<String> _customerFor(String name, String? phone) async {
-    final typed = phone ?? '';
+    // However it was typed, it is one number.
+    final typed = cleanCode(phone ?? '');
     final same = [
       for (final c in await (_db.select(
         _db.customers,
       )..where((c) => c.name.equals(name))).get())
         // Another number is another person.
-        if (typed.isEmpty || (c.phone ?? '').isEmpty || c.phone == typed) c,
+        if (typed.isEmpty ||
+            (c.phone ?? '').isEmpty ||
+            cleanCode(c.phone!) == typed)
+          c,
     ];
     // The full match wins over a customer with no number.
     final exact = [
       for (final c in same)
-        if (typed.isNotEmpty && c.phone == typed) c,
+        if (typed.isNotEmpty && cleanCode(c.phone ?? '') == typed) c,
     ];
     final found = exact.isEmpty ? same : exact;
     if (found.length > 1) {
@@ -299,7 +310,7 @@ class Ledger {
       return AccountBook(
         _db,
         userId: userId,
-      ).addCustomer(name: name, phone: phone);
+      ).addCustomer(name: name, phone: typed);
     }
     if (typed.isNotEmpty && found.single.phone != typed) {
       await (_db.update(_db.customers)
@@ -350,6 +361,8 @@ class Ledger {
     String? id,
   }) => _record(id, OperationKind.sale, note: note, after: after, () async {
     await _may(Permission.salesRecord);
+    // Only gifts: goods leave the shop and no money moves.
+    if (total == 0) return const [];
     _positive([total]);
     return [
       customerId != null
@@ -568,7 +581,8 @@ class Ledger {
     final rows = await _db
         .customSelect(
           'SELECT o.id, o.kind, o.at, o.note, u.name, '
-          'EXISTS (SELECT 1 FROM money_operations c WHERE c.cancels = o.id) '
+          '(SELECT kind FROM money_operations b WHERE b.id = o.cancels) '
+          'AS undoes, EXISTS (SELECT 1 FROM money_operations c WHERE c.cancels = o.id) '
           'AS cancelled FROM money_operations o '
           'JOIN users u ON u.id = o.user_id WHERE EXISTS (SELECT 1 '
           'FROM money_entries e WHERE e.operation_id = o.id '
@@ -581,15 +595,24 @@ class Ledger {
           ],
         )
         .get();
-    final named = (await _users.current(userId)).can(Permission.creditView);
+    final user = await _users.current(userId);
+    final named = user.can(Permission.creditView);
+    final costs = user.can(Permission.costsView);
     return [
       for (final r in rows)
         RecordedOperation(
           id: r.read('id'),
           kind: OperationKind.values.byName(r.read('kind')),
+          undoes: OperationKind.values.asNameMap()[r.read<String?>('undoes')],
           at: DateTime.fromMillisecondsSinceEpoch(r.read('at')),
           by: r.read('name'),
-          note: r.read('note'),
+          // Beside the amount, the item's name says what it was bought at.
+          note:
+              costs ||
+                  (r.read<String?>('undoes') ?? r.read<String>('kind')) !=
+                      OperationKind.goodsPurchase.name
+              ? r.read('note')
+              : null,
           cancelled: r.read('cancelled'),
           entries: [
             for (final e in await _entriesOf(r.read('id')))

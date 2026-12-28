@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hegazy_data/hegazy_data.dart';
+import 'package:hegazy_design/hegazy_design.dart';
 import 'package:hegazy_desktop/src/shell.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -88,5 +89,37 @@ void main() {
     await press(tester, find.text('دخول بحساب تاني'));
     await signIn(tester, 'ahmed', 'secret2');
     expect(find.text('الحساب ده موقوف. كلّم الأدمن'), findsOneWidget);
+  });
+
+  testWidgets('the first day asks for the shop, its logo and its colour', (
+    tester,
+  ) async {
+    await start(tester);
+    await type(tester, 'الاسم', 'صاحب المحل');
+    await type(tester, 'اسم المستخدم', 'admin');
+    await type(tester, 'كلمة السر', 'secret1');
+    await press(tester, find.text('ابدأ'));
+    expect(find.byType(Shell), findsNothing);
+    await press(tester, find.text('حفظ وابدأ'));
+    expect(find.text('اكتب اسم المحل'), findsOneWidget);
+    await type(tester, 'اسم المحل', 'موبايلات النور');
+    await type(tester, 'التليفون', '0223456789');
+    await press(tester, find.byKey(const ValueKey(ShopColor.violet)));
+    await picture(tester, '0-shop');
+    await press(tester, find.text('حفظ وابدأ'));
+
+    expect(find.byType(Shell), findsOneWidget);
+    expect(find.text('موبايلات النور'), findsOneWidget);
+    Color primary() =>
+        Theme.of(tester.element(find.byType(Shell))).colorScheme.primary;
+    expect(primary(), ShopColor.violet.action);
+    await picture(tester, '0-shop-home');
+    // Changed later from the settings.
+    await press(tester, section(Section.settings));
+    await press(tester, find.text('المحل والطابعات'));
+    expect(find.text('0223456789'), findsOneWidget);
+    await press(tester, find.byKey(const ValueKey(ShopColor.petrol)));
+    await press(tester, find.text('حفظ'));
+    expect(primary(), ShopColor.petrol.action);
   });
 }

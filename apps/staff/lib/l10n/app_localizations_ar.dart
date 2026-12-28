@@ -631,6 +631,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get repairBecameReady => 'بقى جاهز';
 
   @override
+  String get formEdited => 'حد عدّل البيانات دي وانت فاتحها. ارجع وافتحها تاني';
+
+  @override
   String get repairChanged => 'المتبقي اتغيّر. راجعه وجرّب تاني';
 
   @override

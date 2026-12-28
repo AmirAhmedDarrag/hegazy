@@ -18,6 +18,7 @@ import 'repairs_page.dart';
 import 'reports_page.dart';
 import 'sales_page.dart';
 import 'settings_page.dart';
+import 'shop_scope.dart';
 
 /// The sections of the program, in the order of the side menu.
 enum Section {
@@ -91,33 +92,28 @@ class _ShellState extends State<Shell> {
   /// Home, once the chosen section is taken from the user.
   Section get _section => _chosen.isFor(widget.user) ? _chosen : Section.home;
 
+  /// These stay as they were left while another section is open: a sale that
+  /// was begun, and money that was counted.
+  static const _kept = {Section.sales, Section.closing};
+  final _visited = <Section>{};
+
   @override
   Widget build(BuildContext context) {
     final type = Theme.of(context).textTheme;
+    final colors = Theme.of(context).colorScheme;
+    if (_kept.contains(_section)) _visited.add(_section);
     return Scaffold(
       body: Row(
         children: [
           Material(
-            color: HColors.navy,
+            color: colors.inverseSurface,
             child: SizedBox(
               width: 250,
               child: Column(
                 children: [
                   Padding(
                     padding: const EdgeInsets.all(20),
-                    child: Row(
-                      spacing: 12,
-                      children: [
-                        const HegazyMark(size: 48),
-                        Text(
-                          'حجازي',
-                          style: type.headlineSmall?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
+                    child: _ShopName(ShopScope.of(context)),
                   ),
                   Expanded(
                     child: ListView(
@@ -131,7 +127,7 @@ class _ShellState extends State<Shell> {
                               visualDensity: const VisualDensity(vertical: -2),
                               selected: s == _section,
                               selectedTileColor: Colors.white,
-                              selectedColor: HColors.navy,
+                              selectedColor: colors.inverseSurface,
                               textColor: Colors.white,
                               iconColor: Colors.white,
                               shape: RoundedRectangleBorder(
@@ -174,64 +170,22 @@ class _ShellState extends State<Shell> {
                   const LicenseReminder(),
                   Text(_section.label, style: type.headlineMedium),
                   Expanded(
-                    child: switch (_section) {
-                      Section.wallets => _money(const {
-                        AccountKind.line,
-                        AccountKind.instapay,
-                      }),
-                      Section.machines => _money(const {AccountKind.machine}),
-                      Section.agents => _money(const {AccountKind.agent}),
-                      Section.credit => CreditPage(
-                        user: widget.user,
-                        ledger: _ledger,
-                      ),
-                      Section.cash => _money(const {AccountKind.drawer}),
-                      Section.sales => SalesPage(
-                        user: widget.user,
-                        sales: _sales,
-                        stock: _stock,
-                        book: _book,
-                        ledger: _ledger,
-                      ),
-                      Section.repairs => RepairsPage(
-                        user: widget.user,
-                        repairs: _repairs,
-                      ),
-                      Section.products => ProductsPage(
-                        user: widget.user,
-                        stock: _stock,
-                      ),
-                      Section.movements => MovementsPage(
-                        user: widget.user,
-                        ledger: _ledger,
-                        days: _days,
-                      ),
-                      Section.closing => ClosingPage(
-                        user: widget.user,
-                        days: _days,
-                      ),
-                      Section.settings => SettingsPage(
-                        users: widget.users,
-                        admin: widget.user,
-                        ledger: _ledger,
-                        book: _book,
-                        shop: _shop,
-                        phones: _phones,
-                        backups: widget.backups,
-                        host: widget.host,
-                        drive: widget.drive,
-                      ),
-                      Section.reports => ReportsPage(reports: _reports),
-                      Section.home => HomePage(
-                        user: widget.user,
-                        ledger: _ledger,
-                        book: _book,
-                        repairs: _repairs,
-                        days: _days,
-                        reports: _reports,
-                        onOpen: (s) => setState(() => _chosen = s),
-                      ),
-                    },
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        for (final s in _visited)
+                          if (s.isFor(widget.user))
+                            Offstage(
+                              key: ValueKey('kept ${s.name}'),
+                              offstage: s != _section,
+                              child: ExcludeFocus(
+                                excluding: s != _section,
+                                child: _page(s),
+                              ),
+                            ),
+                        if (!_kept.contains(_section)) _page(_section),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -242,6 +196,51 @@ class _ShellState extends State<Shell> {
     );
   }
 
+  Widget _page(Section section) => switch (section) {
+    Section.wallets => _money(const {AccountKind.line, AccountKind.instapay}),
+    Section.machines => _money(const {AccountKind.machine}),
+    Section.agents => _money(const {AccountKind.agent}),
+    Section.credit => CreditPage(user: widget.user, ledger: _ledger),
+    Section.cash => _money(const {AccountKind.drawer}),
+    Section.sales => SalesPage(
+      user: widget.user,
+      sales: _sales,
+      stock: _stock,
+      book: _book,
+      ledger: _ledger,
+      shown: section == _section,
+    ),
+    Section.repairs => RepairsPage(user: widget.user, repairs: _repairs),
+    Section.products => ProductsPage(user: widget.user, stock: _stock),
+    Section.movements => MovementsPage(
+      user: widget.user,
+      ledger: _ledger,
+      days: _days,
+    ),
+    Section.closing => ClosingPage(user: widget.user, days: _days),
+    Section.settings => SettingsPage(
+      users: widget.users,
+      admin: widget.user,
+      ledger: _ledger,
+      book: _book,
+      shop: _shop,
+      phones: _phones,
+      backups: widget.backups,
+      host: widget.host,
+      drive: widget.drive,
+    ),
+    Section.reports => ReportsPage(reports: _reports),
+    Section.home => HomePage(
+      user: widget.user,
+      ledger: _ledger,
+      book: _book,
+      repairs: _repairs,
+      days: _days,
+      reports: _reports,
+      onOpen: (s) => setState(() => _chosen = s),
+    ),
+  };
+
   Widget _money(Set<AccountKind> kinds) => MoneyPage(
     key: ValueKey(_section.name),
     kinds: kinds,
@@ -249,4 +248,61 @@ class _ShellState extends State<Shell> {
     ledger: _ledger,
     book: _book,
   );
+}
+
+/// The shop's own logo and name over the menu; the program's until it has them.
+class _ShopName extends StatelessWidget {
+  const _ShopName(this.shop);
+
+  final ShopSettings shop;
+
+  @override
+  Widget build(BuildContext context) {
+    final type = Theme.of(context).textTheme;
+    final named = shop.name.isNotEmpty;
+    return Row(
+      spacing: 12,
+      children: [
+        if (shop.logo case final logo?)
+          Container(
+            width: 52,
+            height: 52,
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Image.memory(
+              logo,
+              fit: BoxFit.contain,
+              gaplessPlayback: true,
+            ),
+          )
+        else
+          const HegazyMark(size: 48),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                named ? shop.name : 'حجازي',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: (named ? type.titleMedium : type.headlineSmall)
+                    ?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                    ),
+              ),
+              if (named)
+                Text(
+                  'حجازي',
+                  style: type.bodySmall?.copyWith(color: Colors.white70),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 }

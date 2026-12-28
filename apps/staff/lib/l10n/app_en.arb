@@ -282,6 +282,7 @@
     }
   },
   "repairBecameReady": "Now ready",
+  "formEdited": "Someone edited this while you had it open. Go back and open it again",
   "repairChanged": "What is left changed. Check it and try again",
   "repairClosed": "This device already left the shop",
   "repairCollect": "Collect {amount} pounds from {name}, into the drawer.",

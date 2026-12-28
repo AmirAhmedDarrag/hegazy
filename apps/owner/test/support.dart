@@ -70,6 +70,7 @@ Future<void> start(
     await _loadFonts();
     folder = await Directory.systemTemp.createTemp('hegazy');
     final file = File('${folder.path}/hegazy.db');
+    HegazyDatabase.onItsOwn = false;
     db = HegazyDatabase.open(file);
     final users = UserBook(
       db,

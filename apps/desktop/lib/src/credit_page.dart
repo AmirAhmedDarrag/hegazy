@@ -24,6 +24,7 @@ class _CreditPageState extends State<CreditPage> {
 
   Future<void> _oldDebt(List<CustomerDebt> customers) => showDialog<void>(
     context: context,
+    barrierDismissible: false,
     builder: (_) => _OldDebtDialog(ledger: widget.ledger, customers: customers),
   );
 
@@ -95,7 +96,9 @@ class _CreditPageState extends State<CreditPage> {
                                     borderRadius: BorderRadius.circular(10),
                                     side: BorderSide(
                                       color: c.id == _chosen
-                                          ? HColors.action
+                                          ? Theme.of(context)
+                                                .colorScheme
+                                                .primary
                                           : HColors.rule,
                                       width: c.id == _chosen ? 2 : 1,
                                     ),

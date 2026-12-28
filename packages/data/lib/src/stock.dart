@@ -32,6 +32,9 @@ enum StockProblem {
   /// The quantity changed after the person looked at it.
   quantityChanged,
 
+  /// Someone else edited the item after the person opened it.
+  edited,
+
   /// The goods are no longer in stock, so they cannot be taken back.
   goodsGone,
 
@@ -93,6 +96,9 @@ class StockItem {
 }
 
 /// A device in stock. [cost] is null when it is not for this user.
+/// An item as someone saw it when they began to edit it.
+typedef SeenItem = ({String name, int price, String? barcode, int? cost});
+
 typedef StockPiece = ({String id, String serial, int? cost});
 
 typedef StockChange = ({
@@ -214,17 +220,26 @@ class StockBook {
     return id;
   });
 
-  /// Corrects an item. A null [cost] leaves the stored one.
+  /// Corrects an item. A null [cost] leaves the stored one. A change made
+  /// since [seen] is not undone.
   Future<void> edit(
     String id, {
     required String name,
     required int price,
     String? barcode,
     int? cost,
+    SeenItem? seen,
   }) => _db.transaction(() async {
     await _users.require(userId, Permission.productsRecord);
     if (cost != null) await _users.require(userId, Permission.costsView);
     final product = await _product(id);
+    if (seen != null &&
+        (seen.name != product.name ||
+            seen.price != product.price ||
+            seen.barcode != product.barcode ||
+            cost != null && seen.cost != product.cost)) {
+      throw const StockException(StockProblem.edited);
+    }
     await (_db.update(_db.products)..where((p) => p.id.equals(id))).write(
       ProductsCompanion(
         name: Value(
@@ -309,7 +324,13 @@ class StockBook {
       );
     }
     if (serials.isEmpty) {
-      await _move(id, count, StockReason.received, operation: operation);
+      await _move(
+        id,
+        count,
+        StockReason.received,
+        operation: operation,
+        cost: (cost, product.cost),
+      );
     }
     for (final serial in serials) {
       final piece = const Uuid().v4();
@@ -329,6 +350,7 @@ class StockBook {
         StockReason.received,
         piece: piece,
         operation: operation,
+        cost: (cost, product.cost),
       );
     }
     await (_db.update(_db.products)..where((p) => p.id.equals(id))).write(
@@ -503,6 +525,16 @@ class StockBook {
             ),
           );
     }
+    // A purchase recorded by mistake leaves no cost behind, unless another one
+    // or a correction came after it.
+    final came = moved.first;
+    if (came.cost != null) {
+      await (db.update(db.products)..where(
+            (p) =>
+                p.id.equals(came.productId) & p.cost.equalsNullable(came.cost),
+          ))
+          .write(ProductsCompanion(cost: Value(came.costBefore)));
+    }
   }
 
   /// Looking ------------------------------------------------------------------
@@ -660,6 +692,8 @@ AND (?4 = '' OR instr(lower(p.name), ?4) OR (?5 <> '' AND (
     String? piece,
     String? operation,
     String? note,
+    // What it came at, and what the item cost before.
+    (int, int?)? cost,
   }) => _db
       .into(_db.stockMovements)
       .insert(
@@ -672,6 +706,8 @@ AND (?4 = '' OR instr(lower(p.name), ?4) OR (?5 <> '' AND (
           at: _clock().millisecondsSinceEpoch,
           userId: userId,
           note: Value(note),
+          cost: Value(cost?.$1),
+          costBefore: Value(cost?.$2),
         ),
       );
 

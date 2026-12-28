@@ -40,17 +40,18 @@ class _MovementsPageState extends State<MovementsPage> {
   /// The sections an operation belongs to. One may be in several: a service on
   /// credit is under its machine and under credit.
   static Set<String> _groupsOf(RecordedOperation o) => {
-    if (o.kind == OperationKind.cardWithdrawal) 'الفيزا',
-    if (o.kind == OperationKind.cashIn || o.kind == OperationKind.cashOut)
+    if (o.about == OperationKind.cardWithdrawal) 'الفيزا',
+    if (o.about == OperationKind.cashIn || o.about == OperationKind.cashOut)
       'النقدية',
-    if (o.kind == OperationKind.sale || o.kind == OperationKind.saleReturn) ...{
+    if (o.about == OperationKind.sale ||
+        o.about == OperationKind.saleReturn) ...{
       'البيع',
       if (o.entries.any((e) => e.kind == AccountKind.machine)) 'الفيزا',
     },
-    if (o.kind == OperationKind.repairPayment ||
-        o.kind == OperationKind.repairRefund)
+    if (o.about == OperationKind.repairPayment ||
+        o.about == OperationKind.repairRefund)
       'الصيانة',
-    if (o.kind == OperationKind.goodsPurchase) 'البضاعة',
+    if (o.about == OperationKind.goodsPurchase) 'البضاعة',
     for (final e in o.entries)
       ...switch (e.kind) {
         AccountKind.line => const ['فودافون كاش'],

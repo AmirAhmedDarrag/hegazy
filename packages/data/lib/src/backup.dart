@@ -95,7 +95,7 @@ class BackupBook {
   /// change, and drops the oldest.
   Future<void> keepToday() async {
     if (await _users.needsAdmin()) return;
-    final changes = await this.changes();
+    final changes = this.changes();
     final now = _clock();
     final today = File(p.join(_folder.path, 'hegazy-${_date(now)}.db'));
     if (changes == _seen && await today.exists()) return;
@@ -104,10 +104,8 @@ class BackupBook {
     await _drop(_daily, daysKept);
   }
 
-  /// Changes whenever something was written since the program opened.
-  Future<int> changes() async =>
-      (await _db.customSelect('SELECT total_changes() AS n').getSingle())
-          .read<int>('n');
+  /// Changes whenever something of the shop was written.
+  int changes() => _db.changes;
 
   /// A copy to leave the computer, at [to]. One [forWatching] can show the
   /// shop but holds nothing to sign in or to connect with.

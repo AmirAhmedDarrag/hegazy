@@ -211,6 +211,15 @@ void main() {
     var now = HegazyDatabase.open(old);
     await PhoneBook(now).add(name: 'قديم', secretHash: 'x');
     await now.customStatement('ALTER TABLE phones DROP COLUMN owner');
+    for (final since in [
+      'DROP INDEX entries_sum',
+      'DROP INDEX entries_owed',
+      'DROP INDEX operations_by_time',
+      'ALTER TABLE stock_movements DROP COLUMN cost',
+      'ALTER TABLE stock_movements DROP COLUMN cost_before',
+    ]) {
+      await now.customStatement(since);
+    }
     await now.customStatement('PRAGMA user_version = 7');
     await now.close();
     now = HegazyDatabase.open(old);

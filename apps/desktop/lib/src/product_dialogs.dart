@@ -371,6 +371,12 @@ class _EditProductDialogState extends State<EditProductDialog> {
       barcode: _barcode.text,
       price: amountIn(_price, 'سعر البيع') ?? 0,
       cost: widget.seesCost ? amountIn(_cost, 'سعر الشراء') : null,
+      seen: (
+        name: widget.item.name,
+        price: widget.item.price,
+        barcode: widget.item.barcode,
+        cost: widget.item.cost,
+      ),
     ),
     children: [
       TextField(

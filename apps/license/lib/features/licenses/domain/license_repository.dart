@@ -23,6 +23,9 @@ abstract class LicenseRepository {
 
   Future<Either<Failure, List<Customer>>> customers();
 
+  /// After a license was issued, whichever screen did it.
+  Stream<void> get changes;
+
   Future<Either<Failure, Customer>> issue(LicenseRequest request);
 
   /// Answers the request of an admin who forgot how to sign in.

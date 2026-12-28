@@ -28,6 +28,9 @@ enum RepairProblem {
 
   /// It changed after the person looked at it.
   changed,
+
+  /// Someone else edited it after the person opened it.
+  edited,
 }
 
 class RepairException implements Exception {
@@ -53,6 +56,13 @@ class RepairDetails {
 
   /// What was agreed on; null when it is not known yet.
   final int? cost;
+
+  bool isSame(RepairDetails other) =>
+      customer == other.customer &&
+      device == other.device &&
+      fault == other.fault &&
+      (phone ?? '') == (other.phone ?? '') &&
+      cost == other.cost;
 }
 
 typedef RepairStep = ({RepairEvent event, DateTime at, String by, int? cost});
@@ -144,11 +154,15 @@ class RepairBook {
         return repairId;
       });
 
-  /// Corrects what was written, while the device is in the shop.
-  Future<void> edit(String id, RepairDetails details) =>
+  /// Corrects what was written, while the device is in the shop. [seen] is what
+  /// the person was correcting: a change made meanwhile is not undone.
+  Future<void> edit(String id, RepairDetails details, {RepairDetails? seen}) =>
       _db.transaction(() async {
         await _users.require(userId, Permission.repairsRecord);
         final repair = await _open(id);
+        if (seen != null && !seen.isSame(repair.details)) {
+          throw const RepairException(RepairProblem.edited);
+        }
         final clean = _clean(details);
         if (clean.cost case final cost? when cost < repair.paid) {
           throw const RepairException(RepairProblem.costBelowPaid);
@@ -284,6 +298,7 @@ OR instr(lower(r.device), ?2))''',
         Variable(search.trim().toLowerCase()),
         Variable(_numberIn(code) ?? -1),
       ],
+      first: int.tryParse(code),
     );
   }
 
@@ -402,11 +417,17 @@ OR instr(lower(r.device), ?2))''',
       (await _load('r.id = ?1', [Variable(id)])).firstOrNull ??
       (throw const RepairException(RepairProblem.notFound));
 
-  Future<List<Repair>> _load(String where, List<Variable> values) async {
+  /// The one numbered [first] comes before the rest.
+  Future<List<Repair>> _load(
+    String where,
+    List<Variable> values, {
+    int? first,
+  }) async {
     final rows = await _db
         .customSelect(
           'SELECT r.*, $_paid AS paid FROM repairs r WHERE $where '
-          'ORDER BY r.number DESC LIMIT $limit',
+          'ORDER BY ${first == null ? '' : 'r.number = $first DESC, '}'
+          'r.number DESC LIMIT $limit',
           variables: values,
         )
         .get();

@@ -7,14 +7,20 @@ import android.net.NetworkRequest
 import android.os.Bundle
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
 
 class MainActivity: FlutterActivity() {
+    @Volatile private var found: Network? = null
+    @Volatile private var keeps = true
+
     private val wifi = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) {
-            connectivity.bindProcessToNetwork(network)
+            found = network
+            if (keeps) connectivity.bindProcessToNetwork(network)
         }
 
         override fun onLost(network: Network) {
+            if (found == network) found = null
             if (connectivity.boundNetworkForProcess == network) {
                 connectivity.bindProcessToNetwork(null)
             }
@@ -47,5 +53,16 @@ class MainActivity: FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         EnvironmentChannel.setup(flutterEngine)
+        // Google Drive is downloaded through whatever has internet.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "shop/network")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "keepToWifi") {
+                    keeps = call.arguments as Boolean
+                    connectivity.bindProcessToNetwork(if (keeps) found else null)
+                    result.success(null)
+                } else {
+                    result.notImplemented()
+                }
+            }
     }
 }

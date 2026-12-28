@@ -242,6 +242,9 @@ void main() {
     await fresh.close();
     // As the first version had it.
     sqlite3.open(file.path)
+      ..execute('DROP INDEX entries_sum')
+      ..execute('DROP INDEX entries_owed')
+      ..execute('DROP INDEX operations_by_time')
       ..execute('DROP TABLE phones')
       ..execute('DROP TABLE phone_requests')
       ..execute('DROP TABLE repair_events')

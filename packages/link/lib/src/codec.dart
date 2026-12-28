@@ -53,6 +53,7 @@ Account accountFromJson(Json j) => Account(
 Json operationToJson(RecordedOperation o) => {
   'id': o.id,
   'kind': o.kind.name,
+  'undoes': ?o.undoes?.name,
   'at': _at(o.at),
   'by': o.by,
   'note': o.note,
@@ -65,6 +66,7 @@ Json operationToJson(RecordedOperation o) => {
 RecordedOperation operationFromJson(Json j) => RecordedOperation(
   id: j['id']! as String,
   kind: OperationKind.values.byName(j['kind']! as String),
+  undoes: OperationKind.values.asNameMap()[j['undoes']],
   at: _time(j['at']),
   by: j['by']! as String,
   note: j['note'] as String?,

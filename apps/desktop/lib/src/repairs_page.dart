@@ -90,6 +90,7 @@ class _RepairsPageState extends State<RepairsPage> {
   Future<void> _receive() async {
     final id = await showDialog<String>(
       context: context,
+      barrierDismissible: false,
       builder: (_) => _DetailsDialog(repairs: widget.repairs),
     );
     if (id != null && mounted) _choose(id);
@@ -243,7 +244,7 @@ class _RepairTile extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(10),
         side: BorderSide(
-          color: chosen ? HColors.action : HColors.rule,
+          color: chosen ? Theme.of(context).colorScheme.primary : HColors.rule,
           width: chosen ? 2 : 1,
         ),
       ),
@@ -289,8 +290,11 @@ class _Details extends StatelessWidget {
     final r = repair;
     final records = user.can(Permission.repairsRecord);
     final ready = r.status == RepairStatus.ready;
-    void open(Widget dialog) =>
-        showDialog<void>(context: context, builder: (_) => dialog);
+    void open(Widget dialog) => showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => dialog,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 20,
@@ -469,7 +473,7 @@ class _DetailsDialogState extends State<_DetailsDialog> {
       cost: amountIn(_cost, 'التكلفة'),
     );
     if (widget.repair case final repair?) {
-      await widget.repairs.edit(repair.id, details);
+      await widget.repairs.edit(repair.id, details, seen: _old);
       return repair.id;
     }
     return widget.repairs.receive(

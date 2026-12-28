@@ -3705,6 +3705,26 @@ class $StockMovementsTable extends StockMovements
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _costMeta = const VerificationMeta('cost');
+  @override
+  late final GeneratedColumn<int> cost = GeneratedColumn<int>(
+    'cost',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _costBeforeMeta = const VerificationMeta(
+    'costBefore',
+  );
+  @override
+  late final GeneratedColumn<int> costBefore = GeneratedColumn<int>(
+    'cost_before',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3716,6 +3736,8 @@ class $StockMovementsTable extends StockMovements
     at,
     userId,
     note,
+    cost,
+    costBefore,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3782,6 +3804,18 @@ class $StockMovementsTable extends StockMovements
         note.isAcceptableOrUnknown(data['note']!, _noteMeta),
       );
     }
+    if (data.containsKey('cost')) {
+      context.handle(
+        _costMeta,
+        cost.isAcceptableOrUnknown(data['cost']!, _costMeta),
+      );
+    }
+    if (data.containsKey('cost_before')) {
+      context.handle(
+        _costBeforeMeta,
+        costBefore.isAcceptableOrUnknown(data['cost_before']!, _costBeforeMeta),
+      );
+    }
     return context;
   }
 
@@ -3829,6 +3863,14 @@ class $StockMovementsTable extends StockMovements
         DriftSqlType.string,
         data['${effectivePrefix}note'],
       ),
+      cost: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}cost'],
+      ),
+      costBefore: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}cost_before'],
+      ),
     );
   }
 
@@ -3855,6 +3897,11 @@ class StockMovement extends DataClass implements Insertable<StockMovement> {
   final int at;
   final String userId;
   final String? note;
+
+  /// What one was bought at when goods came in, and what the item cost before
+  /// that, for taking a mistake back.
+  final int? cost;
+  final int? costBefore;
   const StockMovement({
     required this.id,
     required this.productId,
@@ -3865,6 +3912,8 @@ class StockMovement extends DataClass implements Insertable<StockMovement> {
     required this.at,
     required this.userId,
     this.note,
+    this.cost,
+    this.costBefore,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3888,6 +3937,12 @@ class StockMovement extends DataClass implements Insertable<StockMovement> {
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
     }
+    if (!nullToAbsent || cost != null) {
+      map['cost'] = Variable<int>(cost);
+    }
+    if (!nullToAbsent || costBefore != null) {
+      map['cost_before'] = Variable<int>(costBefore);
+    }
     return map;
   }
 
@@ -3906,6 +3961,10 @@ class StockMovement extends DataClass implements Insertable<StockMovement> {
       at: Value(at),
       userId: Value(userId),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      cost: cost == null && nullToAbsent ? const Value.absent() : Value(cost),
+      costBefore: costBefore == null && nullToAbsent
+          ? const Value.absent()
+          : Value(costBefore),
     );
   }
 
@@ -3926,6 +3985,8 @@ class StockMovement extends DataClass implements Insertable<StockMovement> {
       at: serializer.fromJson<int>(json['at']),
       userId: serializer.fromJson<String>(json['userId']),
       note: serializer.fromJson<String?>(json['note']),
+      cost: serializer.fromJson<int?>(json['cost']),
+      costBefore: serializer.fromJson<int?>(json['costBefore']),
     );
   }
   @override
@@ -3943,6 +4004,8 @@ class StockMovement extends DataClass implements Insertable<StockMovement> {
       'at': serializer.toJson<int>(at),
       'userId': serializer.toJson<String>(userId),
       'note': serializer.toJson<String?>(note),
+      'cost': serializer.toJson<int?>(cost),
+      'costBefore': serializer.toJson<int?>(costBefore),
     };
   }
 
@@ -3956,6 +4019,8 @@ class StockMovement extends DataClass implements Insertable<StockMovement> {
     int? at,
     String? userId,
     Value<String?> note = const Value.absent(),
+    Value<int?> cost = const Value.absent(),
+    Value<int?> costBefore = const Value.absent(),
   }) => StockMovement(
     id: id ?? this.id,
     productId: productId ?? this.productId,
@@ -3966,6 +4031,8 @@ class StockMovement extends DataClass implements Insertable<StockMovement> {
     at: at ?? this.at,
     userId: userId ?? this.userId,
     note: note.present ? note.value : this.note,
+    cost: cost.present ? cost.value : this.cost,
+    costBefore: costBefore.present ? costBefore.value : this.costBefore,
   );
   StockMovement copyWithCompanion(StockMovementsCompanion data) {
     return StockMovement(
@@ -3980,6 +4047,10 @@ class StockMovement extends DataClass implements Insertable<StockMovement> {
       at: data.at.present ? data.at.value : this.at,
       userId: data.userId.present ? data.userId.value : this.userId,
       note: data.note.present ? data.note.value : this.note,
+      cost: data.cost.present ? data.cost.value : this.cost,
+      costBefore: data.costBefore.present
+          ? data.costBefore.value
+          : this.costBefore,
     );
   }
 
@@ -3994,7 +4065,9 @@ class StockMovement extends DataClass implements Insertable<StockMovement> {
           ..write('operationId: $operationId, ')
           ..write('at: $at, ')
           ..write('userId: $userId, ')
-          ..write('note: $note')
+          ..write('note: $note, ')
+          ..write('cost: $cost, ')
+          ..write('costBefore: $costBefore')
           ..write(')'))
         .toString();
   }
@@ -4010,6 +4083,8 @@ class StockMovement extends DataClass implements Insertable<StockMovement> {
     at,
     userId,
     note,
+    cost,
+    costBefore,
   );
   @override
   bool operator ==(Object other) =>
@@ -4023,7 +4098,9 @@ class StockMovement extends DataClass implements Insertable<StockMovement> {
           other.operationId == this.operationId &&
           other.at == this.at &&
           other.userId == this.userId &&
-          other.note == this.note);
+          other.note == this.note &&
+          other.cost == this.cost &&
+          other.costBefore == this.costBefore);
 }
 
 class StockMovementsCompanion extends UpdateCompanion<StockMovement> {
@@ -4036,6 +4113,8 @@ class StockMovementsCompanion extends UpdateCompanion<StockMovement> {
   final Value<int> at;
   final Value<String> userId;
   final Value<String?> note;
+  final Value<int?> cost;
+  final Value<int?> costBefore;
   const StockMovementsCompanion({
     this.id = const Value.absent(),
     this.productId = const Value.absent(),
@@ -4046,6 +4125,8 @@ class StockMovementsCompanion extends UpdateCompanion<StockMovement> {
     this.at = const Value.absent(),
     this.userId = const Value.absent(),
     this.note = const Value.absent(),
+    this.cost = const Value.absent(),
+    this.costBefore = const Value.absent(),
   });
   StockMovementsCompanion.insert({
     this.id = const Value.absent(),
@@ -4057,6 +4138,8 @@ class StockMovementsCompanion extends UpdateCompanion<StockMovement> {
     required int at,
     required String userId,
     this.note = const Value.absent(),
+    this.cost = const Value.absent(),
+    this.costBefore = const Value.absent(),
   }) : productId = Value(productId),
        quantity = Value(quantity),
        reason = Value(reason),
@@ -4072,6 +4155,8 @@ class StockMovementsCompanion extends UpdateCompanion<StockMovement> {
     Expression<int>? at,
     Expression<String>? userId,
     Expression<String>? note,
+    Expression<int>? cost,
+    Expression<int>? costBefore,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -4083,6 +4168,8 @@ class StockMovementsCompanion extends UpdateCompanion<StockMovement> {
       if (at != null) 'at': at,
       if (userId != null) 'user_id': userId,
       if (note != null) 'note': note,
+      if (cost != null) 'cost': cost,
+      if (costBefore != null) 'cost_before': costBefore,
     });
   }
 
@@ -4096,6 +4183,8 @@ class StockMovementsCompanion extends UpdateCompanion<StockMovement> {
     Value<int>? at,
     Value<String>? userId,
     Value<String?>? note,
+    Value<int?>? cost,
+    Value<int?>? costBefore,
   }) {
     return StockMovementsCompanion(
       id: id ?? this.id,
@@ -4107,6 +4196,8 @@ class StockMovementsCompanion extends UpdateCompanion<StockMovement> {
       at: at ?? this.at,
       userId: userId ?? this.userId,
       note: note ?? this.note,
+      cost: cost ?? this.cost,
+      costBefore: costBefore ?? this.costBefore,
     );
   }
 
@@ -4142,6 +4233,12 @@ class StockMovementsCompanion extends UpdateCompanion<StockMovement> {
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
+    if (cost.present) {
+      map['cost'] = Variable<int>(cost.value);
+    }
+    if (costBefore.present) {
+      map['cost_before'] = Variable<int>(costBefore.value);
+    }
     return map;
   }
 
@@ -4156,7 +4253,9 @@ class StockMovementsCompanion extends UpdateCompanion<StockMovement> {
           ..write('operationId: $operationId, ')
           ..write('at: $at, ')
           ..write('userId: $userId, ')
-          ..write('note: $note')
+          ..write('note: $note, ')
+          ..write('cost: $cost, ')
+          ..write('costBefore: $costBefore')
           ..write(')'))
         .toString();
   }
@@ -7128,9 +7227,21 @@ abstract class _$HegazyDatabase extends GeneratedDatabase {
   late final $SettingsTable settings = $SettingsTable(this);
   late final $PhonesTable phones = $PhonesTable(this);
   late final $PhoneRequestsTable phoneRequests = $PhoneRequestsTable(this);
+  late final Index operationsByTime = Index(
+    'operations_by_time',
+    'CREATE INDEX operations_by_time ON money_operations (at)',
+  );
   late final Index entriesByAccount = Index(
     'entries_by_account',
     'CREATE INDEX entries_by_account ON money_entries (account_id)',
+  );
+  late final Index entriesSum = Index(
+    'entries_sum',
+    'CREATE INDEX entries_sum ON money_entries (account_id, amount)',
+  );
+  late final Index entriesOwed = Index(
+    'entries_owed',
+    'CREATE INDEX entries_owed ON money_entries (customer_id, amount)',
   );
   late final Index entriesByOperation = Index(
     'entries_by_operation',
@@ -7200,7 +7311,10 @@ abstract class _$HegazyDatabase extends GeneratedDatabase {
     settings,
     phones,
     phoneRequests,
+    operationsByTime,
     entriesByAccount,
+    entriesSum,
+    entriesOwed,
     entriesByOperation,
     piecesBySerial,
     piecesByProduct,
@@ -12127,6 +12241,8 @@ typedef $$StockMovementsTableCreateCompanionBuilder =
       required int at,
       required String userId,
       Value<String?> note,
+      Value<int?> cost,
+      Value<int?> costBefore,
     });
 typedef $$StockMovementsTableUpdateCompanionBuilder =
     StockMovementsCompanion Function({
@@ -12139,6 +12255,8 @@ typedef $$StockMovementsTableUpdateCompanionBuilder =
       Value<int> at,
       Value<String> userId,
       Value<String?> note,
+      Value<int?> cost,
+      Value<int?> costBefore,
     });
 
 final class $$StockMovementsTableReferences
@@ -12253,6 +12371,16 @@ class $$StockMovementsTableFilterComposer
 
   ColumnFilters<String> get note => $composableBuilder(
     column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get cost => $composableBuilder(
+    column: $table.cost,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get costBefore => $composableBuilder(
+    column: $table.costBefore,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -12383,6 +12511,16 @@ class $$StockMovementsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get cost => $composableBuilder(
+    column: $table.cost,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get costBefore => $composableBuilder(
+    column: $table.costBefore,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ProductsTableOrderingComposer get productId {
     final $$ProductsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -12499,6 +12637,14 @@ class $$StockMovementsTableAnnotationComposer
 
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<int> get cost =>
+      $composableBuilder(column: $table.cost, builder: (column) => column);
+
+  GeneratedColumn<int> get costBefore => $composableBuilder(
+    column: $table.costBefore,
+    builder: (column) => column,
+  );
 
   $$ProductsTableAnnotationComposer get productId {
     final $$ProductsTableAnnotationComposer composer = $composerBuilder(
@@ -12637,6 +12783,8 @@ class $$StockMovementsTableTableManager
                 Value<int> at = const Value.absent(),
                 Value<String> userId = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<int?> cost = const Value.absent(),
+                Value<int?> costBefore = const Value.absent(),
               }) => StockMovementsCompanion(
                 id: id,
                 productId: productId,
@@ -12647,6 +12795,8 @@ class $$StockMovementsTableTableManager
                 at: at,
                 userId: userId,
                 note: note,
+                cost: cost,
+                costBefore: costBefore,
               ),
           createCompanionCallback:
               ({
@@ -12659,6 +12809,8 @@ class $$StockMovementsTableTableManager
                 required int at,
                 required String userId,
                 Value<String?> note = const Value.absent(),
+                Value<int?> cost = const Value.absent(),
+                Value<int?> costBefore = const Value.absent(),
               }) => StockMovementsCompanion.insert(
                 id: id,
                 productId: productId,
@@ -12669,6 +12821,8 @@ class $$StockMovementsTableTableManager
                 at: at,
                 userId: userId,
                 note: note,
+                cost: cost,
+                costBefore: costBefore,
               ),
           withReferenceMapper: (p0) => p0
               .map(

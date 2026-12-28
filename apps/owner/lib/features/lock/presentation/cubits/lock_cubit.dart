@@ -121,6 +121,8 @@ class LockCubit extends BaseCubit<LockState> {
     final away = DateTime.now().difference(at);
     if (!away.isNegative && away < patience) return;
     _isIn = false;
+    // Closed at once: reading the storage takes a moment.
+    _go(LockStep.enter);
     unawaited(_ask());
   }
 
