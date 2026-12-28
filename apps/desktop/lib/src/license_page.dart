@@ -42,6 +42,10 @@ String _wordsForProblem(LicenseProblem problem) => switch (problem) {
   LicenseProblem.otherComputer => 'الكود ده معمول لكمبيوتر تاني.',
   LicenseProblem.ended => 'مدة الكود ده خلصت. اطلب كود جديد.',
   LicenseProblem.older => 'فيه تفعيل أحدث منه شغال على الكمبيوتر ده.',
+  LicenseProblem.clockBehind =>
+    'تاريخ الكمبيوتر متأخر. اظبط التاريخ والساعة وجرّب نفس الكود تاني.',
+  LicenseProblem.locked =>
+    'الكود ده اتقفل لأن تاريخ الكمبيوتر رجع لورا. اطلب كود جديد.',
 };
 
 /// All that opens without a licence.
@@ -79,8 +83,9 @@ class ActivationPage extends StatelessWidget {
                 if (status.state != LicenseState.none)
                   _Notice(switch (status.state) {
                     LicenseState.clockBack =>
-                      'تاريخ الكمبيوتر راجع لورا. اظبط التاريخ والساعة، '
-                          'والبرنامج يفتح لوحده خلال دقيقة. بياناتك محفوظة.',
+                      'البرنامج اتقفل لأن تاريخ الكمبيوتر رجع لورا. اظبط '
+                          'التاريخ والساعة واطلب كود تفعيل جديد. '
+                          'بياناتك كلها محفوظة.',
                     _ =>
                       'مدة التفعيل خلصت يوم ${_day(status.license!.endsAt!)}. '
                           'بياناتك كلها محفوظة وترجع أول ما تجدّد.',

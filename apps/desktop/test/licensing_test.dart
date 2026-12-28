@@ -105,7 +105,7 @@ void main() {
     );
   });
 
-  test('a clock set back shuts it and adds no time', () async {
+  test('a clock set back locks it until a newer licence', () async {
     await opened().activate(await sign(day0));
     now = day0.add(const Duration(days: 10));
     expect((await look(opened())).daysLeft, 4);
@@ -118,15 +118,42 @@ void main() {
       kept = [...both]..[i] = null;
       expect((await look(opened())).state, LicenseState.clockBack);
     }
-    final again = opened();
-    await again.activate(await sign(day0));
-    expect(again.status.state, LicenseState.clockBack);
-    // The right date opens it, with what is really left.
+    // Neither the right date nor the same code opens it again, even with the
+    // lock taken out of one of the places.
     now = day0.add(const Duration(days: 11));
-    expect((await look(opened())).daysLeft, 3);
-    // Summer time by hand is let through.
-    now = now.subtract(const Duration(hours: 1));
+    for (final i in [0, 1]) {
+      kept = [...both]..[i] = kept[i];
+      expect((await look(opened())).state, LicenseState.clockBack);
+    }
+    await expectLater(
+      opened().activate(await sign(day0)),
+      refuses(LicenseProblem.locked),
+    );
+    // A new code is not used up while the clock is still behind.
+    final fresh = await sign(now);
+    now = day0;
+    await expectLater(
+      opened().activate(fresh),
+      refuses(LicenseProblem.clockBehind),
+    );
+    now = day0.add(const Duration(days: 11));
+    final licensing = opened();
+    await licensing.activate(fresh);
+    expect(licensing.status.daysLeft, 14);
     expect((await look(opened())).isOpen, isTrue);
+  });
+
+  test('set back while it is open, locked within its next look', () async {
+    final licensing = opened();
+    await licensing.activate(await sign(day0));
+    // Summer time by hand is let through.
+    now = day0.subtract(const Duration(hours: 1));
+    expect((await look(licensing)).isOpen, isTrue);
+    now = day0.subtract(const Duration(days: 1));
+    expect((await look(licensing)).state, LicenseState.clockBack);
+    now = day0.add(const Duration(hours: 1));
+    expect((await look(licensing)).state, LicenseState.clockBack);
+    expect((await look(opened())).state, LicenseState.clockBack);
   });
 
   test('time spent open counts though the clock stands still', () async {
@@ -148,9 +175,14 @@ void main() {
       refuses(LicenseProblem.ended),
     );
     recorded = day0.add(const Duration(days: 9));
+    await expectLater(
+      opened().activate(await sign(day0)),
+      refuses(LicenseProblem.clockBehind),
+    );
+    now = day0.add(const Duration(days: 9));
     final licensing = opened();
     await licensing.activate(await sign(day0));
-    expect(licensing.status.state, LicenseState.clockBack);
+    expect(licensing.status.daysLeft, 5);
   });
 
   test('a new licence repairs a clock that was once ahead', () async {
@@ -268,6 +300,6 @@ void main() {
     now = day0;
     await real(tester, licensing.check);
     await settle(tester);
-    expect(find.textContaining('راجع لورا'), findsOneWidget);
+    expect(find.textContaining('رجع لورا'), findsOneWidget);
   });
 }

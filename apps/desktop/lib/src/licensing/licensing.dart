@@ -31,7 +31,8 @@ class LicenseStatus {
 }
 
 /// Whether the program opens on this computer. Its time only goes forward: a
-/// clock that is set back shuts the program and adds nothing to a licence.
+/// clock that is set back shuts the program until a newer licence, even after
+/// the clock is put right.
 class Licensing extends ChangeNotifier {
   Licensing({
     required this.places,
@@ -91,8 +92,9 @@ class Licensing extends ChangeNotifier {
         kept.seen + (open - _countedAt).inMilliseconds,
       );
       _countedAt = open;
-      await _write(kept.text, seen);
-      now = _statusOf(kept.license, seen, clock);
+      final locked = kept.locked || _isBehind(clock, seen);
+      await _write(kept.text, seen, locked: locked);
+      now = _statusOf(kept.license, seen, locked: locked);
     }
     final changed =
         now.state != _status.state ||
@@ -104,8 +106,15 @@ class Licensing extends ChangeNotifier {
 
   static int _latest(int a, int b) => a > b ? a : b;
 
-  static LicenseStatus _statusOf(License license, int seen, int clock) {
-    if (seen - clock > tolerance.inMilliseconds) {
+  static bool _isBehind(int clock, int seen) =>
+      seen - clock > tolerance.inMilliseconds;
+
+  static LicenseStatus _statusOf(
+    License license,
+    int seen, {
+    required bool locked,
+  }) {
+    if (locked) {
       return LicenseStatus(LicenseState.clockBack, license: license);
     }
     final end = license.endsAt?.millisecondsSinceEpoch;
@@ -131,15 +140,17 @@ class Licensing extends ChangeNotifier {
     if (before != null && license.issuedAt.isBefore(before)) {
       throw const LicenseException(LicenseProblem.older);
     }
-    var seen = _latest(
-      _clock().millisecondsSinceEpoch,
-      license.issuedAt.millisecondsSinceEpoch,
-    );
+    final again = license.issuedAt == before;
+    if (again && kept!.locked) {
+      throw const LicenseException(LicenseProblem.locked);
+    }
+    final clock = _clock().millisecondsSinceEpoch;
+    var seen = _latest(clock, license.issuedAt.millisecondsSinceEpoch);
     if (kept == null) {
       // What was kept may have been deleted to start the time again.
       final recorded = await lastRecorded();
       seen = _latest(seen, recorded?.millisecondsSinceEpoch ?? 0);
-    } else if (license.issuedAt == before) {
+    } else if (again) {
       seen = _latest(seen, kept.seen);
     }
     // A newer licence starts the time again, which repairs a clock that was
@@ -148,21 +159,26 @@ class Licensing extends ChangeNotifier {
     if (end != null && seen >= end.millisecondsSinceEpoch) {
       throw const LicenseException(LicenseProblem.ended);
     }
+    // Before anything is kept, or a new licence would be locked at once.
+    if (_isBehind(clock, seen)) {
+      throw const LicenseException(LicenseProblem.clockBehind);
+    }
     _countedAt = _running();
-    await _write(clean, seen);
+    await _write(clean, seen, locked: false);
     await _check();
   });
 
-  Future<String> _seal(String text, int seen) async => Hmac(sha256, [
-    ...utf8.encode('hegazy-kept/v1'),
-    ...(await _thisComputer()).bytes,
-  ]).convert(utf8.encode('$seen $text')).toString();
+  Future<String> _seal(String text, int seen, bool locked) async => Hmac(
+    sha256,
+    [...utf8.encode('hegazy-kept/v1'), ...(await _thisComputer()).bytes],
+  ).convert(utf8.encode('$seen $locked $text')).toString();
 
-  Future<void> _write(String text, int seen) async {
+  Future<void> _write(String text, int seen, {required bool locked}) async {
     final kept = jsonEncode({
       'license': text,
       'seen': seen,
-      'seal': await _seal(text, seen),
+      'locked': locked,
+      'seal': await _seal(text, seen, locked),
     });
     var written = 0;
     for (final place in places) {
@@ -176,24 +192,34 @@ class Licensing extends ChangeNotifier {
     if (written == 0) throw StateError('The licence could not be kept');
   }
 
-  /// The newest licence of all the places, and the latest time seen with it.
-  Future<({License license, String text, int seen})?> _read() async {
-    ({License license, String text, int seen})? newest;
+  /// The newest licence of all the places, the latest time seen with it, and
+  /// whether any of them locked it.
+  Future<({License license, String text, int seen, bool locked})?>
+  _read() async {
+    ({License license, String text, int seen, bool locked})? newest;
     for (final place in places) {
       try {
         if (jsonDecode(await place.read() ?? '')
             case {
               'license': final String text,
               'seen': final int seen,
+              'locked': final bool locked,
               'seal': final String seal,
             }
-            when seal == await _seal(text, seen)) {
+            when seal == await _seal(text, seen, locked)) {
           final license = await License.verify(text, keys);
           final order = newest == null
               ? 1
               : license.issuedAt.compareTo(newest.license.issuedAt);
-          if (order > 0 || (order == 0 && seen > newest!.seen)) {
-            newest = (license: license, text: text, seen: seen);
+          if (order > 0) {
+            newest = (license: license, text: text, seen: seen, locked: locked);
+          } else if (order == 0) {
+            newest = (
+              license: license,
+              text: text,
+              seen: _latest(seen, newest!.seen),
+              locked: locked || newest.locked,
+            );
           }
         }
       } catch (_) {

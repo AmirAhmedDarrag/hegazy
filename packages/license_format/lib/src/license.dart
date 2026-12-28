@@ -18,6 +18,12 @@ enum LicenseProblem {
 
   /// A newer one is already in use.
   older,
+
+  /// The computer's clock is behind; the code is not used up.
+  clockBehind,
+
+  /// The clock was set back under this one: only a newer one opens.
+  locked,
 }
 
 class LicenseException implements Exception {
