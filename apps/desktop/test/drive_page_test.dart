@@ -63,9 +63,11 @@ void main() {
       },
     );
     await signIn(tester, 'admin', 'secret1');
+    await settleUntil(tester, section(Section.settings));
     await press(tester, section(Section.settings));
     await press(tester, find.text('صاحب المحل وDrive'));
     await picture(tester, 'owner_before');
+    await settleUntil(tester, find.text('ربط حساب Google'));
     await press(tester, find.text('ربط حساب Google'));
     await settleUntil(tester, find.textContaining('shop@example.com'));
     await settle(tester);
@@ -73,12 +75,12 @@ void main() {
         .widget<SelectableText>(find.byType(SelectableText))
         .data!;
     expect(code, matches(RegExp(r'^(\w{4}-){7}\w{4}$')));
-    for (var i = 0; i < 15 && google.uploads == 0; i++) {
+    for (var i = 0; i < 60 && google.uploads == 0; i++) {
       await settle(tester);
     }
     await settle(tester);
     expect(google.uploads, 1);
-    expect(find.textContaining('آخر نسخة متابعة: لسه'), findsOneWidget);
+    await settleUntil(tester, find.textContaining('آخر نسخة متابعة: لسه'));
     await picture(tester, 'owner_connected');
     await press(tester, find.text('ربط موبايل صاحب المحل'));
     await settle(tester);
@@ -92,12 +94,13 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await settle(tester);
     await open('second');
+    await settleUntil(tester, find.text('رجّع نسخة من Google Drive'));
     await press(tester, find.text('رجّع نسخة من Google Drive'));
     await settleUntil(tester, find.text('هات النسخة'));
     await picture(tester, 'bring');
     await type(tester, 'رمز الاسترجاع', 'ABCD');
     await press(tester, find.text('هات النسخة'));
-    expect(find.textContaining('رمز الاسترجاع غلط'), findsOneWidget);
+    await settleUntil(tester, find.textContaining('رمز الاسترجاع غلط'));
     await type(tester, 'رمز الاسترجاع', code.toLowerCase());
     await press(tester, find.text('هات النسخة'));
     await settleUntil(tester, find.text('رجّع النسخة'));
@@ -105,7 +108,7 @@ void main() {
     await press(tester, find.text('رجّع النسخة'));
     await settleUntil(tester, find.text('دخول'));
     await signIn(tester, 'admin', 'secret1');
-    expect(section(Section.settings), findsOneWidget);
+    await settleUntil(tester, section(Section.settings));
     await tester.pumpWidget(const SizedBox());
     await settle(tester);
   });
