@@ -62,6 +62,19 @@ class SecureStorage implements SecureDataStorage {
     }
   }
 
+  @override
+  Future<String?> getSigningKey() => read(StorageKey.signingKey);
+
+  @override
+  Future<void> setSigningKey(String value) =>
+      write(StorageKey.signingKey, value);
+
+  @override
+  Future<String?> getCustomers() => read(StorageKey.customers);
+
+  @override
+  Future<void> setCustomers(String value) => write(StorageKey.customers, value);
+
   Future<void> write(StorageKey key, String value) =>
       _storage.write(key: key.value, value: value);
 

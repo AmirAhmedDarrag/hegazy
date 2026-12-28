@@ -6,3 +6,4 @@ workspace:
   - apps/desktop
   - packages/data
   - packages/design
+  - packages/license_format

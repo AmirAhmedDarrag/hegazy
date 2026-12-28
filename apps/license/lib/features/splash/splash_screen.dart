@@ -5,6 +5,8 @@ import '../../core/base/base_screen.dart';
 import '../../core/base/base_state.dart';
 import '../../core/base/screen_options.dart';
 import '../../core/localization/app_l10n.dart';
+import '../../core/navigation/app_navigation.dart';
+import '../../core/navigation/routes.dart';
 
 import '../../core/theme/extensions/context_extensions.dart';
 import '../../core/theme/tokens/semantic_colors.dart';
@@ -35,7 +37,9 @@ class SplashScreen extends BaseScreen<SplashCubit, BaseState> {
     return BlocListener<SplashCubit, BaseState>(
       listenWhen: (previous, current) => current is LoadedState,
       listener: (context, state) {
-        // The first screen of the app opens from here.
+        AppNavigation.go(
+          context.read<SplashCubit>().hasKey ? Routes.unlock : Routes.setup,
+        );
       },
       child: BlocBuilder<SplashCubit, BaseState>(
         builder: (context, state) {

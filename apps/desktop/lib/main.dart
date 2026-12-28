@@ -9,13 +9,25 @@ import 'package:path_provider/path_provider.dart';
 
 import 'src/backup_page.dart';
 import 'src/gate.dart';
+import 'src/license_page.dart';
+import 'src/licensing/computer.dart';
+import 'src/licensing/licensing.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final folder = await getApplicationSupportDirectory();
   final file = File(p.join(folder.path, 'hegazy.db'));
   final db = HegazyDatabase.open(file);
-  runApp(HegazyApp(db: db, users: UserBook(db), file: file));
+  final licensing = Licensing(
+    places: await keptPlaces(folder),
+    keys: trustedKeys(),
+    fingerprint: computerFingerprint,
+    lastRecorded: () => ReportBook.lastRecorded(db),
+  );
+  await licensing.check();
+  runApp(
+    HegazyApp(db: db, users: UserBook(db), file: file, licensing: licensing),
+  );
 }
 
 class HegazyApp extends StatefulWidget {
@@ -24,6 +36,7 @@ class HegazyApp extends StatefulWidget {
     required this.db,
     required this.users,
     this.file,
+    this.licensing,
   });
 
   final HegazyDatabase db;
@@ -32,16 +45,21 @@ class HegazyApp extends StatefulWidget {
   /// Where [db] is kept. Null for one in memory, which has nothing to copy.
   final File? file;
 
+  /// Null opens the program without a licence, for the tests of its sections.
+  final Licensing? licensing;
+
   @override
   State<HegazyApp> createState() => _HegazyAppState();
 }
 
 class _HegazyAppState extends State<HegazyApp> {
+  final _navigator = GlobalKey<NavigatorState>();
   final _messenger = GlobalKey<ScaffoldMessengerState>();
   late var _db = widget.db;
   late var _users = widget.users;
   late var _backups = _booksOf(_db);
-  Timer? _hourly;
+  Timer? _hourly, _licenseTimer;
+  late var _open = widget.licensing?.status.isOpen ?? true;
   var _restoring = false;
 
   Backups? _booksOf(HegazyDatabase db) => switch (widget.file) {
@@ -52,6 +70,13 @@ class _HegazyAppState extends State<HegazyApp> {
   @override
   void initState() {
     super.initState();
+    widget.licensing?.addListener(_licenseChanged);
+    if (widget.licensing case final licensing?) {
+      _licenseTimer = Timer.periodic(
+        const Duration(minutes: 1),
+        (_) => licensing.check(),
+      );
+    }
     if (widget.file == null) return;
     _keepToday();
     _hourly = Timer.periodic(const Duration(hours: 1), (_) => _keepToday());
@@ -60,7 +85,18 @@ class _HegazyAppState extends State<HegazyApp> {
   @override
   void dispose() {
     _hourly?.cancel();
+    _licenseTimer?.cancel();
+    widget.licensing?.removeListener(_licenseChanged);
     super.dispose();
+  }
+
+  void _licenseChanged() {
+    final open = widget.licensing!.status.isOpen;
+    // Nothing left open over a program that has shut.
+    if (_open && !open) {
+      _navigator.currentState?.popUntil((route) => route.isFirst);
+    }
+    setState(() => _open = open);
   }
 
   /// The settings show when the last copy was made, so a failure is seen there.
@@ -106,13 +142,18 @@ class _HegazyAppState extends State<HegazyApp> {
   Widget build(BuildContext context) => MaterialApp(
     title: 'حجازي',
     debugShowCheckedModeBanner: false,
+    navigatorKey: _navigator,
     scaffoldMessengerKey: _messenger,
+    builder: (context, child) =>
+        LicenseScope(notifier: widget.licensing, child: child!),
     theme: hegazyTheme(),
     locale: const Locale('ar'),
     supportedLocales: const [Locale('ar')],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     home: _restoring
         ? const Scaffold(body: Center(child: Text('بنرجّع النسخة…')))
+        : !_open
+        ? ActivationPage(licensing: widget.licensing!)
         : Gate(key: ObjectKey(_db), db: _db, users: _users, backups: _backups),
   );
 }

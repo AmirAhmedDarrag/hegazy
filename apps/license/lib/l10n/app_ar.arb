@@ -83,5 +83,62 @@
         "type": "int"
       }
     }
+  },
+  "licenseSetupTitle": "ابدأ بملف المفتاح",
+  "licenseSetupHint": "ملف المفتاح هو اللي بيطلّع أكواد التفعيل. اختاره أو الصق محتواه مرة واحدة بس، ونفس الخطوة ترجّع نسخة احتياطية.",
+  "licenseChooseFile": "اختار الملف",
+  "licenseKeyText": "محتوى ملف المفتاح",
+  "licenseFilePassword": "كلمة سر الملف",
+  "licenseNewPassword": "كلمة سر جديدة للتطبيق",
+  "licenseStart": "ابدأ",
+  "licenseUnlock": "افتح",
+  "licenseCustomers": "العملاء",
+  "licenseNoCustomers": "لسه مفيش عملاء. اعمل أول تفعيل.",
+  "licenseNew": "تفعيل جديد",
+  "licenseRenew": "تجديد أو نقل لجهاز تاني",
+  "licenseBackup": "نسخة احتياطية",
+  "licenseCustomerName": "اسم العميل أو المحل",
+  "licenseDeviceCode": "كود الجهاز",
+  "licenseScan": "صوّر الكود",
+  "licenseDuration": "المدة",
+  "licenseTrial": "تجربة",
+  "licenseMonth": "شهر",
+  "licenseQuarter": "3 شهور",
+  "licenseYear": "سنة",
+  "licenseCustom": "لحد يوم",
+  "licenseLifetime": "مدى الحياة",
+  "licenseTrialDays": "عدد أيام التجربة",
+  "licenseBadDays": "اكتب من 1 لـ 365 يوم",
+  "licensePickDay": "اختار آخر يوم",
+  "licenseIssue": "طلّع كود التفعيل",
+  "licenseAddsTime": "المدة هتتضاف على اللي فاضل للعميل.",
+  "licenseCodeReady": "كود التفعيل جاهز",
+  "licenseCopy": "انسخ",
+  "licenseShare": "ابعت",
+  "licenseCopied": "الكود اتنسخ",
+  "licenseHistory": "كل الأكواد",
+  "licenseForever": "من غير نهاية",
+  "licenseEnded": "خلصت",
+  "licenseWrongPassword": "كلمة السر غلط",
+  "licenseBadKeyFile": "ده مش ملف مفتاح حجازي، أو ناقص",
+  "licenseKeyExists": "المفتاح موجود على الموبايل ده بالفعل",
+  "licenseBadDeviceCode": "كود الجهاز فيه غلطة. انسخه كله تاني",
+  "licenseBadEnd": "اختار يوم لسه ما جاش",
+  "licenseLocked": "التطبيق مقفول. افتحه بكلمة السر",
+  "licenseUntil": "لحد {date}",
+  "@licenseUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "licenseDaysLeft": "{count, plural, =1{فاضل يوم} =2{فاضل يومين} few{فاضل {count} أيام} other{فاضل {count} يوم}}",
+  "@licenseDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

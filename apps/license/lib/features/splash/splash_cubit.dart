@@ -2,17 +2,20 @@ import 'package:injectable/injectable.dart';
 
 import '../../core/base/base_cubit.dart';
 import '../../core/base/base_state.dart';
+import '../licenses/domain/license_repository.dart';
 
 /// Splash: [IdleState] → [LoadingState] for [splashDuration], then emits [LoadedState].
-/// Navigation stays in [SplashScreen] (use [isLoggedIn] in a [BlocListener]).
+/// Navigation stays in [SplashScreen] (use [hasKey] in a [BlocListener]).
 @injectable
 class SplashCubit extends BaseCubit<BaseState> {
-  SplashCubit() : super(const IdleState());
+  SplashCubit(this._repository) : super(const IdleState());
 
-  bool _isLoggedIn = false;
+  final LicenseRepository _repository;
 
-  /// Session result after [runSplash] completes and emits [LoadedState].
-  bool get isLoggedIn => _isLoggedIn;
+  bool _hasKey = false;
+
+  /// Whether the app was set up, once [runSplash] emits [LoadedState].
+  bool get hasKey => _hasKey;
 
   /// Visible splash wait (no heavy “load”; token read happens after).
   static const Duration splashDuration = Duration(seconds: 1);
@@ -23,9 +26,11 @@ class SplashCubit extends BaseCubit<BaseState> {
     await Future<void>.delayed(splashDuration);
 
     if (isClosed) return;
-
-    _isLoggedIn = false;
-
-    emit(const LoadedState());
+    final result = await runRequest(request: _repository.hasKey);
+    if (isClosed) return;
+    result.fold((_) {}, (hasKey) {
+      _hasKey = hasKey;
+      emit(const LoadedState());
+    });
   }
 }

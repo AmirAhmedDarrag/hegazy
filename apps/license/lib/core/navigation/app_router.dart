@@ -3,6 +3,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/licenses/domain/customer.dart';
+import '../../features/licenses/presentation/cubits/access_cubit.dart';
+import '../../features/licenses/presentation/cubits/customers_cubit.dart';
+import '../../features/licenses/presentation/cubits/issue_cubit.dart';
+import '../../features/licenses/presentation/screens/customer_screen.dart';
+import '../../features/licenses/presentation/screens/customers_screen.dart';
+import '../../features/licenses/presentation/screens/issue_screen.dart';
+import '../../features/licenses/presentation/screens/scan_screen.dart';
+import '../../features/licenses/presentation/screens/setup_screen.dart';
+import '../../features/licenses/presentation/screens/unlock_screen.dart';
 import '../di/injection.dart';
 import '../utils/app_context.dart';
 import 'page_transitions.dart';
@@ -43,6 +53,61 @@ class AppRouter {
               child: const SplashScreen(),
             ),
           ),
+        ),
+        GoRoute(
+          path: Routes.setup,
+          pageBuilder: (context, state) => NavPage.build(
+            state: state,
+            child: BlocProvider(
+              create: (_) => getIt<AccessCubit>(),
+              child: const SetupScreen(),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: Routes.unlock,
+          pageBuilder: (context, state) => NavPage.build(
+            state: state,
+            child: BlocProvider(
+              create: (_) => getIt<AccessCubit>(),
+              child: const UnlockScreen(),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: Routes.customers,
+          pageBuilder: (context, state) => NavPage.build(
+            state: state,
+            child: BlocProvider(
+              create: (_) => getIt<CustomersCubit>(),
+              child: const CustomersScreen(),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: Routes.customer,
+          pageBuilder: (context, state) => NavPage.build(
+            state: state,
+            child: BlocProvider(
+              create: (_) => getIt<CustomersCubit>(),
+              child: CustomerScreen(customer: state.extra! as Customer),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: Routes.issue,
+          pageBuilder: (context, state) => NavPage.build(
+            state: state,
+            child: BlocProvider(
+              create: (_) => getIt<IssueCubit>(),
+              child: IssueScreen(customer: state.extra as Customer?),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: Routes.scan,
+          pageBuilder: (context, state) =>
+              NavPage.build(state: state, child: const ScanScreen()),
         ),
       ],
       errorBuilder: (context, state) => Scaffold(

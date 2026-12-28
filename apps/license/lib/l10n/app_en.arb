@@ -83,5 +83,62 @@
         "type": "int"
       }
     }
+  },
+  "licenseSetupTitle": "Start with the key file",
+  "licenseSetupHint": "The key file makes the activation codes. Choose it or paste its text once. A backup is restored the same way.",
+  "licenseChooseFile": "Choose the file",
+  "licenseKeyText": "Key file text",
+  "licenseFilePassword": "File password",
+  "licenseNewPassword": "New app password",
+  "licenseStart": "Start",
+  "licenseUnlock": "Unlock",
+  "licenseCustomers": "Customers",
+  "licenseNoCustomers": "No customers yet. Make the first license.",
+  "licenseNew": "New license",
+  "licenseRenew": "Renew or move to another computer",
+  "licenseBackup": "Backup",
+  "licenseCustomerName": "Customer or shop name",
+  "licenseDeviceCode": "Device code",
+  "licenseScan": "Scan the code",
+  "licenseDuration": "Duration",
+  "licenseTrial": "Trial",
+  "licenseMonth": "Month",
+  "licenseQuarter": "3 months",
+  "licenseYear": "Year",
+  "licenseCustom": "Until a day",
+  "licenseLifetime": "Lifetime",
+  "licenseTrialDays": "Trial days",
+  "licenseBadDays": "Enter 1 to 365 days",
+  "licensePickDay": "Choose the last day",
+  "licenseIssue": "Make the activation code",
+  "licenseAddsTime": "The time is added to what the customer has left.",
+  "licenseCodeReady": "The activation code is ready",
+  "licenseCopy": "Copy",
+  "licenseShare": "Send",
+  "licenseCopied": "Code copied",
+  "licenseHistory": "All codes",
+  "licenseForever": "No end",
+  "licenseEnded": "Ended",
+  "licenseWrongPassword": "Wrong password",
+  "licenseBadKeyFile": "Not a Hegazy key file, or part of it is missing",
+  "licenseKeyExists": "The key is already on this phone",
+  "licenseBadDeviceCode": "The device code has a mistake. Copy all of it again",
+  "licenseBadEnd": "Choose a day in the future",
+  "licenseLocked": "The app is locked. Open it with the password",
+  "licenseUntil": "Until {date}",
+  "@licenseUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "licenseDaysLeft": "{count, plural, =1{1 day left} other{{count} days left}}",
+  "@licenseDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

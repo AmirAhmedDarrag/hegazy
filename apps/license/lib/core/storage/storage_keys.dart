@@ -2,7 +2,9 @@
 enum StorageKey {
   token,
   refreshToken,
-  userId;
+  userId,
+  signingKey,
+  customers;
 
   String get value => name;
 }

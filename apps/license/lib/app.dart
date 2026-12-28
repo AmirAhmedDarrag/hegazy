@@ -9,7 +9,10 @@ import 'core/auth/auth_event_bus.dart';
 import 'core/config/env_config.dart';
 import 'core/di/injection.dart';
 import 'core/localization/app_l10n.dart';
+import 'core/navigation/app_navigation.dart';
 import 'core/navigation/app_router.dart';
+import 'core/navigation/routes.dart';
+import 'features/licenses/domain/license_repository.dart';
 
 import 'core/settings/app_settings_cubit.dart';
 import 'core/storage/secure_data_storage.dart';
@@ -32,6 +35,10 @@ class App extends StatefulWidget {
 
 class _AppState extends State<App> {
   late final void Function() _logoutSub;
+  late final AppLifecycleListener _lifecycle;
+  DateTime? _hiddenAt;
+
+  static const _lockAfter = Duration(minutes: 1);
 
   @override
   void initState() {
@@ -40,13 +47,28 @@ class _AppState extends State<App> {
       await getIt<SecureDataStorage>().setAccessToken(null);
     };
     getIt<AuthEventBus>().onLogoutRequired.listen((_) => _logoutSub());
+    _lifecycle = AppLifecycleListener(
+      onHide: () => _hiddenAt = DateTime.now(),
+      onShow: _lockIfLong,
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       AppChucker.instance.handleColdStartNotificationTap();
     });
   }
 
+  /// Asks for the password again after a while out of sight.
+  void _lockIfLong() {
+    final since = _hiddenAt;
+    final repository = getIt<LicenseRepository>();
+    if (since == null || !repository.isUnlocked) return;
+    if (DateTime.now().difference(since) < _lockAfter) return;
+    repository.lock();
+    AppNavigation.go(Routes.unlock);
+  }
+
   @override
   void dispose() {
+    _lifecycle.dispose();
     super.dispose();
   }
 

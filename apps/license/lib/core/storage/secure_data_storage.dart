@@ -10,4 +10,11 @@ abstract class SecureDataStorage {
 
   Future<String?> getUserId();
   Future<void> setUserId(String? userId);
+
+  /// The license signing key, sealed with the app password.
+  Future<String?> getSigningKey();
+  Future<void> setSigningKey(String value);
+
+  Future<String?> getCustomers();
+  Future<void> setCustomers(String value);
 }

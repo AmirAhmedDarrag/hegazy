@@ -388,6 +388,264 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{count, plural, =1{منذ شهر} other{منذ {count} شهور}}'**
   String smartLabelMonthsAgo(int count);
+
+  /// No description provided for @licenseSetupTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ بملف المفتاح'**
+  String get licenseSetupTitle;
+
+  /// No description provided for @licenseSetupHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملف المفتاح هو اللي بيطلّع أكواد التفعيل. اختاره أو الصق محتواه مرة واحدة بس، ونفس الخطوة ترجّع نسخة احتياطية.'**
+  String get licenseSetupHint;
+
+  /// No description provided for @licenseChooseFile.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار الملف'**
+  String get licenseChooseFile;
+
+  /// No description provided for @licenseKeyText.
+  ///
+  /// In ar, this message translates to:
+  /// **'محتوى ملف المفتاح'**
+  String get licenseKeyText;
+
+  /// No description provided for @licenseFilePassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة سر الملف'**
+  String get licenseFilePassword;
+
+  /// No description provided for @licenseNewPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة سر جديدة للتطبيق'**
+  String get licenseNewPassword;
+
+  /// No description provided for @licenseStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ'**
+  String get licenseStart;
+
+  /// No description provided for @licenseUnlock.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح'**
+  String get licenseUnlock;
+
+  /// No description provided for @licenseCustomers.
+  ///
+  /// In ar, this message translates to:
+  /// **'العملاء'**
+  String get licenseCustomers;
+
+  /// No description provided for @licenseNoCustomers.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش عملاء. اعمل أول تفعيل.'**
+  String get licenseNoCustomers;
+
+  /// No description provided for @licenseNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل جديد'**
+  String get licenseNew;
+
+  /// No description provided for @licenseRenew.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجديد أو نقل لجهاز تاني'**
+  String get licenseRenew;
+
+  /// No description provided for @licenseBackup.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخة احتياطية'**
+  String get licenseBackup;
+
+  /// No description provided for @licenseCustomerName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم العميل أو المحل'**
+  String get licenseCustomerName;
+
+  /// No description provided for @licenseDeviceCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود الجهاز'**
+  String get licenseDeviceCode;
+
+  /// No description provided for @licenseScan.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر الكود'**
+  String get licenseScan;
+
+  /// No description provided for @licenseDuration.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدة'**
+  String get licenseDuration;
+
+  /// No description provided for @licenseTrial.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجربة'**
+  String get licenseTrial;
+
+  /// No description provided for @licenseMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'شهر'**
+  String get licenseMonth;
+
+  /// No description provided for @licenseQuarter.
+  ///
+  /// In ar, this message translates to:
+  /// **'3 شهور'**
+  String get licenseQuarter;
+
+  /// No description provided for @licenseYear.
+  ///
+  /// In ar, this message translates to:
+  /// **'سنة'**
+  String get licenseYear;
+
+  /// No description provided for @licenseCustom.
+  ///
+  /// In ar, this message translates to:
+  /// **'لحد يوم'**
+  String get licenseCustom;
+
+  /// No description provided for @licenseLifetime.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدى الحياة'**
+  String get licenseLifetime;
+
+  /// No description provided for @licenseTrialDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد أيام التجربة'**
+  String get licenseTrialDays;
+
+  /// No description provided for @licenseBadDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب من 1 لـ 365 يوم'**
+  String get licenseBadDays;
+
+  /// No description provided for @licensePickDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار آخر يوم'**
+  String get licensePickDay;
+
+  /// No description provided for @licenseIssue.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلّع كود التفعيل'**
+  String get licenseIssue;
+
+  /// No description provided for @licenseAddsTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدة هتتضاف على اللي فاضل للعميل.'**
+  String get licenseAddsTime;
+
+  /// No description provided for @licenseCodeReady.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود التفعيل جاهز'**
+  String get licenseCodeReady;
+
+  /// No description provided for @licenseCopy.
+  ///
+  /// In ar, this message translates to:
+  /// **'انسخ'**
+  String get licenseCopy;
+
+  /// No description provided for @licenseShare.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعت'**
+  String get licenseShare;
+
+  /// No description provided for @licenseCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود اتنسخ'**
+  String get licenseCopied;
+
+  /// No description provided for @licenseHistory.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الأكواد'**
+  String get licenseHistory;
+
+  /// No description provided for @licenseForever.
+  ///
+  /// In ar, this message translates to:
+  /// **'من غير نهاية'**
+  String get licenseForever;
+
+  /// No description provided for @licenseEnded.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلصت'**
+  String get licenseEnded;
+
+  /// No description provided for @licenseWrongPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة السر غلط'**
+  String get licenseWrongPassword;
+
+  /// No description provided for @licenseBadKeyFile.
+  ///
+  /// In ar, this message translates to:
+  /// **'ده مش ملف مفتاح حجازي، أو ناقص'**
+  String get licenseBadKeyFile;
+
+  /// No description provided for @licenseKeyExists.
+  ///
+  /// In ar, this message translates to:
+  /// **'المفتاح موجود على الموبايل ده بالفعل'**
+  String get licenseKeyExists;
+
+  /// No description provided for @licenseBadDeviceCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود الجهاز فيه غلطة. انسخه كله تاني'**
+  String get licenseBadDeviceCode;
+
+  /// No description provided for @licenseBadEnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار يوم لسه ما جاش'**
+  String get licenseBadEnd;
+
+  /// No description provided for @licenseLocked.
+  ///
+  /// In ar, this message translates to:
+  /// **'التطبيق مقفول. افتحه بكلمة السر'**
+  String get licenseLocked;
+
+  /// No description provided for @licenseUntil.
+  ///
+  /// In ar, this message translates to:
+  /// **'لحد {date}'**
+  String licenseUntil(String date);
+
+  /// No description provided for @licenseDaysLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{فاضل يوم} =2{فاضل يومين} few{فاضل {count} أيام} other{فاضل {count} يوم}}'**
+  String licenseDaysLeft(int count);
 }
 
 class _AppLocalizationsDelegate

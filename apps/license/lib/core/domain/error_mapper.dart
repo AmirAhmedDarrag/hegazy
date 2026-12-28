@@ -5,6 +5,7 @@ import 'failure.dart';
 /// Maps [Exception] to [Failure]. Used by [BaseRepository.execute].
 class ErrorMapper {
   static Failure map(Object e) {
+    if (e is LocalException) return LocalFailure(e.problem);
     if (e is ServerException) {
       final code = e.response.statusCode;
       if (code == 404) {

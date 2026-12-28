@@ -3,9 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import 'accounts_page.dart';
 import 'backup_page.dart';
+import 'license_page.dart';
 import 'users_page.dart';
 
-enum _Part { users, accounts, backups }
+enum _Part { users, accounts, backups, license }
 
 /// The admin's settings, one part at a time.
 class SettingsPage extends StatefulWidget {
@@ -52,6 +53,8 @@ class _SettingsPageState extends State<SettingsPage> {
               value: _Part.backups,
               label: Text('النسخ الاحتياطي'),
             ),
+          if (LicenseScope.of(context) != null)
+            const ButtonSegment(value: _Part.license, label: Text('التفعيل')),
         ],
         selected: {_part},
         onSelectionChanged: (chosen) => setState(() => _part = chosen.single),
@@ -62,6 +65,9 @@ class _SettingsPageState extends State<SettingsPage> {
           _Part.accounts => AccountsPage(
             ledger: widget.ledger,
             book: widget.book,
+          ),
+          _Part.license => LicenseSettings(
+            licensing: LicenseScope.of(context)!,
           ),
           _Part.backups => BackupPage(
             backups: widget.backups!,

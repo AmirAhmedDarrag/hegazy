@@ -6,6 +6,7 @@ import 'backup_page.dart';
 import 'closing_page.dart';
 import 'credit_page.dart';
 import 'home_page.dart';
+import 'license_page.dart';
 import 'money_page.dart';
 import 'movements_page.dart';
 import 'products_page.dart';
@@ -160,6 +161,7 @@ class _ShellState extends State<Shell> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  const LicenseReminder(),
                   Text(_section.label, style: type.headlineMedium),
                   Expanded(
                     child: switch (_section) {

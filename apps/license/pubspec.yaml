@@ -16,6 +16,15 @@ dependencies:
   hegazy_design:
     path: ../../packages/design
 
+  hegazy_license_format:
+    path: ../../packages/license_format
+  cryptography: ^2.9.0
+
+  # Key file, scanning the device code, sending the license
+  file_selector: ^1.1.0
+  mobile_scanner: ^7.4.2
+  share_plus: ^12.0.2
+
   # UI
   cupertino_icons: ^1.0.9
   flutter_screenutil: ^5.9.3

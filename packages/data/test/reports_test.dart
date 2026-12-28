@@ -112,6 +112,25 @@ void main() {
     );
   });
 
+  test('the drawer day by day, without openings', () async {
+    final ledger = Ledger(db, userId: admin, clock: clock);
+    await ledger.opening(HegazyDatabase.drawerId, p(1000));
+    await ledger.cashIn(p(50), note: 'فكة');
+    final wrong = await ledger.cashOut(p(30), note: 'شاي');
+    now = DateTime(2026, 12, 29, 12);
+    await ledger.cancel(wrong);
+    await ledger.cashOut(p(10), note: 'شاي');
+    final first = DateTime(2026, 12, 28);
+    final second = DateTime(2026, 12, 29);
+    final all = await reports.cash(from: first);
+    expect(all, {
+      first: (cashIn: p(50), cashOut: p(30)),
+      second: (cashIn: 0, cashOut: -p(20)),
+    });
+    expect((await reports.cash(from: second)).keys, [second]);
+    expect(await ReportBook.lastRecorded(db), now);
+  });
+
   test('only for who may see profit', () async {
     final users = UserBook(db, hasher: quickHasher);
     final staff = await users.add(
@@ -125,5 +144,9 @@ void main() {
     await expectLater(theirs.watch().first, denies(Permission.profitView));
     await users.setPermissions(staff, {Permission.profitView}, by: admin);
     expect((await theirs.report()).profit, 0);
+    await expectLater(
+      theirs.cash(from: DateTime(2026)),
+      denies(Permission.cashView),
+    );
   });
 }

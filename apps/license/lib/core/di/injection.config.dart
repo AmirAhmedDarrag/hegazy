@@ -35,6 +35,16 @@ import 'package:hegazy_license/core/storage/preferences_storage.dart' as _i865;
 import 'package:hegazy_license/core/storage/secure_data_storage.dart' as _i289;
 import 'package:hegazy_license/core/storage/secure_storage.dart' as _i189;
 import 'package:hegazy_license/core/theme/theme_service.dart' as _i605;
+import 'package:hegazy_license/features/licenses/data/license_repository_impl.dart'
+    as _i355;
+import 'package:hegazy_license/features/licenses/domain/license_repository.dart'
+    as _i228;
+import 'package:hegazy_license/features/licenses/presentation/cubits/access_cubit.dart'
+    as _i911;
+import 'package:hegazy_license/features/licenses/presentation/cubits/customers_cubit.dart'
+    as _i188;
+import 'package:hegazy_license/features/licenses/presentation/cubits/issue_cubit.dart'
+    as _i217;
 import 'package:hegazy_license/features/splash/splash_cubit.dart' as _i727;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:shared_preferences/shared_preferences.dart' as _i460;
@@ -48,7 +58,6 @@ extension GetItInjectableX on _i174.GetIt {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
     final networkModule = _$NetworkModule();
     final storageModule = _$StorageModule();
-    gh.factory<_i727.SplashCubit>(() => _i727.SplashCubit());
     gh.lazySingleton<_i607.AuthEventBus>(() => _i607.AuthEventBus());
     gh.lazySingleton<_i349.AppDioLoggingInterceptor>(
       () => networkModule.appDioLoggingInterceptor(),
@@ -93,11 +102,26 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i605.ThemeService>(
       () => _i605.ThemeService(gh<_i713.AppPreferencesStorage>()),
     );
+    gh.lazySingleton<_i228.LicenseRepository>(
+      () => _i355.LicenseRepositoryImpl(gh<_i289.SecureDataStorage>()),
+    );
     gh.factory<_i356.AppSettingsCubit>(
       () => _i356.AppSettingsCubit(
         gh<_i739.LocalizationService>(),
         gh<_i605.ThemeService>(),
       ),
+    );
+    gh.factory<_i911.AccessCubit>(
+      () => _i911.AccessCubit(gh<_i228.LicenseRepository>()),
+    );
+    gh.factory<_i188.CustomersCubit>(
+      () => _i188.CustomersCubit(gh<_i228.LicenseRepository>()),
+    );
+    gh.factory<_i217.IssueCubit>(
+      () => _i217.IssueCubit(gh<_i228.LicenseRepository>()),
+    );
+    gh.factory<_i727.SplashCubit>(
+      () => _i727.SplashCubit(gh<_i228.LicenseRepository>()),
     );
     gh.lazySingleton<_i375.AuthInterceptor>(
       () => _i375.AuthInterceptor(

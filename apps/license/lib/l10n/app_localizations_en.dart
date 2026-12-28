@@ -188,4 +188,147 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get licenseSetupTitle => 'Start with the key file';
+
+  @override
+  String get licenseSetupHint =>
+      'The key file makes the activation codes. Choose it or paste its text once. A backup is restored the same way.';
+
+  @override
+  String get licenseChooseFile => 'Choose the file';
+
+  @override
+  String get licenseKeyText => 'Key file text';
+
+  @override
+  String get licenseFilePassword => 'File password';
+
+  @override
+  String get licenseNewPassword => 'New app password';
+
+  @override
+  String get licenseStart => 'Start';
+
+  @override
+  String get licenseUnlock => 'Unlock';
+
+  @override
+  String get licenseCustomers => 'Customers';
+
+  @override
+  String get licenseNoCustomers => 'No customers yet. Make the first license.';
+
+  @override
+  String get licenseNew => 'New license';
+
+  @override
+  String get licenseRenew => 'Renew or move to another computer';
+
+  @override
+  String get licenseBackup => 'Backup';
+
+  @override
+  String get licenseCustomerName => 'Customer or shop name';
+
+  @override
+  String get licenseDeviceCode => 'Device code';
+
+  @override
+  String get licenseScan => 'Scan the code';
+
+  @override
+  String get licenseDuration => 'Duration';
+
+  @override
+  String get licenseTrial => 'Trial';
+
+  @override
+  String get licenseMonth => 'Month';
+
+  @override
+  String get licenseQuarter => '3 months';
+
+  @override
+  String get licenseYear => 'Year';
+
+  @override
+  String get licenseCustom => 'Until a day';
+
+  @override
+  String get licenseLifetime => 'Lifetime';
+
+  @override
+  String get licenseTrialDays => 'Trial days';
+
+  @override
+  String get licenseBadDays => 'Enter 1 to 365 days';
+
+  @override
+  String get licensePickDay => 'Choose the last day';
+
+  @override
+  String get licenseIssue => 'Make the activation code';
+
+  @override
+  String get licenseAddsTime =>
+      'The time is added to what the customer has left.';
+
+  @override
+  String get licenseCodeReady => 'The activation code is ready';
+
+  @override
+  String get licenseCopy => 'Copy';
+
+  @override
+  String get licenseShare => 'Send';
+
+  @override
+  String get licenseCopied => 'Code copied';
+
+  @override
+  String get licenseHistory => 'All codes';
+
+  @override
+  String get licenseForever => 'No end';
+
+  @override
+  String get licenseEnded => 'Ended';
+
+  @override
+  String get licenseWrongPassword => 'Wrong password';
+
+  @override
+  String get licenseBadKeyFile =>
+      'Not a Hegazy key file, or part of it is missing';
+
+  @override
+  String get licenseKeyExists => 'The key is already on this phone';
+
+  @override
+  String get licenseBadDeviceCode =>
+      'The device code has a mistake. Copy all of it again';
+
+  @override
+  String get licenseBadEnd => 'Choose a day in the future';
+
+  @override
+  String get licenseLocked => 'The app is locked. Open it with the password';
+
+  @override
+  String licenseUntil(String date) {
+    return 'Until $date';
+  }
+
+  @override
+  String licenseDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days left',
+      one: '1 day left',
+    );
+    return '$_temp0';
+  }
 }

@@ -2,6 +2,7 @@ import 'package:hegazy_data/hegazy_data.dart';
 import 'package:hegazy_design/hegazy_design.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'charts.dart';
 import 'money_page.dart';
 import 'words.dart';
 
@@ -33,6 +34,7 @@ class _ReportsPageState extends State<ReportsPage> {
 
   /// The first and the last day, both counted.
   DateTimeRange? _days;
+  DateTime? _from, _to;
   late var _report = _follow();
 
   Stream<ShopReport> _follow() {
@@ -50,6 +52,8 @@ class _ReportsPageState extends State<ReportsPage> {
         DateTime(_days!.end.year, _days!.end.month, _days!.end.day + 1),
       ),
     };
+    _from = from;
+    _to = to;
     return widget.reports.watch(from: from, to: to);
   }
 
@@ -112,7 +116,9 @@ class _ReportsPageState extends State<ReportsPage> {
           builder: (context, snapshot) {
             if (snapshot.hasError) return Text(wordsFor(snapshot.error!));
             if (!snapshot.hasData) return const SizedBox();
-            return SingleChildScrollView(child: _Report(snapshot.requireData));
+            return SingleChildScrollView(
+              child: _Report(snapshot.requireData, from: _from, to: _to),
+            );
           },
         ),
       ),
@@ -121,13 +127,29 @@ class _ReportsPageState extends State<ReportsPage> {
 }
 
 class _Report extends StatelessWidget {
-  const _Report(this.report);
+  const _Report(this.report, {this.from, this.to});
 
   final ShopReport report;
+
+  /// The days chosen. Null for the open day.
+  final DateTime? from, to;
+
+  /// The whole period, or for a very long one the days that earned something.
+  List<DateTime> _chartDays() {
+    if (from == null) return const [];
+    final last = to == null
+        ? DateTime.now()
+        : DateTime(to!.year, to!.month, to!.day - 1);
+    final all = daysBetween(from!, last);
+    return all.length <= 62
+        ? all
+        : [for (final d in report.days.reversed) d.day];
+  }
 
   @override
   Widget build(BuildContext context) {
     final r = report;
+    final byDay = {for (final d in r.days) d.day: d};
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 20,
@@ -169,6 +191,28 @@ class _Report extends StatelessWidget {
                 'فمش محسوب لها ربح.',
                 style: const TextStyle(color: HColors.muted),
               ),
+          ],
+        ),
+        if (_chartDays() case final days when days.length > 1)
+          PageCard(
+            title: 'الأرباح يوم بيوم',
+            children: [
+              DayChart(
+                days: days,
+                series: const [Series.sales, Series.transfers, Series.repairs],
+                valueOf: (day) => switch (byDay[day]) {
+                  null => const [0, 0, 0],
+                  final d => [d.sales, d.transfers, d.repairs],
+                },
+              ),
+            ],
+          ),
+        PageCard(
+          title: 'اللي عدّى على كل خط ومكنة',
+          children: [
+            BarList([
+              for (final a in r.accounts) (a.name, a.moved),
+            ], empty: 'لسه مفيش تحويلات في المدة دي.'),
           ],
         ),
         Row(

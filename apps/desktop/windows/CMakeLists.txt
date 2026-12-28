@@ -103,6 +103,17 @@ install(DIRECTORY "${NATIVE_ASSETS_DIR}"
    DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
    COMPONENT Runtime)
 
+# A plugin's library (dartjni.dll) uses the shared C++ runtime, which a new
+# Windows does not have. It goes beside the program.
+set(CMAKE_INSTALL_SYSTEM_RUNTIME_LIBS_SKIP TRUE)
+include(InstallRequiredSystemLibraries)
+foreach(LIBRARY ${CMAKE_INSTALL_SYSTEM_RUNTIME_LIBS})
+  if(LIBRARY MATCHES "vcruntime140(_1)?\\.dll$")
+    install(FILES "${LIBRARY}" DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
+      COMPONENT Runtime)
+  endif()
+endforeach()
+
 # Fully re-copy the assets directory on each build to avoid having stale files
 # from a previous install.
 set(FLUTTER_ASSET_DIR_NAME "flutter_assets")

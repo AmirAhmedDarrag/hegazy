@@ -1,0 +1,12 @@
+name: hegazy_license_format
+description: Reading a licence and naming a computer. It cannot make a licence.
+publish_to: none
+resolution: workspace
+version: 0.1.0
+environment:
+  sdk: ^3.14.3
+dependencies:
+  crypto: ^3.0.7
+  cryptography: ^2.9.0
+dev_dependencies:
+  test: any

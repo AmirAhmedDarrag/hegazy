@@ -60,6 +60,9 @@ class DayProfit {
   int get total => sales + transfers + repairs;
 }
 
+/// What went into the drawer and out of it on one calendar day.
+typedef DayCash = ({int cashIn, int cashOut});
+
 class ShopReport {
   const ShopReport({
     required this.from,
@@ -237,6 +240,57 @@ GROUP BY day, ifnull(c.kind, o.kind)''', variables: range).get()) {
           ],
         );
       });
+
+  /// The drawer's days since [from], those with any movement. A cancelled
+  /// operation takes itself off its own side on the day it is cancelled.
+  Future<Map<DateTime, DayCash>> cash({required DateTime from}) async {
+    await _users.require(userId, Permission.cashView);
+    final rows = await _db
+        .customSelect(
+          '''
+SELECT $_day AS day,
+  sum(CASE WHEN e.amount * $_sign > 0 THEN e.amount ELSE 0 END) AS came,
+  sum(CASE WHEN e.amount * $_sign < 0 THEN -e.amount ELSE 0 END) AS went
+FROM money_operations o
+LEFT JOIN money_operations c ON c.id = o.cancels
+JOIN money_entries e ON e.operation_id = o.id
+WHERE e.account_id = ?2 AND o.at >= ?1
+  AND ifnull(c.kind, o.kind) <> 'opening'
+GROUP BY day''',
+          variables: [
+            Variable(from.millisecondsSinceEpoch),
+            Variable(HegazyDatabase.drawerId),
+          ],
+        )
+        .get();
+    return {
+      for (final r in rows)
+        DateTime.parse(r.read<String>('day')): (
+          cashIn: r.read<int>('came'),
+          cashOut: r.read<int>('went'),
+        ),
+    };
+  }
+
+  /// [cash], again after every change.
+  Stream<Map<DateTime, DayCash>> watchCash({required DateTime from}) => _db
+      .changesOf({
+        _db.moneyOperations,
+        _db.moneyEntries,
+        _db.users,
+        _db.userPermissions,
+      })
+      .asyncMap((_) => cash(from: from));
+
+  /// When the last operation of the shop was recorded, whoever asks.
+  static Future<DateTime?> lastRecorded(HegazyDatabase db) async {
+    final at =
+        (await db
+                .customSelect('SELECT max(at) AS at FROM money_operations')
+                .getSingle())
+            .read<int?>('at');
+    return at == null ? null : DateTime.fromMillisecondsSinceEpoch(at);
+  }
 
   /// [report], again after every change.
   Stream<ShopReport> watch({DateTime? from, DateTime? to}) => _db

@@ -2,6 +2,7 @@ import 'package:hegazy_data/hegazy_data.dart';
 import 'package:hegazy_design/hegazy_design.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'charts.dart';
 import 'money_page.dart';
 import 'shell.dart';
 import 'words.dart';
@@ -41,6 +42,55 @@ class _HomePageState extends State<HomePage> {
   );
   late final _today = widget.days.watchMovements();
   late final _report = widget.reports.watch();
+
+  static const _daysShown = 14;
+  late final _firstDay = () {
+    final now = DateTime.now();
+    return DateTime(now.year, now.month, now.day - _daysShown + 1);
+  }();
+  late final _recent = widget.reports.watch(from: _firstDay);
+  late final _cash = widget.reports.watchCash(from: _firstDay);
+
+  /// The last two weeks, as far as the user may see.
+  List<Widget> _charts() {
+    final days = daysBetween(_firstDay, DateTime.now());
+    return [
+      if (_can(Permission.profitView))
+        _follow(_recent, (r) {
+          final byDay = {for (final d in r.days) d.day: d};
+          return PageCard(
+            title: 'الأرباح في آخر $_daysShown يوم',
+            children: [
+              DayChart(
+                days: days,
+                series: const [Series.sales, Series.transfers, Series.repairs],
+                valueOf: (day) => switch (byDay[day]) {
+                  null => const [0, 0, 0],
+                  final d => [d.sales, d.transfers, d.repairs],
+                },
+              ),
+            ],
+          );
+        }),
+      if (_can(Permission.cashView))
+        _follow(
+          _cash,
+          (cash) => PageCard(
+            title: 'حركة الدرج في آخر $_daysShown يوم',
+            children: [
+              DayChart(
+                days: days,
+                series: const [Series.cashIn, Series.cashOut],
+                valueOf: (day) => switch (cash[day]) {
+                  null => const [0, 0],
+                  final c => [c.cashIn, -c.cashOut],
+                },
+              ),
+            ],
+          ),
+        ),
+    ];
+  }
 
   bool _can(Permission p) => widget.user.can(p);
 
@@ -133,6 +183,7 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     final movements = _can(Permission.movementsView);
+    final charts = _charts();
     final beside = [
       if (_can(Permission.profitView))
         _follow(
@@ -187,6 +238,12 @@ class _HomePageState extends State<HomePage> {
             (accounts) =>
                 _follow(_balances, (balances) => _money(accounts, balances)),
           ),
+          if (charts.isNotEmpty)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 20,
+              children: [for (final c in charts) Expanded(child: c)],
+            ),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 20,

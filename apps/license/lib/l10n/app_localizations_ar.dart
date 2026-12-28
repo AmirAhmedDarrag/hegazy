@@ -189,4 +189,146 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get licenseSetupTitle => 'ابدأ بملف المفتاح';
+
+  @override
+  String get licenseSetupHint =>
+      'ملف المفتاح هو اللي بيطلّع أكواد التفعيل. اختاره أو الصق محتواه مرة واحدة بس، ونفس الخطوة ترجّع نسخة احتياطية.';
+
+  @override
+  String get licenseChooseFile => 'اختار الملف';
+
+  @override
+  String get licenseKeyText => 'محتوى ملف المفتاح';
+
+  @override
+  String get licenseFilePassword => 'كلمة سر الملف';
+
+  @override
+  String get licenseNewPassword => 'كلمة سر جديدة للتطبيق';
+
+  @override
+  String get licenseStart => 'ابدأ';
+
+  @override
+  String get licenseUnlock => 'افتح';
+
+  @override
+  String get licenseCustomers => 'العملاء';
+
+  @override
+  String get licenseNoCustomers => 'لسه مفيش عملاء. اعمل أول تفعيل.';
+
+  @override
+  String get licenseNew => 'تفعيل جديد';
+
+  @override
+  String get licenseRenew => 'تجديد أو نقل لجهاز تاني';
+
+  @override
+  String get licenseBackup => 'نسخة احتياطية';
+
+  @override
+  String get licenseCustomerName => 'اسم العميل أو المحل';
+
+  @override
+  String get licenseDeviceCode => 'كود الجهاز';
+
+  @override
+  String get licenseScan => 'صوّر الكود';
+
+  @override
+  String get licenseDuration => 'المدة';
+
+  @override
+  String get licenseTrial => 'تجربة';
+
+  @override
+  String get licenseMonth => 'شهر';
+
+  @override
+  String get licenseQuarter => '3 شهور';
+
+  @override
+  String get licenseYear => 'سنة';
+
+  @override
+  String get licenseCustom => 'لحد يوم';
+
+  @override
+  String get licenseLifetime => 'مدى الحياة';
+
+  @override
+  String get licenseTrialDays => 'عدد أيام التجربة';
+
+  @override
+  String get licenseBadDays => 'اكتب من 1 لـ 365 يوم';
+
+  @override
+  String get licensePickDay => 'اختار آخر يوم';
+
+  @override
+  String get licenseIssue => 'طلّع كود التفعيل';
+
+  @override
+  String get licenseAddsTime => 'المدة هتتضاف على اللي فاضل للعميل.';
+
+  @override
+  String get licenseCodeReady => 'كود التفعيل جاهز';
+
+  @override
+  String get licenseCopy => 'انسخ';
+
+  @override
+  String get licenseShare => 'ابعت';
+
+  @override
+  String get licenseCopied => 'الكود اتنسخ';
+
+  @override
+  String get licenseHistory => 'كل الأكواد';
+
+  @override
+  String get licenseForever => 'من غير نهاية';
+
+  @override
+  String get licenseEnded => 'خلصت';
+
+  @override
+  String get licenseWrongPassword => 'كلمة السر غلط';
+
+  @override
+  String get licenseBadKeyFile => 'ده مش ملف مفتاح حجازي، أو ناقص';
+
+  @override
+  String get licenseKeyExists => 'المفتاح موجود على الموبايل ده بالفعل';
+
+  @override
+  String get licenseBadDeviceCode => 'كود الجهاز فيه غلطة. انسخه كله تاني';
+
+  @override
+  String get licenseBadEnd => 'اختار يوم لسه ما جاش';
+
+  @override
+  String get licenseLocked => 'التطبيق مقفول. افتحه بكلمة السر';
+
+  @override
+  String licenseUntil(String date) {
+    return 'لحد $date';
+  }
+
+  @override
+  String licenseDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'فاضل $count يوم',
+      few: 'فاضل $count أيام',
+      two: 'فاضل يومين',
+      one: 'فاضل يوم',
+    );
+    return '$_temp0';
+  }
 }

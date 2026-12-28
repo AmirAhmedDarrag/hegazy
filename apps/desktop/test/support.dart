@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hegazy_data/hegazy_data.dart';
 import 'package:hegazy_desktop/main.dart';
+import 'package:hegazy_desktop/src/licensing/licensing.dart';
 import 'package:hegazy_desktop/src/shell.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -38,11 +39,13 @@ Future<void> start(
   WidgetTester tester, {
   Future<void> Function()? before,
   File? file,
+  Licensing? licensing,
 }) async {
   tester.view.physicalSize = const Size(1280, 800);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  if (_pictures != null) await tester.runAsync(_loadFonts);
+  // The test font is wider than any real one, and would not fit.
+  await tester.runAsync(_loadFonts);
   db = file == null
       ? HegazyDatabase(NativeDatabase.memory())
       : HegazyDatabase.open(file);
@@ -56,7 +59,9 @@ Future<void> start(
     await tester.runAsync(db.close);
   });
   if (before != null) await tester.runAsync(before);
-  await tester.pumpWidget(HegazyApp(db: db, users: users, file: file));
+  await tester.pumpWidget(
+    HegazyApp(db: db, users: users, file: file, licensing: licensing),
+  );
   await settle(tester);
 }
 
