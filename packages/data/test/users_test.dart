@@ -347,4 +347,39 @@ void main() {
       expect(seen.last!.can(Permission.salesRecord), isFalse);
     });
   });
+
+  test('a forgotten admin gets a new name and password, and no more', () async {
+    await expectLater(users.adminUsername(), completion('admin'));
+    final before = await users.permissionsOf(staff);
+    Future<void> refused(String name, String word, UserProblem problem) =>
+        expectLater(
+          users.resetAdmin(username: name, password: word),
+          throwsA(
+            isA<UserException>().having((e) => e.problem, 'problem', problem),
+          ),
+        );
+    await refused('ahmed', 'newword', UserProblem.usernameTaken);
+    await refused('a b', 'newword', UserProblem.badUsername);
+    await refused('boss', '123', UserProblem.shortPassword);
+    // Locked out by wrong tries, and let in again by the reset.
+    for (var i = 0; i < 6; i++) {
+      await expectLater(
+        users.signIn('boss', 'nothing'),
+        throwsA(isA<UserException>()),
+      );
+    }
+    final reset = await users.resetAdmin(
+      username: ' Boss ',
+      password: 'newword',
+    );
+    expect(reset.id, admin);
+    expect(reset.isAdmin, isTrue);
+    expect((await users.signIn('boss', 'newword')).id, admin);
+    await expectLater(
+      users.signIn('admin', 'secret1'),
+      throwsA(isA<UserException>()),
+    );
+    expect((await users.signIn('ahmed', 'secret2')).id, staff);
+    expect(await users.permissionsOf(staff), before);
+  });
 }

@@ -45,6 +45,8 @@ import 'package:hegazy_license/features/licenses/presentation/cubits/customers_c
     as _i188;
 import 'package:hegazy_license/features/licenses/presentation/cubits/issue_cubit.dart'
     as _i217;
+import 'package:hegazy_license/features/licenses/presentation/cubits/reset_cubit.dart'
+    as _i382;
 import 'package:hegazy_license/features/splash/splash_cubit.dart' as _i727;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:shared_preferences/shared_preferences.dart' as _i460;
@@ -119,6 +121,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i217.IssueCubit>(
       () => _i217.IssueCubit(gh<_i228.LicenseRepository>()),
+    );
+    gh.factory<_i382.ResetCubit>(
+      () => _i382.ResetCubit(gh<_i228.LicenseRepository>()),
     );
     gh.factory<_i727.SplashCubit>(
       () => _i727.SplashCubit(gh<_i228.LicenseRepository>()),

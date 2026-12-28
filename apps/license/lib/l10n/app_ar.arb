@@ -125,6 +125,13 @@
   "licenseBadDeviceCode": "كود الجهاز فيه غلطة. انسخه كله تاني",
   "licenseBadEnd": "اختار يوم لسه ما جاش",
   "licenseLocked": "التطبيق مقفول. افتحه بكلمة السر",
+  "licenseReset": "رجوع بيانات دخول الأدمن",
+  "licenseResetHint": "العميل يدوس «نسيت اسم المستخدم أو كلمة السر» في البرنامج ويبعت لك الطلب. اتأكد الأول إن اللي بيكلمك هو صاحب المحل.",
+  "licenseResetRequest": "الطلب اللي بيبدأ بـ R",
+  "licenseResetMake": "طلّع كود الرجوع",
+  "licenseResetReady": "كود الرجوع جاهز. بيشتغل مرة واحدة على الجهاز ده بس.",
+  "licenseBadReset": "الطلب فيه غلطة. انسخه كله تاني",
+  "licenseForgot": "نسيت كلمة السر؟ ادخل بملف المفتاح",
   "licenseUntil": "لحد {date}",
   "@licenseUntil": {
     "placeholders": {

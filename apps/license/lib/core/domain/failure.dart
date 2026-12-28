@@ -21,6 +21,7 @@ class NotFoundFailure extends Failure {
 
 /// Something wrong with what was entered here, not with a server.
 enum LocalProblem {
+  badResetRequest,
   wrongPassword,
   badKeyFile,
   keyExists,

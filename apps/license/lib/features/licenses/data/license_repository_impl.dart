@@ -44,10 +44,11 @@ class LicenseRepositoryImpl extends BaseRepository
     required String filePassword,
     required String newPassword,
   }) => execute(() async {
-    if (await _storage.getSigningKey() != null) {
+    final content = _readFile(file);
+    final kept = await _storage.getSigningKey();
+    if (kept != null && _readFile(kept)['key'] != content['key']) {
       throw const LocalException(LocalProblem.keyExists);
     }
-    final content = _readFile(file);
     final seed = await _open(
       content['seed']! as Map<String, Object?>,
       filePassword,
@@ -57,7 +58,9 @@ class LicenseRepositoryImpl extends BaseRepository
       throw const LocalException(LocalProblem.badKeyFile);
     }
     final customers = content['customers'];
-    if (customers is Map<String, Object?>) {
+    // Those on the phone are newer than any backup.
+    if (customers is Map<String, Object?> &&
+        await _storage.getCustomers() == null) {
       final text = utf8.decode(await _open(customers, filePassword));
       await _decode(text, key);
       await _storage.setCustomers(text);
@@ -135,6 +138,19 @@ class LicenseRepositoryImpl extends BaseRepository
           ]),
         );
         return customer;
+      });
+
+  @override
+  Future<Either<Failure, String>> answerReset(String request) =>
+      execute(() async {
+        final key = _unlocked;
+        final List<int> asked;
+        try {
+          asked = ResetRequest.decode(request);
+        } on FormatException {
+          throw const LocalException(LocalProblem.badResetRequest);
+        }
+        return key.signReset(asked);
       });
 
   @override

@@ -3,4 +3,5 @@
 library;
 
 export 'src/device_fingerprint.dart';
-export 'src/license.dart';
+export 'src/license.dart' hide unsignedPayload, verifiedPayload;
+export 'src/reset.dart';

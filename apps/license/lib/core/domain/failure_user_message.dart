@@ -15,6 +15,7 @@ String failureUserMessage(Failure failure) {
       LocalProblem.badKeyFile => l10n.licenseBadKeyFile,
       LocalProblem.keyExists => l10n.licenseKeyExists,
       LocalProblem.badDeviceCode => l10n.licenseBadDeviceCode,
+      LocalProblem.badResetRequest => l10n.licenseBadReset,
       LocalProblem.badEnd => l10n.licenseBadEnd,
       LocalProblem.locked => l10n.licenseLocked,
     },

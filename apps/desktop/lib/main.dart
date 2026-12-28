@@ -23,6 +23,7 @@ Future<void> main() async {
     keys: trustedKeys(),
     fingerprint: computerFingerprint,
     lastRecorded: () => ReportBook.lastRecorded(db),
+    resetPlace: filePlace(File(p.join(folder.path, 'reset.dat'))),
   );
   await licensing.check();
   runApp(

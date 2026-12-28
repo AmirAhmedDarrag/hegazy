@@ -34,6 +34,12 @@ class CustomersScreen extends BaseScreen<CustomersCubit, BaseState> {
   /// Build Methods #############################################################
   @override
   List<Widget> buildAppBarActions(BuildContext context) => [
+    IconButton(
+      tooltip: l10n.licenseReset,
+      color: context.colorScheme.onPrimary,
+      icon: const Icon(Icons.lock_reset),
+      onPressed: () => AppNavigation.push<void>(Routes.reset),
+    ),
     Builder(
       builder: (context) => IconButton(
         tooltip: l10n.licenseBackup,

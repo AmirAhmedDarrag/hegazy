@@ -3,6 +3,8 @@ import 'package:hegazy_design/hegazy_design.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'backup_page.dart';
+import 'license_page.dart';
+import 'reset_form.dart';
 import 'shell.dart';
 import 'user_form.dart';
 
@@ -93,8 +95,32 @@ class _GateState extends State<Gate> {
             ),
           );
         }
+        final licensing = LicenseScope.of(context);
+        if (_forgot && licensing != null) {
+          return _Welcome(
+            title: 'نسيت بيانات الدخول',
+            below: TextButton(
+              onPressed: () => setState(() => _forgot = false),
+              child: const Text('رجوع لتسجيل الدخول'),
+            ),
+            child: ResetForm(
+              licensing: licensing,
+              users: widget.users,
+              onDone: (admin) {
+                _forgot = false;
+                _enter(admin);
+              },
+            ),
+          );
+        }
         return _Welcome(
           title: 'تسجيل الدخول',
+          below: licensing == null
+              ? null
+              : TextButton(
+                  onPressed: () => setState(() => _forgot = true),
+                  child: const Text('نسيت اسم المستخدم أو كلمة السر؟'),
+                ),
           child: UserForm(
             action: 'دخول',
             asksName: false,
@@ -105,6 +131,8 @@ class _GateState extends State<Gate> {
       },
     );
   }
+
+  var _forgot = false;
 
   /// The admin was made since the program opened.
   var _made = false;

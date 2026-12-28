@@ -125,6 +125,13 @@
   "licenseBadDeviceCode": "The device code has a mistake. Copy all of it again",
   "licenseBadEnd": "Choose a day in the future",
   "licenseLocked": "The app is locked. Open it with the password",
+  "licenseReset": "Admin sign-in reset",
+  "licenseResetHint": "The customer presses the forgotten sign-in button in the program and sends you the request. First make sure it is the owner of the shop.",
+  "licenseResetRequest": "The request that begins with R",
+  "licenseResetMake": "Make the reset code",
+  "licenseResetReady": "The reset code is ready. It works once, on that computer only.",
+  "licenseBadReset": "The request has a mistake. Copy all of it again",
+  "licenseForgot": "Forgot the password? Use the key file",
   "licenseUntil": "Until {date}",
   "@licenseUntil": {
     "placeholders": {

@@ -54,6 +54,10 @@ class UnlockScreen extends BaseScreen<AccessCubit, BaseState> {
                 onPressed: _submit,
               ),
             ),
+            TextButton(
+              onPressed: () => AppNavigation.push<void>(Routes.setup),
+              child: Text(l10n.licenseForgot),
+            ),
           ],
         ),
       ),

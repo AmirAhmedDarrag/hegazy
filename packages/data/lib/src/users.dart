@@ -213,6 +213,35 @@ class UserBook {
     });
   }
 
+  Future<String> adminUsername() async => (await _admin()).username;
+
+  /// For an admin who forgot how to sign in. Nothing here says who is asking:
+  /// the caller must have checked the answer of the program's owner first.
+  Future<SignedInUser> resetAdmin({
+    required String username,
+    required String password,
+  }) async {
+    final clean = _checkUsername(username);
+    _checkPassword(password);
+    final hash = await _hasher.hash(password);
+    final id = await _db.transaction(() async {
+      final admin = await _admin();
+      final same = await (_db.select(
+        _db.users,
+      )..where((u) => u.username.equals(clean))).getSingleOrNull();
+      if (same != null && same.id != admin.id) {
+        throw const UserException(UserProblem.usernameTaken);
+      }
+      await _update(
+        admin.id,
+        UsersCompanion(username: Value(clean), passwordHash: Value(hash)),
+      );
+      return admin.id;
+    });
+    _failures.clear();
+    return current(id);
+  }
+
   /// Everyone, the admin first.
   Stream<List<User>> watchAll({required String by}) async* {
     await requireAdmin(by);
@@ -233,10 +262,7 @@ class UserBook {
   }) async {
     final cleanName = name.trim();
     if (cleanName.isEmpty) throw const UserException(UserProblem.nameMissing);
-    final cleanUsername = _clean(username);
-    if (cleanUsername.isEmpty || cleanUsername.contains(RegExp(r'\s'))) {
-      throw const UserException(UserProblem.badUsername);
-    }
+    final cleanUsername = _checkUsername(username);
     _checkPassword(password);
     return UsersCompanion.insert(
       id: const Uuid().v4(),
@@ -248,6 +274,17 @@ class UserBook {
   }
 
   static String _clean(String username) => username.trim().toLowerCase();
+
+  static String _checkUsername(String username) {
+    final clean = _clean(username);
+    if (clean.isEmpty || clean.contains(RegExp(r'\s'))) {
+      throw const UserException(UserProblem.badUsername);
+    }
+    return clean;
+  }
+
+  Future<User> _admin() =>
+      (_db.select(_db.users)..where((u) => u.isAdmin)).getSingle();
 
   void _checkPassword(String password) {
     if (password.length < minPasswordLength) {

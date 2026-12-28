@@ -81,8 +81,12 @@ class SigningKey {
   /// What the shop's program is built with. It cannot sign.
   String get publicText => '$id:${encodePart(publicKey)}';
 
-  Future<String> sign(License license) async {
-    final text = license.unsigned(id);
+  Future<String> sign(License license) => _sign(license.unsigned(id));
+
+  Future<String> signReset(List<int> request) =>
+      _sign(ResetAnswer.unsigned(request, id));
+
+  Future<String> _sign(String text) async {
     final signature = await Ed25519().sign(utf8.encode(text), keyPair: _pair);
     return '$text.${encodePart(signature.bytes)}';
   }

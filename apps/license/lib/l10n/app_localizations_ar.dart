@@ -315,6 +315,29 @@ class AppLocalizationsAr extends AppLocalizations {
   String get licenseLocked => 'التطبيق مقفول. افتحه بكلمة السر';
 
   @override
+  String get licenseReset => 'رجوع بيانات دخول الأدمن';
+
+  @override
+  String get licenseResetHint =>
+      'العميل يدوس «نسيت اسم المستخدم أو كلمة السر» في البرنامج ويبعت لك الطلب. اتأكد الأول إن اللي بيكلمك هو صاحب المحل.';
+
+  @override
+  String get licenseResetRequest => 'الطلب اللي بيبدأ بـ R';
+
+  @override
+  String get licenseResetMake => 'طلّع كود الرجوع';
+
+  @override
+  String get licenseResetReady =>
+      'كود الرجوع جاهز. بيشتغل مرة واحدة على الجهاز ده بس.';
+
+  @override
+  String get licenseBadReset => 'الطلب فيه غلطة. انسخه كله تاني';
+
+  @override
+  String get licenseForgot => 'نسيت كلمة السر؟ ادخل بملف المفتاح';
+
+  @override
   String licenseUntil(String date) {
     return 'لحد $date';
   }

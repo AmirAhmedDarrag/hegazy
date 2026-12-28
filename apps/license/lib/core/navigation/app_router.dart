@@ -7,9 +7,11 @@ import '../../features/licenses/domain/customer.dart';
 import '../../features/licenses/presentation/cubits/access_cubit.dart';
 import '../../features/licenses/presentation/cubits/customers_cubit.dart';
 import '../../features/licenses/presentation/cubits/issue_cubit.dart';
+import '../../features/licenses/presentation/cubits/reset_cubit.dart';
 import '../../features/licenses/presentation/screens/customer_screen.dart';
 import '../../features/licenses/presentation/screens/customers_screen.dart';
 import '../../features/licenses/presentation/screens/issue_screen.dart';
+import '../../features/licenses/presentation/screens/reset_screen.dart';
 import '../../features/licenses/presentation/screens/scan_screen.dart';
 import '../../features/licenses/presentation/screens/setup_screen.dart';
 import '../../features/licenses/presentation/screens/unlock_screen.dart';
@@ -108,6 +110,16 @@ class AppRouter {
           path: Routes.scan,
           pageBuilder: (context, state) =>
               NavPage.build(state: state, child: const ScanScreen()),
+        ),
+        GoRoute(
+          path: Routes.reset,
+          pageBuilder: (context, state) => NavPage.build(
+            state: state,
+            child: BlocProvider(
+              create: (_) => getIt<ResetCubit>(),
+              child: const ResetScreen(),
+            ),
+          ),
         ),
       ],
       errorBuilder: (context, state) => Scaffold(

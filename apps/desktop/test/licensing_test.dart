@@ -302,4 +302,83 @@ void main() {
     await settle(tester);
     expect(find.textContaining('رجع لورا'), findsOneWidget);
   });
+
+  testWidgets('a forgotten sign-in is answered once, on this computer', (
+    tester,
+  ) async {
+    String? asked;
+    Licensing withReset() => Licensing(
+      places: [(read: () async => kept[0], write: (t) async => kept[0] = t)],
+      keys: keys,
+      fingerprint: () async => shop,
+      lastRecorded: () async => null,
+      resetPlace: (read: () async => asked, write: (t) async => asked = t),
+      clock: () => now,
+      running: () => Duration.zero,
+    );
+    Future<String> answer(String request) async {
+      final text = ResetAnswer.unsigned(ResetRequest.decode(request), 'k1');
+      final signature = await Ed25519().sign(utf8.encode(text), keyPair: pair);
+      return '$text.${encodePart(signature.bytes)}';
+    }
+
+    // Made in real time too, or its first wait would be for the test's clock.
+    final licensing = await real(tester, () async {
+      final made = withReset();
+      await made.activate(await sign(day0));
+      return made;
+    });
+    await start(
+      tester,
+      licensing: licensing,
+      before: () => users.createAdmin(
+        username: 'hegazy',
+        name: 'حجازي الكبير',
+        password: 'secret1',
+      ),
+    );
+    await press(tester, find.text('نسيت اسم المستخدم أو كلمة السر؟'));
+    final request = tester
+        .widget<SelectableText>(find.byKey(const ValueKey('reset-request')))
+        .data!;
+    await picture(tester, '33-forgot');
+    // Still the same one after the program was closed.
+    expect(await real(tester, withReset().resetRequest), request);
+
+    await press(tester, find.text('كمّل'));
+    expect(find.text('الصق كود الرجوع الأول.'), findsOneWidget);
+    // A licence is no answer, nor is the answer to another request.
+    await type(tester, 'كود الرجوع', await real(tester, () => sign(day0)));
+    await press(tester, find.text('كمّل'));
+    expect(find.textContaining('مش كود رجوع'), findsOneWidget);
+    final other = ResetRequest.encode(ResetRequest.of(computer('X'), asked!));
+    await type(tester, 'كود الرجوع', await real(tester, () => answer(other)));
+    await press(tester, find.text('كمّل'));
+    expect(find.textContaining('لطلب تاني'), findsOneWidget);
+
+    final good = await real(tester, () => answer(request));
+    await type(tester, 'كود الرجوع', good);
+    await press(tester, find.text('كمّل'));
+    // The name they forgot is there.
+    expect(find.widgetWithText(TextField, 'hegazy'), findsOneWidget);
+    await picture(tester, '34-new-sign-in');
+    await type(tester, 'اسم المستخدم', 'boss');
+    await type(tester, 'كلمة السر', 'brandnew');
+    await press(tester, find.text('احفظ وادخل'));
+    expect(find.byType(Shell), findsOneWidget);
+    expect(
+      (await real(tester, () => users.signIn('boss', 'brandnew'))).isAdmin,
+      isTrue,
+    );
+    // The same answer never works again.
+    final again = await real(tester, () async {
+      try {
+        await licensing.checkReset(good);
+        return null;
+      } on LicenseException catch (e) {
+        return e.problem;
+      }
+    });
+    expect(again, LicenseProblem.otherComputer);
+  });
 }

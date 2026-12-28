@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
@@ -39,6 +40,7 @@ class Licensing extends ChangeNotifier {
     required this.keys,
     required this.fingerprint,
     required this.lastRecorded,
+    this.resetPlace,
     DateTime Function()? clock,
     Duration Function()? running,
   }) : _clock = clock ?? DateTime.now,
@@ -49,6 +51,10 @@ class Licensing extends ChangeNotifier {
 
   final List<KeptPlace> places;
   final Map<String, List<int>> keys;
+
+  /// Keeps an asking for a new sign-in until it is answered, though the program
+  /// closes in between. Null keeps it only while the program is open.
+  final KeptPlace? resetPlace;
   final Future<DeviceFingerprint> Function() fingerprint;
 
   /// When the shop's last operation was recorded.
@@ -65,6 +71,36 @@ class Licensing extends ChangeNotifier {
   Future<DeviceFingerprint> _thisComputer() async =>
       _computer ??= await fingerprint();
   Future<String> deviceCode() async => (await _thisComputer()).deviceCode;
+
+  String? _once;
+
+  Future<List<int>> _request() async {
+    if (_once == null) {
+      final kept = (await resetPlace?.read())?.trim() ?? '';
+      _once = kept.isEmpty ? await _askAgain() : kept;
+    }
+    return ResetRequest.of(await _thisComputer(), _once!);
+  }
+
+  Future<String> _askAgain() async {
+    final random = Random.secure();
+    final once = [
+      for (var i = 0; i < 16; i++)
+        random.nextInt(256).toRadixString(16).padLeft(2, '0'),
+    ].join();
+    await resetPlace?.write(once);
+    return _once = once;
+  }
+
+  /// What the admin sends when they forgot how to sign in.
+  Future<String> resetRequest() async => ResetRequest.encode(await _request());
+
+  /// Throws [LicenseException] unless [answer] is for this very request.
+  Future<void> checkReset(String answer) async =>
+      ResetAnswer.verify(answer, await _request(), keys);
+
+  /// The answer was used, and must not work again.
+  Future<void> resetUsed() async => _askAgain();
 
   var _countedAt = Duration.zero;
   Future<void> _last = Future.value();

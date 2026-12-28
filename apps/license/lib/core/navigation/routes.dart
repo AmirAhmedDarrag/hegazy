@@ -13,4 +13,5 @@ class Routes {
   static const String customer = '/customer';
   static const String issue = '/issue';
   static const String scan = '/scan';
+  static const String reset = '/reset';
 }

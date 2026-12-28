@@ -635,6 +635,48 @@ abstract class AppLocalizations {
   /// **'التطبيق مقفول. افتحه بكلمة السر'**
   String get licenseLocked;
 
+  /// No description provided for @licenseReset.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع بيانات دخول الأدمن'**
+  String get licenseReset;
+
+  /// No description provided for @licenseResetHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'العميل يدوس «نسيت اسم المستخدم أو كلمة السر» في البرنامج ويبعت لك الطلب. اتأكد الأول إن اللي بيكلمك هو صاحب المحل.'**
+  String get licenseResetHint;
+
+  /// No description provided for @licenseResetRequest.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب اللي بيبدأ بـ R'**
+  String get licenseResetRequest;
+
+  /// No description provided for @licenseResetMake.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلّع كود الرجوع'**
+  String get licenseResetMake;
+
+  /// No description provided for @licenseResetReady.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود الرجوع جاهز. بيشتغل مرة واحدة على الجهاز ده بس.'**
+  String get licenseResetReady;
+
+  /// No description provided for @licenseBadReset.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب فيه غلطة. انسخه كله تاني'**
+  String get licenseBadReset;
+
+  /// No description provided for @licenseForgot.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسيت كلمة السر؟ ادخل بملف المفتاح'**
+  String get licenseForgot;
+
   /// No description provided for @licenseUntil.
   ///
   /// In ar, this message translates to:

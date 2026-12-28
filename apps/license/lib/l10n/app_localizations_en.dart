@@ -317,6 +317,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get licenseLocked => 'The app is locked. Open it with the password';
 
   @override
+  String get licenseReset => 'Admin sign-in reset';
+
+  @override
+  String get licenseResetHint =>
+      'The customer presses the forgotten sign-in button in the program and sends you the request. First make sure it is the owner of the shop.';
+
+  @override
+  String get licenseResetRequest => 'The request that begins with R';
+
+  @override
+  String get licenseResetMake => 'Make the reset code';
+
+  @override
+  String get licenseResetReady =>
+      'The reset code is ready. It works once, on that computer only.';
+
+  @override
+  String get licenseBadReset =>
+      'The request has a mistake. Copy all of it again';
+
+  @override
+  String get licenseForgot => 'Forgot the password? Use the key file';
+
+  @override
   String licenseUntil(String date) {
     return 'Until $date';
   }

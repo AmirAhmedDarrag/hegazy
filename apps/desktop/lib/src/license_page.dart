@@ -36,7 +36,7 @@ String _wordsForType(LicenseType type) => switch (type) {
   LicenseType.lifetime => 'مدى الحياة',
 };
 
-String _wordsForProblem(LicenseProblem problem) => switch (problem) {
+String wordsForLicense(LicenseProblem problem) => switch (problem) {
   LicenseProblem.malformed => 'الكود ناقص أو مش كود تفعيل. انسخه كله تاني.',
   LicenseProblem.notOurs => 'الكود ده مش صحيح أو اتعدّل.',
   LicenseProblem.otherComputer => 'الكود ده معمول لكمبيوتر تاني.',
@@ -118,17 +118,37 @@ class _Notice extends StatelessWidget {
   );
 }
 
-/// This computer's code, to copy or to scan with the licence app.
-class DeviceCodeBox extends StatefulWidget {
+/// This computer's code.
+class DeviceCodeBox extends StatelessWidget {
   const DeviceCodeBox({super.key, required this.licensing});
   final Licensing licensing;
 
   @override
-  State<DeviceCodeBox> createState() => _DeviceCodeBoxState();
+  Widget build(BuildContext context) => CodeBox(
+    read: licensing.deviceCode,
+    copied: 'كود الجهاز اتنسخ',
+    textKey: const ValueKey('device-code'),
+  );
 }
 
-class _DeviceCodeBoxState extends State<DeviceCodeBox> {
-  late final _code = widget.licensing.deviceCode();
+/// A code to copy, or to scan with the licence app.
+class CodeBox extends StatefulWidget {
+  const CodeBox({
+    super.key,
+    required this.read,
+    required this.copied,
+    required this.textKey,
+  });
+  final Future<String> Function() read;
+  final String copied;
+  final Key textKey;
+
+  @override
+  State<CodeBox> createState() => _CodeBoxState();
+}
+
+class _CodeBoxState extends State<CodeBox> {
+  late final _code = widget.read();
 
   @override
   Widget build(BuildContext context) => FutureBuilder(
@@ -157,7 +177,7 @@ class _DeviceCodeBoxState extends State<DeviceCodeBox> {
               children: [
                 SelectableText(
                   code,
-                  key: const ValueKey('device-code'),
+                  key: widget.textKey,
                   textDirection: TextDirection.ltr,
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
@@ -165,9 +185,8 @@ class _DeviceCodeBoxState extends State<DeviceCodeBox> {
                   onPressed: () async {
                     await Clipboard.setData(ClipboardData(text: code));
                     if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('كود الجهاز اتنسخ')),
-                    );
+                    ScaffoldMessenger.of(context)
+                        .showSnackBar(SnackBar(content: Text(widget.copied)));
                   },
                   icon: const Icon(Icons.copy),
                   label: const Text('انسخ الكود'),
@@ -249,7 +268,7 @@ class _LicenseInputState extends State<LicenseInput> {
       );
       _code.clear();
     } on LicenseException catch (e) {
-      error = _wordsForProblem(e.problem);
+      error = wordsForLicense(e.problem);
     } catch (e) {
       debugPrint('The licence was not taken: $e');
       error = 'حصلت مشكلة وما اتفعّلش. جرّب تاني.';

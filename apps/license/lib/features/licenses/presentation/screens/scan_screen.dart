@@ -7,7 +7,8 @@ import '../../../../core/localization/app_l10n.dart';
 import '../../../../core/navigation/app_navigation.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 
-/// Reads the device code from the computer's screen and gives it back.
+/// Reads a device code or a reset request from the computer's screen and gives
+/// it back. The form that asked refuses the wrong one.
 class ScanScreen extends StatelessWidget {
   /// Constructor & Data ########################################################
   const ScanScreen({super.key});
@@ -20,14 +21,22 @@ class ScanScreen extends StatelessWidget {
   );
 
   /// Event Handlers & UI Logic #################################################
+  static bool _reads(List<int> Function(String) decode, String text) {
+    try {
+      decode(text);
+      return true;
+    } on FormatException {
+      return false;
+    }
+  }
+
   void _found(BuildContext context, BarcodeCapture capture) {
     // The camera may see the code again while the screen closes.
     if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
     for (final barcode in capture.barcodes) {
       final text = barcode.rawValue ?? '';
-      try {
-        DeviceCode.decode(text);
-      } on FormatException {
+      if (!_reads(DeviceCode.decode, text) &&
+          !_reads(ResetRequest.decode, text)) {
         continue;
       }
       AppNavigation.pop(text);

@@ -12,10 +12,14 @@ class UserForm extends StatefulWidget {
     required this.onSubmit,
     this.asksName = true,
     this.asksUsername = true,
+    this.username = '',
   });
 
   final String action;
   final bool asksName, asksUsername;
+
+  /// Already typed when the form opens.
+  final String username;
 
   /// What it throws is told under the fields.
   final Future<void> Function(String username, String name, String password)
@@ -27,7 +31,7 @@ class UserForm extends StatefulWidget {
 
 class _UserFormState extends State<UserForm> {
   final _name = TextEditingController();
-  final _username = TextEditingController();
+  late final _username = TextEditingController(text: widget.username);
   final _password = TextEditingController();
   var _hidden = true, _busy = false;
   String? _problem;

@@ -67,7 +67,11 @@ void main() {
     expect(await take(file, 'wrong'), fails(LocalProblem.wrongPassword));
     expect(await take('hello', 'x'), fails(LocalProblem.badKeyFile));
     ok(await take(file.replaceAll('"', '”'), 'file-pass'));
-    expect(await take(file, 'file-pass'), fails(LocalProblem.keyExists));
+    final foreign = await LicenseRepositoryImpl.newKeyFile(
+      await SigningKey.create(),
+      'file-pass',
+    );
+    expect(await take(foreign, 'file-pass'), fails(LocalProblem.keyExists));
 
     app.lock();
     expect(await app.customers(), fails(LocalProblem.locked));
@@ -112,6 +116,34 @@ void main() {
       ok(await app.issue(ask(LicenseType.lifetime))).current!.endsAt,
       isNull,
     );
+
+    // The answer to a forgotten sign-in is for that request alone.
+    final request = ResetRequest.of(device, 'one');
+    final answer = ok(await app.answerReset(ResetRequest.encode(request)));
+    await ResetAnswer.verify(answer, request, keys);
+    await expectLater(
+      ResetAnswer.verify(answer, ResetRequest.of(device, 'two'), keys),
+      throwsA(isA<LicenseException>()),
+    );
+    await expectLater(
+      License.verify(answer, keys),
+      throwsA(isA<LicenseException>()),
+    );
+    expect(
+      await app.answerReset(device.deviceCode),
+      fails(LocalProblem.badResetRequest),
+    );
+
+    // The app's own password forgotten: the key file again, customers kept.
+    app.lock();
+    expect(
+      await app.answerReset(ResetRequest.encode(request)),
+      fails(LocalProblem.locked),
+    );
+    final before = storage.saved;
+    expect(await take(file, 'wrong'), fails(LocalProblem.wrongPassword));
+    ok(await take(file, 'file-pass'));
+    expect(storage.saved, before);
 
     final backup = ok(await app.backup());
     expect(backup, isNot(contains('محل')));
