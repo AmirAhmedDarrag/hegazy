@@ -1,4 +1,3 @@
-import 'package:barcode/barcode.dart';
 import 'package:flutter/services.dart';
 import 'package:hegazy_design/hegazy_design.dart';
 import 'package:hegazy_license_format/hegazy_license_format.dart';
@@ -6,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'licensing/licensing.dart';
 import 'money_page.dart';
+import 'qr.dart';
 
 /// The licence, for the pages that show it. None in most tests.
 class LicenseScope extends InheritedNotifier<Licensing> {
@@ -162,14 +162,7 @@ class _CodeBoxState extends State<CodeBox> {
       return Row(
         spacing: 20,
         children: [
-          Container(
-            color: Colors.white,
-            padding: const EdgeInsets.all(8),
-            child: CustomPaint(
-              size: const Size.square(116),
-              painter: _Qr(code),
-            ),
-          ),
+          QrBox(code, size: 116),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -198,30 +191,6 @@ class _CodeBoxState extends State<CodeBox> {
       );
     },
   );
-}
-
-class _Qr extends CustomPainter {
-  _Qr(this.data);
-  final String data;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final ink = Paint()
-      ..color = Colors.black
-      ..isAntiAlias = false;
-    for (final e in Barcode.qrCode().make(
-      data,
-      width: size.width,
-      height: size.height,
-    )) {
-      if (e is BarcodeBar && e.black) {
-        canvas.drawRect(Rect.fromLTWH(e.left, e.top, e.width, e.height), ink);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_Qr old) => old.data != data;
 }
 
 /// Takes the code of a new licence or a renewal.

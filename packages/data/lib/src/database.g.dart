@@ -6330,6 +6330,728 @@ class SettingsCompanion extends UpdateCompanion<Setting> {
   }
 }
 
+class $PhonesTable extends Phones with TableInfo<$PhonesTable, Phone> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PhonesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _secretHashMeta = const VerificationMeta(
+    'secretHash',
+  );
+  @override
+  late final GeneratedColumn<String> secretHash = GeneratedColumn<String>(
+    'secret_hash',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES users (id)',
+    ),
+  );
+  static const VerificationMeta _pairedAtMeta = const VerificationMeta(
+    'pairedAt',
+  );
+  @override
+  late final GeneratedColumn<int> pairedAt = GeneratedColumn<int>(
+    'paired_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _seenAtMeta = const VerificationMeta('seenAt');
+  @override
+  late final GeneratedColumn<int> seenAt = GeneratedColumn<int>(
+    'seen_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    secretHash,
+    userId,
+    pairedAt,
+    seenAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'phones';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Phone> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('secret_hash')) {
+      context.handle(
+        _secretHashMeta,
+        secretHash.isAcceptableOrUnknown(data['secret_hash']!, _secretHashMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_secretHashMeta);
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    }
+    if (data.containsKey('paired_at')) {
+      context.handle(
+        _pairedAtMeta,
+        pairedAt.isAcceptableOrUnknown(data['paired_at']!, _pairedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_pairedAtMeta);
+    }
+    if (data.containsKey('seen_at')) {
+      context.handle(
+        _seenAtMeta,
+        seenAt.isAcceptableOrUnknown(data['seen_at']!, _seenAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_seenAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Phone map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Phone(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      secretHash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}secret_hash'],
+      )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      ),
+      pairedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}paired_at'],
+      )!,
+      seenAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}seen_at'],
+      )!,
+    );
+  }
+
+  @override
+  $PhonesTable createAlias(String alias) {
+    return $PhonesTable(attachedDatabase, alias);
+  }
+}
+
+class Phone extends DataClass implements Insertable<Phone> {
+  final String id;
+
+  /// What it is, as it named itself.
+  final String name;
+
+  /// SHA-256 of what only the phone knows.
+  final String secretHash;
+
+  /// Who is signed in on it.
+  final String? userId;
+  final int pairedAt;
+  final int seenAt;
+  const Phone({
+    required this.id,
+    required this.name,
+    required this.secretHash,
+    this.userId,
+    required this.pairedAt,
+    required this.seenAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['secret_hash'] = Variable<String>(secretHash);
+    if (!nullToAbsent || userId != null) {
+      map['user_id'] = Variable<String>(userId);
+    }
+    map['paired_at'] = Variable<int>(pairedAt);
+    map['seen_at'] = Variable<int>(seenAt);
+    return map;
+  }
+
+  PhonesCompanion toCompanion(bool nullToAbsent) {
+    return PhonesCompanion(
+      id: Value(id),
+      name: Value(name),
+      secretHash: Value(secretHash),
+      userId: userId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userId),
+      pairedAt: Value(pairedAt),
+      seenAt: Value(seenAt),
+    );
+  }
+
+  factory Phone.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Phone(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      secretHash: serializer.fromJson<String>(json['secretHash']),
+      userId: serializer.fromJson<String?>(json['userId']),
+      pairedAt: serializer.fromJson<int>(json['pairedAt']),
+      seenAt: serializer.fromJson<int>(json['seenAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'secretHash': serializer.toJson<String>(secretHash),
+      'userId': serializer.toJson<String?>(userId),
+      'pairedAt': serializer.toJson<int>(pairedAt),
+      'seenAt': serializer.toJson<int>(seenAt),
+    };
+  }
+
+  Phone copyWith({
+    String? id,
+    String? name,
+    String? secretHash,
+    Value<String?> userId = const Value.absent(),
+    int? pairedAt,
+    int? seenAt,
+  }) => Phone(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    secretHash: secretHash ?? this.secretHash,
+    userId: userId.present ? userId.value : this.userId,
+    pairedAt: pairedAt ?? this.pairedAt,
+    seenAt: seenAt ?? this.seenAt,
+  );
+  Phone copyWithCompanion(PhonesCompanion data) {
+    return Phone(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      secretHash: data.secretHash.present
+          ? data.secretHash.value
+          : this.secretHash,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      pairedAt: data.pairedAt.present ? data.pairedAt.value : this.pairedAt,
+      seenAt: data.seenAt.present ? data.seenAt.value : this.seenAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Phone(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('secretHash: $secretHash, ')
+          ..write('userId: $userId, ')
+          ..write('pairedAt: $pairedAt, ')
+          ..write('seenAt: $seenAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, name, secretHash, userId, pairedAt, seenAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Phone &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.secretHash == this.secretHash &&
+          other.userId == this.userId &&
+          other.pairedAt == this.pairedAt &&
+          other.seenAt == this.seenAt);
+}
+
+class PhonesCompanion extends UpdateCompanion<Phone> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String> secretHash;
+  final Value<String?> userId;
+  final Value<int> pairedAt;
+  final Value<int> seenAt;
+  final Value<int> rowid;
+  const PhonesCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.secretHash = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.pairedAt = const Value.absent(),
+    this.seenAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PhonesCompanion.insert({
+    required String id,
+    required String name,
+    required String secretHash,
+    this.userId = const Value.absent(),
+    required int pairedAt,
+    required int seenAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       secretHash = Value(secretHash),
+       pairedAt = Value(pairedAt),
+       seenAt = Value(seenAt);
+  static Insertable<Phone> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? secretHash,
+    Expression<String>? userId,
+    Expression<int>? pairedAt,
+    Expression<int>? seenAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (secretHash != null) 'secret_hash': secretHash,
+      if (userId != null) 'user_id': userId,
+      if (pairedAt != null) 'paired_at': pairedAt,
+      if (seenAt != null) 'seen_at': seenAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PhonesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<String>? secretHash,
+    Value<String?>? userId,
+    Value<int>? pairedAt,
+    Value<int>? seenAt,
+    Value<int>? rowid,
+  }) {
+    return PhonesCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      secretHash: secretHash ?? this.secretHash,
+      userId: userId ?? this.userId,
+      pairedAt: pairedAt ?? this.pairedAt,
+      seenAt: seenAt ?? this.seenAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (secretHash.present) {
+      map['secret_hash'] = Variable<String>(secretHash.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (pairedAt.present) {
+      map['paired_at'] = Variable<int>(pairedAt.value);
+    }
+    if (seenAt.present) {
+      map['seen_at'] = Variable<int>(seenAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PhonesCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('secretHash: $secretHash, ')
+          ..write('userId: $userId, ')
+          ..write('pairedAt: $pairedAt, ')
+          ..write('seenAt: $seenAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PhoneRequestsTable extends PhoneRequests
+    with TableInfo<$PhoneRequestsTable, PhoneRequest> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PhoneRequestsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _phoneIdMeta = const VerificationMeta(
+    'phoneId',
+  );
+  @override
+  late final GeneratedColumn<String> phoneId = GeneratedColumn<String>(
+    'phone_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _atMeta = const VerificationMeta('at');
+  @override
+  late final GeneratedColumn<int> at = GeneratedColumn<int>(
+    'at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _answerMeta = const VerificationMeta('answer');
+  @override
+  late final GeneratedColumn<String> answer = GeneratedColumn<String>(
+    'answer',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, phoneId, at, answer];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'phone_requests';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PhoneRequest> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('phone_id')) {
+      context.handle(
+        _phoneIdMeta,
+        phoneId.isAcceptableOrUnknown(data['phone_id']!, _phoneIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_phoneIdMeta);
+    }
+    if (data.containsKey('at')) {
+      context.handle(_atMeta, at.isAcceptableOrUnknown(data['at']!, _atMeta));
+    } else if (isInserting) {
+      context.missing(_atMeta);
+    }
+    if (data.containsKey('answer')) {
+      context.handle(
+        _answerMeta,
+        answer.isAcceptableOrUnknown(data['answer']!, _answerMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_answerMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PhoneRequest map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PhoneRequest(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      phoneId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}phone_id'],
+      )!,
+      at: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}at'],
+      )!,
+      answer: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}answer'],
+      )!,
+    );
+  }
+
+  @override
+  $PhoneRequestsTable createAlias(String alias) {
+    return $PhoneRequestsTable(attachedDatabase, alias);
+  }
+}
+
+class PhoneRequest extends DataClass implements Insertable<PhoneRequest> {
+  final String id;
+
+  /// Not a reference: it outlives a cancelled phone.
+  final String phoneId;
+  final int at;
+
+  /// JSON.
+  final String answer;
+  const PhoneRequest({
+    required this.id,
+    required this.phoneId,
+    required this.at,
+    required this.answer,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['phone_id'] = Variable<String>(phoneId);
+    map['at'] = Variable<int>(at);
+    map['answer'] = Variable<String>(answer);
+    return map;
+  }
+
+  PhoneRequestsCompanion toCompanion(bool nullToAbsent) {
+    return PhoneRequestsCompanion(
+      id: Value(id),
+      phoneId: Value(phoneId),
+      at: Value(at),
+      answer: Value(answer),
+    );
+  }
+
+  factory PhoneRequest.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PhoneRequest(
+      id: serializer.fromJson<String>(json['id']),
+      phoneId: serializer.fromJson<String>(json['phoneId']),
+      at: serializer.fromJson<int>(json['at']),
+      answer: serializer.fromJson<String>(json['answer']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'phoneId': serializer.toJson<String>(phoneId),
+      'at': serializer.toJson<int>(at),
+      'answer': serializer.toJson<String>(answer),
+    };
+  }
+
+  PhoneRequest copyWith({
+    String? id,
+    String? phoneId,
+    int? at,
+    String? answer,
+  }) => PhoneRequest(
+    id: id ?? this.id,
+    phoneId: phoneId ?? this.phoneId,
+    at: at ?? this.at,
+    answer: answer ?? this.answer,
+  );
+  PhoneRequest copyWithCompanion(PhoneRequestsCompanion data) {
+    return PhoneRequest(
+      id: data.id.present ? data.id.value : this.id,
+      phoneId: data.phoneId.present ? data.phoneId.value : this.phoneId,
+      at: data.at.present ? data.at.value : this.at,
+      answer: data.answer.present ? data.answer.value : this.answer,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PhoneRequest(')
+          ..write('id: $id, ')
+          ..write('phoneId: $phoneId, ')
+          ..write('at: $at, ')
+          ..write('answer: $answer')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, phoneId, at, answer);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PhoneRequest &&
+          other.id == this.id &&
+          other.phoneId == this.phoneId &&
+          other.at == this.at &&
+          other.answer == this.answer);
+}
+
+class PhoneRequestsCompanion extends UpdateCompanion<PhoneRequest> {
+  final Value<String> id;
+  final Value<String> phoneId;
+  final Value<int> at;
+  final Value<String> answer;
+  final Value<int> rowid;
+  const PhoneRequestsCompanion({
+    this.id = const Value.absent(),
+    this.phoneId = const Value.absent(),
+    this.at = const Value.absent(),
+    this.answer = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PhoneRequestsCompanion.insert({
+    required String id,
+    required String phoneId,
+    required int at,
+    required String answer,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       phoneId = Value(phoneId),
+       at = Value(at),
+       answer = Value(answer);
+  static Insertable<PhoneRequest> custom({
+    Expression<String>? id,
+    Expression<String>? phoneId,
+    Expression<int>? at,
+    Expression<String>? answer,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (phoneId != null) 'phone_id': phoneId,
+      if (at != null) 'at': at,
+      if (answer != null) 'answer': answer,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PhoneRequestsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? phoneId,
+    Value<int>? at,
+    Value<String>? answer,
+    Value<int>? rowid,
+  }) {
+    return PhoneRequestsCompanion(
+      id: id ?? this.id,
+      phoneId: phoneId ?? this.phoneId,
+      at: at ?? this.at,
+      answer: answer ?? this.answer,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (phoneId.present) {
+      map['phone_id'] = Variable<String>(phoneId.value);
+    }
+    if (at.present) {
+      map['at'] = Variable<int>(at.value);
+    }
+    if (answer.present) {
+      map['answer'] = Variable<String>(answer.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PhoneRequestsCompanion(')
+          ..write('id: $id, ')
+          ..write('phoneId: $phoneId, ')
+          ..write('at: $at, ')
+          ..write('answer: $answer, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$HegazyDatabase extends GeneratedDatabase {
   _$HegazyDatabase(QueryExecutor e) : super(e);
   $HegazyDatabaseManager get managers => $HegazyDatabaseManager(this);
@@ -6356,6 +7078,8 @@ abstract class _$HegazyDatabase extends GeneratedDatabase {
   late final $RepairPaymentsTable repairPayments = $RepairPaymentsTable(this);
   late final $RepairEventsTable repairEvents = $RepairEventsTable(this);
   late final $SettingsTable settings = $SettingsTable(this);
+  late final $PhonesTable phones = $PhonesTable(this);
+  late final $PhoneRequestsTable phoneRequests = $PhoneRequestsTable(this);
   late final Index entriesByAccount = Index(
     'entries_by_account',
     'CREATE INDEX entries_by_account ON money_entries (account_id)',
@@ -6400,6 +7124,10 @@ abstract class _$HegazyDatabase extends GeneratedDatabase {
     'repair_events_by_repair',
     'CREATE INDEX repair_events_by_repair ON repair_events (repair_id)',
   );
+  late final Index phoneRequestsByTime = Index(
+    'phone_requests_by_time',
+    'CREATE INDEX phone_requests_by_time ON phone_requests (at)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -6422,6 +7150,8 @@ abstract class _$HegazyDatabase extends GeneratedDatabase {
     repairPayments,
     repairEvents,
     settings,
+    phones,
+    phoneRequests,
     entriesByAccount,
     entriesByOperation,
     piecesBySerial,
@@ -6433,6 +7163,7 @@ abstract class _$HegazyDatabase extends GeneratedDatabase {
     saleItemsByReturn,
     repairPaymentsByRepair,
     repairEventsByRepair,
+    phoneRequestsByTime,
   ];
 }
 
@@ -6551,6 +7282,25 @@ final class $$UsersTableReferences
     ).filter((f) => f.userId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_repairEventsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$PhonesTable, List<Phone>> _phonesRefsTable(
+    _$HegazyDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.phones,
+    aliasName: 'users__id__phones__user_id',
+  );
+
+  $$PhonesTableProcessedTableManager get phonesRefs {
+    final manager = $$PhonesTableTableManager(
+      $_db,
+      $_db.phones,
+    ).filter((f) => f.userId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_phonesRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -6712,6 +7462,31 @@ class $$UsersTableFilterComposer
           }) => $$RepairEventsTableFilterComposer(
             $db: $db,
             $table: $db.repairEvents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> phonesRefs(
+    Expression<bool> Function($$PhonesTableFilterComposer f) f,
+  ) {
+    final $$PhonesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.phones,
+      getReferencedColumn: (t) => t.userId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PhonesTableFilterComposer(
+            $db: $db,
+            $table: $db.phones,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -6915,6 +7690,31 @@ class $$UsersTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> phonesRefs<T extends Object>(
+    Expression<T> Function($$PhonesTableAnnotationComposer a) f,
+  ) {
+    final $$PhonesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.phones,
+      getReferencedColumn: (t) => t.userId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PhonesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.phones,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$UsersTableTableManager
@@ -6936,6 +7736,7 @@ class $$UsersTableTableManager
             bool dayClosingsRefs,
             bool stockMovementsRefs,
             bool repairEventsRefs,
+            bool phonesRefs,
           })
         > {
   $$UsersTableTableManager(_$HegazyDatabase db, $UsersTable table)
@@ -7000,6 +7801,7 @@ class $$UsersTableTableManager
                 dayClosingsRefs = false,
                 stockMovementsRefs = false,
                 repairEventsRefs = false,
+                phonesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -7009,6 +7811,7 @@ class $$UsersTableTableManager
                     if (dayClosingsRefs) db.dayClosings,
                     if (stockMovementsRefs) db.stockMovements,
                     if (repairEventsRefs) db.repairEvents,
+                    if (phonesRefs) db.phones,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -7113,6 +7916,22 @@ class $$UsersTableTableManager
                           referencedColumn: 'user_id',
                           typedResults: items,
                         ),
+                      if (phonesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          User,
+                          $UsersTable,
+                          Phone,
+                          $PhonesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$UsersTableReferences
+                              ._phonesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$UsersTableReferences(db, table, p0).phonesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'user_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -7139,6 +7958,7 @@ typedef $$UsersTableProcessedTableManager =
         bool dayClosingsRefs,
         bool stockMovementsRefs,
         bool repairEventsRefs,
+        bool phonesRefs,
       })
     >;
 typedef $$UserPermissionsTableCreateCompanionBuilder =
@@ -14072,6 +14892,533 @@ typedef $$SettingsTableProcessedTableManager =
       Setting,
       PrefetchHooks Function()
     >;
+typedef $$PhonesTableCreateCompanionBuilder = PhonesCompanion Function({
+  required String id,
+  required String name,
+  required String secretHash,
+  Value<String?> userId,
+  required int pairedAt,
+  required int seenAt,
+  Value<int> rowid,
+});
+typedef $$PhonesTableUpdateCompanionBuilder = PhonesCompanion Function({
+  Value<String> id,
+  Value<String> name,
+  Value<String> secretHash,
+  Value<String?> userId,
+  Value<int> pairedAt,
+  Value<int> seenAt,
+  Value<int> rowid,
+});
+
+final class $$PhonesTableReferences
+    extends BaseReferences<_$HegazyDatabase, $PhonesTable, Phone> {
+  $$PhonesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $UsersTable _userIdTable(_$HegazyDatabase db) =>
+      db.users.createAlias('phones__user_id__users__id');
+
+  $$UsersTableProcessedTableManager? get userId {
+    final $_column = $_itemColumn<String>('user_id');
+    if ($_column == null) return null;
+    final manager = $$UsersTableTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_userIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$PhonesTableFilterComposer
+    extends Composer<_$HegazyDatabase, $PhonesTable> {
+  $$PhonesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get secretHash => $composableBuilder(
+    column: $table.secretHash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pairedAt => $composableBuilder(
+    column: $table.pairedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get seenAt => $composableBuilder(
+    column: $table.seenAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$UsersTableFilterComposer get userId {
+    final $$UsersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PhonesTableOrderingComposer
+    extends Composer<_$HegazyDatabase, $PhonesTable> {
+  $$PhonesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get secretHash => $composableBuilder(
+    column: $table.secretHash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get pairedAt => $composableBuilder(
+    column: $table.pairedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get seenAt => $composableBuilder(
+    column: $table.seenAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$UsersTableOrderingComposer get userId {
+    final $$UsersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PhonesTableAnnotationComposer
+    extends Composer<_$HegazyDatabase, $PhonesTable> {
+  $$PhonesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get secretHash => $composableBuilder(
+    column: $table.secretHash,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get pairedAt =>
+      $composableBuilder(column: $table.pairedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get seenAt =>
+      $composableBuilder(column: $table.seenAt, builder: (column) => column);
+
+  $$UsersTableAnnotationComposer get userId {
+    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PhonesTableTableManager
+    extends
+        RootTableManager<
+          _$HegazyDatabase,
+          $PhonesTable,
+          Phone,
+          $$PhonesTableFilterComposer,
+          $$PhonesTableOrderingComposer,
+          $$PhonesTableAnnotationComposer,
+          $$PhonesTableCreateCompanionBuilder,
+          $$PhonesTableUpdateCompanionBuilder,
+          (Phone, $$PhonesTableReferences),
+          Phone,
+          PrefetchHooks Function({bool userId})
+        > {
+  $$PhonesTableTableManager(_$HegazyDatabase db, $PhonesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PhonesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PhonesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PhonesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> secretHash = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
+                Value<int> pairedAt = const Value.absent(),
+                Value<int> seenAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PhonesCompanion(
+                id: id,
+                name: name,
+                secretHash: secretHash,
+                userId: userId,
+                pairedAt: pairedAt,
+                seenAt: seenAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                required String secretHash,
+                Value<String?> userId = const Value.absent(),
+                required int pairedAt,
+                required int seenAt,
+                Value<int> rowid = const Value.absent(),
+              }) => PhonesCompanion.insert(
+                id: id,
+                name: name,
+                secretHash: secretHash,
+                userId: userId,
+                pairedAt: pairedAt,
+                seenAt: seenAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PhonesTable, Phone>(table),
+                  $$PhonesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({userId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (userId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.userId,
+                        referencedTable: $$PhonesTableReferences._userIdTable(
+                          db,
+                        ),
+                        referencedColumn: $$PhonesTableReferences
+                            ._userIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$PhonesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$HegazyDatabase,
+      $PhonesTable,
+      Phone,
+      $$PhonesTableFilterComposer,
+      $$PhonesTableOrderingComposer,
+      $$PhonesTableAnnotationComposer,
+      $$PhonesTableCreateCompanionBuilder,
+      $$PhonesTableUpdateCompanionBuilder,
+      (Phone, $$PhonesTableReferences),
+      Phone,
+      PrefetchHooks Function({bool userId})
+    >;
+typedef $$PhoneRequestsTableCreateCompanionBuilder =
+    PhoneRequestsCompanion Function({
+      required String id,
+      required String phoneId,
+      required int at,
+      required String answer,
+      Value<int> rowid,
+    });
+typedef $$PhoneRequestsTableUpdateCompanionBuilder =
+    PhoneRequestsCompanion Function({
+      Value<String> id,
+      Value<String> phoneId,
+      Value<int> at,
+      Value<String> answer,
+      Value<int> rowid,
+    });
+
+class $$PhoneRequestsTableFilterComposer
+    extends Composer<_$HegazyDatabase, $PhoneRequestsTable> {
+  $$PhoneRequestsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get phoneId => $composableBuilder(
+    column: $table.phoneId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get answer => $composableBuilder(
+    column: $table.answer,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PhoneRequestsTableOrderingComposer
+    extends Composer<_$HegazyDatabase, $PhoneRequestsTable> {
+  $$PhoneRequestsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get phoneId => $composableBuilder(
+    column: $table.phoneId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get answer => $composableBuilder(
+    column: $table.answer,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PhoneRequestsTableAnnotationComposer
+    extends Composer<_$HegazyDatabase, $PhoneRequestsTable> {
+  $$PhoneRequestsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get phoneId =>
+      $composableBuilder(column: $table.phoneId, builder: (column) => column);
+
+  GeneratedColumn<int> get at =>
+      $composableBuilder(column: $table.at, builder: (column) => column);
+
+  GeneratedColumn<String> get answer =>
+      $composableBuilder(column: $table.answer, builder: (column) => column);
+}
+
+class $$PhoneRequestsTableTableManager
+    extends
+        RootTableManager<
+          _$HegazyDatabase,
+          $PhoneRequestsTable,
+          PhoneRequest,
+          $$PhoneRequestsTableFilterComposer,
+          $$PhoneRequestsTableOrderingComposer,
+          $$PhoneRequestsTableAnnotationComposer,
+          $$PhoneRequestsTableCreateCompanionBuilder,
+          $$PhoneRequestsTableUpdateCompanionBuilder,
+          (
+            PhoneRequest,
+            BaseReferences<_$HegazyDatabase, $PhoneRequestsTable, PhoneRequest>,
+          ),
+          PhoneRequest,
+          PrefetchHooks Function()
+        > {
+  $$PhoneRequestsTableTableManager(
+    _$HegazyDatabase db,
+    $PhoneRequestsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PhoneRequestsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PhoneRequestsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PhoneRequestsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> phoneId = const Value.absent(),
+                Value<int> at = const Value.absent(),
+                Value<String> answer = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PhoneRequestsCompanion(
+                id: id,
+                phoneId: phoneId,
+                at: at,
+                answer: answer,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String phoneId,
+                required int at,
+                required String answer,
+                Value<int> rowid = const Value.absent(),
+              }) => PhoneRequestsCompanion.insert(
+                id: id,
+                phoneId: phoneId,
+                at: at,
+                answer: answer,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PhoneRequestsTable, PhoneRequest>(table),
+                  BaseReferences<
+                    _$HegazyDatabase,
+                    $PhoneRequestsTable,
+                    PhoneRequest
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PhoneRequestsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$HegazyDatabase,
+      $PhoneRequestsTable,
+      PhoneRequest,
+      $$PhoneRequestsTableFilterComposer,
+      $$PhoneRequestsTableOrderingComposer,
+      $$PhoneRequestsTableAnnotationComposer,
+      $$PhoneRequestsTableCreateCompanionBuilder,
+      $$PhoneRequestsTableUpdateCompanionBuilder,
+      (
+        PhoneRequest,
+        BaseReferences<_$HegazyDatabase, $PhoneRequestsTable, PhoneRequest>,
+      ),
+      PhoneRequest,
+      PrefetchHooks Function()
+    >;
 
 class $HegazyDatabaseManager {
   final _$HegazyDatabase _db;
@@ -14110,4 +15457,8 @@ class $HegazyDatabaseManager {
       $$RepairEventsTableTableManager(_db, _db.repairEvents);
   $$SettingsTableTableManager get settings =>
       $$SettingsTableTableManager(_db, _db.settings);
+  $$PhonesTableTableManager get phones =>
+      $$PhonesTableTableManager(_db, _db.phones);
+  $$PhoneRequestsTableTableManager get phoneRequests =>
+      $$PhoneRequestsTableTableManager(_db, _db.phoneRequests);
 }

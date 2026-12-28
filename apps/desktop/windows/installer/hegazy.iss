@@ -44,5 +44,11 @@ Source: "{#Source}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
 Name: "{group}\Hegazy"; Filename: "{app}\Hegazy.exe"
 Name: "{autodesktop}\Hegazy"; Filename: "{app}\Hegazy.exe"; Tasks: desktopicon
 
+; Phones reach the program over the shop's own network only.
 [Run]
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""Hegazy"""; Flags: runhidden
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""Hegazy"" dir=in action=allow program=""{app}\Hegazy.exe"" enable=yes profile=any protocol=TCP remoteip=localsubnet"; Flags: runhidden
 Filename: "{app}\Hegazy.exe"; Description: "{cm:LaunchProgram,Hegazy}"; Flags: nowait postinstall skipifsilent
+
+[UninstallRun]
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""Hegazy"""; Flags: runhidden; RunOnceId: "Firewall"

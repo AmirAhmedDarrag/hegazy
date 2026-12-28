@@ -12,6 +12,7 @@ import 'src/gate.dart';
 import 'src/license_page.dart';
 import 'src/licensing/computer.dart';
 import 'src/licensing/licensing.dart';
+import 'src/phone_host.dart';
 import 'src/shop_scope.dart';
 
 Future<void> main() async {
@@ -65,6 +66,13 @@ class _HegazyAppState extends State<HegazyApp> {
   StreamSubscription<ShopSettings>? _shopChanges;
   late var _open = widget.licensing?.status.isOpen ?? true;
   var _restoring = false;
+  late final _phones = switch (widget.file) {
+    null => null,
+    final file => PhoneHost(
+      File(p.join(file.parent.path, 'phones.json')),
+      isOpen: () => widget.licensing?.status.isOpen ?? true,
+    ),
+  };
 
   Backups? _booksOf(HegazyDatabase db) => switch (widget.file) {
     null => null,
@@ -83,6 +91,7 @@ class _HegazyAppState extends State<HegazyApp> {
       );
     }
     if (widget.file == null) return;
+    unawaited(_phones?.start(_db, _users));
     _keepToday();
     _hourly = Timer.periodic(const Duration(hours: 1), (_) => _keepToday());
   }
@@ -94,8 +103,14 @@ class _HegazyAppState extends State<HegazyApp> {
     _shopChanges?.cancel();
     _shop.dispose();
     widget.licensing?.removeListener(_licenseChanged);
-    // What a restore opened is this widget's to close.
-    if (!identical(_db, widget.db)) unawaited(_db.close());
+    final db = _db;
+    final phones = _phones;
+    unawaited(() async {
+      await phones?.stop();
+      // What a restore opened is this widget's to close.
+      if (!identical(db, widget.db)) await db.close();
+    }());
+    phones?.dispose();
     super.dispose();
   }
 
@@ -110,6 +125,7 @@ class _HegazyAppState extends State<HegazyApp> {
     if (_open && !open) {
       _navigator.currentState?.popUntil((route) => route.isFirst);
     }
+    _phones?.licenseChanged();
     setState(() => _open = open);
   }
 
@@ -128,6 +144,7 @@ class _HegazyAppState extends State<HegazyApp> {
     final book = _backups!.book;
     setState(() => _restoring = true);
     await _shopChanges?.cancel();
+    await _phones?.stop();
     await WidgetsBinding.instance.endOfFrame;
     var restored = false;
     try {
@@ -140,6 +157,7 @@ class _HegazyAppState extends State<HegazyApp> {
       debugPrint('The restore failed: $error');
     }
     if (!mounted) return;
+    unawaited(_phones?.start(_db, _users));
     _followShop();
     setState(() => _restoring = false);
     _messenger.currentState?.showSnackBar(
@@ -172,6 +190,12 @@ class _HegazyAppState extends State<HegazyApp> {
         ? const Scaffold(body: Center(child: Text('بنرجّع النسخة…')))
         : !_open
         ? ActivationPage(licensing: widget.licensing!)
-        : Gate(key: ObjectKey(_db), db: _db, users: _users, backups: _backups),
+        : Gate(
+            key: ObjectKey(_db),
+            db: _db,
+            users: _users,
+            backups: _backups,
+            host: _phones,
+          ),
   );
 }

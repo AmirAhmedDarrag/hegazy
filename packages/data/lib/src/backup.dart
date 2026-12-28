@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart' show SqliteException, sqlite3;
 
@@ -199,6 +200,7 @@ class BackupBook {
       );
       await _drop(_before, restoresKept);
     }
+    await _keepPhones(backup._staged);
     await _settle(_db);
     await _db.close();
     var restored = false;
@@ -260,6 +262,26 @@ class BackupBook {
       }
     } finally {
       db.close();
+    }
+  }
+
+  /// Phones are paired with the computer, not with a copy: one that was
+  /// cancelled does not come back with it. Everyone signs in again.
+  Future<void> _keepPhones(File staged) async {
+    final phones = await _db.select(_db.phones).get();
+    final copy = HegazyDatabase.open(staged);
+    try {
+      await copy.transaction(() async {
+        await copy.delete(copy.phones).go();
+        await copy.batch(
+          (b) => b.insertAll(copy.phones, [
+            for (final p in phones) p.copyWith(userId: const Value(null)),
+          ]),
+        );
+      });
+      await _settle(copy);
+    } finally {
+      await copy.close();
     }
   }
 

@@ -8,6 +8,7 @@ export 'src/ledger.dart';
 export 'src/money.dart';
 export 'src/money_error.dart';
 export 'src/passwords.dart';
+export 'src/phones.dart';
 export 'src/repairs.dart';
 export 'src/reports.dart';
 export 'src/sales.dart';

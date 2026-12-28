@@ -19,6 +19,7 @@ dependencies:
   hegazy_data: any
   hegazy_design: any
   hegazy_license_format: any
+  hegazy_link: any
   material_ui: ^1.1.0
   path: any
   path_provider: ^2.1.0

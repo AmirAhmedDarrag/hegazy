@@ -4,17 +4,25 @@ import 'package:material_ui/material_ui.dart';
 
 import 'backup_page.dart';
 import 'license_page.dart';
+import 'phone_host.dart';
 import 'reset_form.dart';
 import 'shell.dart';
 import 'user_form.dart';
 
 /// Nothing of the program shows until someone has signed in.
 class Gate extends StatefulWidget {
-  const Gate({super.key, required this.db, required this.users, this.backups});
+  const Gate({
+    super.key,
+    required this.db,
+    required this.users,
+    this.backups,
+    this.host,
+  });
 
   final HegazyDatabase db;
   final UserBook users;
   final Backups? backups;
+  final PhoneHost? host;
 
   @override
   State<Gate> createState() => _GateState();
@@ -49,6 +57,7 @@ class _GateState extends State<Gate> {
             db: widget.db,
             users: widget.users,
             backups: widget.backups,
+            host: widget.host,
             onSignOut: _leave,
           ),
           // Stopped by the admin while signed in.

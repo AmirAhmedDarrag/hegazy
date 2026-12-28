@@ -4,10 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import 'accounts_page.dart';
 import 'backup_page.dart';
 import 'license_page.dart';
+import 'phone_host.dart';
+import 'phones_page.dart';
 import 'printing_page.dart';
 import 'users_page.dart';
 
-enum _Part { users, accounts, printing, backups, license }
+enum _Part { users, accounts, printing, phones, backups, license }
 
 /// The admin's settings, one part at a time.
 class SettingsPage extends StatefulWidget {
@@ -18,7 +20,9 @@ class SettingsPage extends StatefulWidget {
     required this.ledger,
     required this.book,
     required this.shop,
+    required this.phones,
     this.backups,
+    this.host,
   });
 
   final UserBook users;
@@ -26,7 +30,9 @@ class SettingsPage extends StatefulWidget {
   final Ledger ledger;
   final AccountBook book;
   final ShopBook shop;
+  final PhoneBook phones;
   final Backups? backups;
+  final PhoneHost? host;
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -55,6 +61,8 @@ class _SettingsPageState extends State<SettingsPage> {
             value: _Part.printing,
             label: Text('المحل والطابعات'),
           ),
+          if (widget.host != null)
+            const ButtonSegment(value: _Part.phones, label: Text('الموبايلات')),
           if (widget.backups != null)
             const ButtonSegment(
               value: _Part.backups,
@@ -75,6 +83,11 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           _Part.printing => PrintingPage(
             shop: widget.shop,
+            admin: widget.admin,
+          ),
+          _Part.phones => PhonesPage(
+            host: widget.host!,
+            phones: widget.phones,
             admin: widget.admin,
           ),
           _Part.license => LicenseSettings(

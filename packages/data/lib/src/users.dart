@@ -193,6 +193,7 @@ class UserBook {
     await requireAdmin(by);
     await _staff(userId);
     await _update(userId, UsersCompanion(active: Value(active)));
+    if (!active) await _leavePhones(userId);
   });
 
   /// Works for the admin's own password too.
@@ -209,6 +210,7 @@ class UserBook {
       final user = await _find(userId);
       if (user == null) throw const UserException(UserProblem.notFound);
       await _update(userId, UsersCompanion(passwordHash: Value(hash)));
+      await _leavePhones(userId);
       _failures.remove(user.username);
     });
   }
@@ -236,6 +238,7 @@ class UserBook {
         admin.id,
         UsersCompanion(username: Value(clean), passwordHash: Value(hash)),
       );
+      await _leavePhones(admin.id);
       return admin.id;
     });
     _failures.clear();
@@ -303,6 +306,12 @@ class UserBook {
 
   Future<void> _update(String id, UsersCompanion change) =>
       (_db.update(_db.users)..where((u) => u.id.equals(id))).write(change);
+
+  /// Signs the user out of every phone, as after a new password.
+  Future<void> _leavePhones(String userId) =>
+      (_db.update(_db.phones)..where((p) => p.userId.equals(userId))).write(
+        const PhonesCompanion(userId: Value(null)),
+      );
 
   Future<void> _write(String userId, Set<Permission> permissions) => _db.batch(
     (b) => b.insertAll(_db.userPermissions, [

@@ -9,6 +9,7 @@ import 'home_page.dart';
 import 'license_page.dart';
 import 'money_page.dart';
 import 'movements_page.dart';
+import 'phone_host.dart';
 import 'products_page.dart';
 import 'repairs_page.dart';
 import 'reports_page.dart';
@@ -56,6 +57,7 @@ class Shell extends StatefulWidget {
     required this.users,
     required this.onSignOut,
     this.backups,
+    this.host,
   });
 
   final SignedInUser user;
@@ -63,6 +65,7 @@ class Shell extends StatefulWidget {
   final UserBook users;
   final VoidCallback onSignOut;
   final Backups? backups;
+  final PhoneHost? host;
 
   @override
   State<Shell> createState() => _ShellState();
@@ -75,6 +78,7 @@ class _ShellState extends State<Shell> {
   late final _repairs = RepairBook(widget.db, userId: widget.user.id);
   late final _stock = StockBook(widget.db, userId: widget.user.id);
   late final _shop = ShopBook(widget.db);
+  late final _phones = PhoneBook(widget.db);
   late final _days = DayBook(widget.db, userId: widget.user.id);
   late final _reports = ReportBook(widget.db, userId: widget.user.id);
   var _chosen = Section.home;
@@ -207,7 +211,9 @@ class _ShellState extends State<Shell> {
                         ledger: _ledger,
                         book: _book,
                         shop: _shop,
+                        phones: _phones,
                         backups: widget.backups,
+                        host: widget.host,
                       ),
                       Section.reports => ReportsPage(reports: _reports),
                       Section.home => HomePage(

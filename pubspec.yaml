@@ -7,3 +7,4 @@ workspace:
   - packages/data
   - packages/design
   - packages/license_format
+  - packages/link

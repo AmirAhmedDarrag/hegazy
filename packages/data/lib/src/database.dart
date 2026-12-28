@@ -264,6 +264,43 @@ class Settings extends Table {
   Set<Column> get primaryKey => {name};
 }
 
+/// The phones that were paired with this computer. A cancelled one is gone.
+@DataClassName('Phone')
+class Phones extends Table {
+  TextColumn get id => text()();
+
+  /// What it is, as it named itself.
+  TextColumn get name => text()();
+
+  /// SHA-256 of what only the phone knows.
+  TextColumn get secretHash => text()();
+
+  /// Who is signed in on it.
+  TextColumn get userId => text().nullable().references(Users, #id)();
+  IntColumn get pairedAt => integer()();
+  IntColumn get seenAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// What phones asked to record, and the answer each was given. It is written
+/// with the operation itself, so a request sent twice is done once.
+@TableIndex(name: 'phone_requests_by_time', columns: {#at})
+class PhoneRequests extends Table {
+  TextColumn get id => text()();
+
+  /// Not a reference: it outlives a cancelled phone.
+  TextColumn get phoneId => text()();
+  IntColumn get at => integer()();
+
+  /// JSON.
+  TextColumn get answer => text()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 @DriftDatabase(
   tables: [
     Users,
@@ -283,6 +320,8 @@ class Settings extends Table {
     RepairPayments,
     RepairEvents,
     Settings,
+    Phones,
+    PhoneRequests,
   ],
 )
 class HegazyDatabase extends _$HegazyDatabase {
@@ -313,7 +352,7 @@ class HegazyDatabase extends _$HegazyDatabase {
   }
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -357,6 +396,11 @@ class HegazyDatabase extends _$HegazyDatabase {
         await _neverChange(['repair_payments', 'repair_events']);
       }
       if (from < 6) await m.createTable(settings);
+      if (from < 7) {
+        await m.createTable(phones);
+        await m.createTable(phoneRequests);
+        await m.createIndex(phoneRequestsByTime);
+      }
     },
     onCreate: (m) async {
       await m.createAll();

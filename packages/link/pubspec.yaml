@@ -1,0 +1,15 @@
+name: hegazy_link
+description: How phones work with the shop's computer over its own network.
+publish_to: none
+resolution: workspace
+environment:
+  sdk: ^3.14.3
+dependencies:
+  basic_utils: ^5.8.2
+  crypto: ^3.0.7
+  hegazy_data: any
+  uuid: any
+dev_dependencies:
+  drift: ^2.36.0
+  lints: any
+  test: any

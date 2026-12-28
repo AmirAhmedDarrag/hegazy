@@ -172,6 +172,22 @@ void main() {
     expect(kept, hasLength(BackupBook.daysKept));
   });
 
+  test('a cancelled phone does not come back with an old copy', () async {
+    final phones = PhoneBook(db);
+    final gone = await phones.add(name: 'أندرويد', secretHash: 'a');
+    await phones.signedIn(gone, admin);
+    await book().saveTo(at('usb.db'), by: admin);
+    await phones.cancel(gone, by: admin);
+    final kept = await phones.add(name: 'آيفون', secretHash: 'b');
+    await phones.signedIn(kept, admin);
+    db = (await book().restore(
+      await book().check(at('usb.db'), by: admin),
+      by: admin,
+    )).db;
+    final left = (await db.select(db.phones).get()).single;
+    expect((left.id, left.userId), (kept, null));
+  });
+
   test('the admin alone', () async {
     final staff = await UserBook(db, hasher: quickHasher).add(
       by: admin,
