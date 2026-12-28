@@ -1,0 +1,150 @@
+# Windows cannot be built on a Mac, so GitHub's Windows computer tests and builds
+# the desktop application. Started by hand, or by a change to the Windows files.
+name: Windows desktop
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/windows.yml
+      - apps/desktop/windows/**
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: pwsh
+
+env:
+  FLUTTER: 3.50.3
+
+jobs:
+  test:
+    runs-on: windows-2022
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Flutter
+        run: |
+          git clone --quiet --depth 1 --branch $env:FLUTTER https://github.com/flutter/flutter.git "$env:RUNNER_TEMP\flutter"
+          "$env:RUNNER_TEMP\flutter\bin" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+
+      - name: Packages
+        run: |
+          flutter --version
+          flutter pub get --enforce-lockfile
+
+      - name: Money, stock and copies
+        working-directory: packages/data
+        run: dart test
+
+      - name: Screens
+        if: ${{ !cancelled() }}
+        working-directory: apps/desktop
+        run: flutter test
+
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Flutter
+        run: |
+          git clone --quiet --depth 1 --branch $env:FLUTTER https://github.com/flutter/flutter.git "$env:RUNNER_TEMP\flutter"
+          "$env:RUNNER_TEMP\flutter\bin" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+
+      - name: Build
+        working-directory: apps/desktop
+        run: |
+          flutter pub get --enforce-lockfile
+          if ($LASTEXITCODE) { exit 1 }
+          flutter build windows --release
+          if ($LASTEXITCODE) { exit 1 }
+          Get-ChildItem build/windows/x64/runner/Release -Recurse -File | Format-Table Name, Length
+
+      # A new Windows 10 has no Visual C++ package.
+      - name: Nothing else to install
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
+          $dumpbin = (Get-ChildItem "$vs\VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe" | Select-Object -Last 1).FullName
+          $folder = 'apps/desktop/build/windows/x64/runner/Release'
+          $bad = 0
+          foreach ($file in Get-ChildItem $folder -Recurse -Include *.dll, *.exe) {
+            $needs = & $dumpbin /nologo /dependents $file.FullName | Where-Object { $_ -match '^\s+(vcruntime|msvcp|concrt|vccorlib)\S*\.dll' }
+            Write-Host "$($file.Name): $($needs ? ($needs.Trim() -join ', ') : 'ok')"
+            foreach ($need in $needs) { if (-not (Test-Path "$folder\$($need.Trim())")) { $bad++ } }
+          }
+          if ($bad) { throw "$bad libraries a new Windows 10 does not have" }
+
+      - name: Installer
+        working-directory: apps/desktop
+        run: |
+          $version = (Select-String -Path pubspec.yaml -Pattern '^version: ([0-9.]+)').Matches[0].Groups[1].Value
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup --yes --no-progress }
+          & $iscc "/DVersion=$version" "/DSource=$PWD\build\windows\x64\runner\Release" "/DOutput=$env:RUNNER_TEMP\installer" windows\installer\hegazy.iss
+          if ($LASTEXITCODE) { exit 1 }
+          # The same files without an installer: unpack the folder and open Hegazy.exe.
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\portable" | Out-Null
+          Copy-Item build\windows\x64\runner\Release "$env:RUNNER_TEMP\portable\Hegazy" -Recurse
+          Compress-Archive "$env:RUNNER_TEMP\portable\Hegazy" "$env:RUNNER_TEMP\installer\hegazy-desktop-$version-windows-portable.zip"
+          Get-FileHash "$env:RUNNER_TEMP\installer\*" | Format-List
+
+      - name: Install, open, open again, uninstall
+        run: |
+          # A small laptop, which the window must fit.
+          Set-DisplayResolution -Width 1280 -Height 720 -Force
+          $setup = (Get-ChildItem "$env:RUNNER_TEMP\installer\*.exe").FullName
+          $done = Start-Process $setup '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
+          if ($done.ExitCode) { throw "installer ended with $($done.ExitCode)" }
+          $program = "$env:ProgramFiles\Hegazy\Hegazy.exe"
+          $data = "$env:APPDATA\com.hegazy\Hegazy\hegazy.db"
+          $first = Start-Process $program -PassThru
+          Start-Sleep 20
+          if ($first.HasExited) { throw "the program closed with $($first.ExitCode)" }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $size = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $picture = New-Object System.Drawing.Bitmap $size.Width, $size.Height
+          [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen(0, 0, 0, 0, $picture.Size)
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\pictures" | Out-Null
+          $picture.Save("$env:RUNNER_TEMP\pictures\installed.png")
+          Get-ChildItem "$env:APPDATA\com.hegazy" -Recurse -File | Format-Table FullName, Length
+          if (-not (Test-Path $data)) { throw 'no database was made' }
+          Start-Process $program
+          Start-Sleep 5
+          if (@(Get-Process Hegazy).Count -ne 1) { throw 'a second copy opened' }
+          Stop-Process -Id $first.Id; Start-Sleep 3
+          Start-Process "$env:ProgramFiles\Hegazy\unins000.exe" '/VERYSILENT /SUPPRESSMSGBOXES' -Wait
+          Start-Sleep 5
+          if (Test-Path $program) { throw 'the program is still there after uninstalling' }
+          if (-not (Test-Path $data)) { throw 'uninstalling erased the data' }
+
+      - name: Portable copy opens
+        run: |
+          Expand-Archive (Get-ChildItem "$env:RUNNER_TEMP\installer\*.zip").FullName "$env:RUNNER_TEMP\unpacked"
+          $program = Start-Process "$env:RUNNER_TEMP\unpacked\Hegazy\Hegazy.exe" -PassThru
+          Start-Sleep 12
+          if ($program.HasExited) { throw "the program closed with $($program.ExitCode)" }
+          Stop-Process -Id $program.Id
+
+      # Not published: only who may write to the repository sees a draft.
+      - name: Keep them in a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = (Select-String -Path apps/desktop/pubspec.yaml -Pattern '^version: ([0-9.]+)').Matches[0].Groups[1].Value
+          gh release create "windows-$version-run$env:GITHUB_RUN_NUMBER" (Get-ChildItem "$env:RUNNER_TEMP\installer\*").FullName --draft --title "Hegazy for Windows $version" --notes "Installer and portable copy for Windows 10 and later. For trying, not published." --target $env:GITHUB_SHA
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: pictures
+          path: ${{ runner.temp }}/pictures
+          retention-days: 7

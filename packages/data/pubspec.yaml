@@ -1,0 +1,17 @@
+name: hegazy_data
+description: The shop's database and money rules. No Flutter.
+publish_to: none
+resolution: workspace
+environment:
+  sdk: ^3.14.3
+dependencies:
+  cryptography: any
+  drift: any
+  path: any
+  sqlite3: any
+  uuid: any
+dev_dependencies:
+  build_runner: any
+  drift_dev: any
+  lints: any
+  test: any

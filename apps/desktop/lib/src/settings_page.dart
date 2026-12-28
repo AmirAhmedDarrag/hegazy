@@ -1,0 +1,74 @@
+import 'package:hegazy_data/hegazy_data.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'accounts_page.dart';
+import 'backup_page.dart';
+import 'users_page.dart';
+
+enum _Part { users, accounts, backups }
+
+/// The admin's settings, one part at a time.
+class SettingsPage extends StatefulWidget {
+  const SettingsPage({
+    super.key,
+    required this.users,
+    required this.admin,
+    required this.ledger,
+    required this.book,
+    this.backups,
+  });
+
+  final UserBook users;
+  final SignedInUser admin;
+  final Ledger ledger;
+  final AccountBook book;
+  final Backups? backups;
+
+  @override
+  State<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends State<SettingsPage> {
+  var _part = _Part.users;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const SizedBox(height: 12),
+      SegmentedButton(
+        showSelectedIcon: false,
+        segments: [
+          const ButtonSegment(
+            value: _Part.users,
+            label: Text('المستخدمين والصلاحيات'),
+          ),
+          const ButtonSegment(
+            value: _Part.accounts,
+            label: Text('الخطوط والمكن والمناديب'),
+          ),
+          if (widget.backups != null)
+            const ButtonSegment(
+              value: _Part.backups,
+              label: Text('النسخ الاحتياطي'),
+            ),
+        ],
+        selected: {_part},
+        onSelectionChanged: (chosen) => setState(() => _part = chosen.single),
+      ),
+      Expanded(
+        child: switch (_part) {
+          _Part.users => UsersPage(users: widget.users, admin: widget.admin),
+          _Part.accounts => AccountsPage(
+            ledger: widget.ledger,
+            book: widget.book,
+          ),
+          _Part.backups => BackupPage(
+            backups: widget.backups!,
+            admin: widget.admin,
+          ),
+        },
+      ),
+    ],
+  );
+}

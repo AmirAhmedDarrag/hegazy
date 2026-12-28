@@ -1,0 +1,17 @@
+name: app_chucker
+description: Session Dio HTTP inspector — notification bar, live updates, details & share.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  dio: ^5.9.2
+  flutter_local_notifications: ^19.4.0
+  share_plus: ^12.0.0
+
+flutter:
+  uses-material-design: true

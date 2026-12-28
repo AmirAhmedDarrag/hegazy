@@ -1,0 +1,88 @@
+# Linting: very_good_analysis + strict language mode.
+# See docs for VGA: https://pub.dev/packages/very_good_analysis
+#
+# custom_lint is not enabled: it does not yet resolve with injectable_generator
+# (analyzer ^9). Run project rules via: dart run beetleware_lints
+
+include: package:very_good_analysis/analysis_options.yaml
+
+analyzer:
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+
+  exclude:
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - "build/**"
+    - ".dart_tool/**"
+    - "lib/l10n/app_localizations*.dart"
+    - android/**
+    - ios/**
+    - web/**
+    - windows/**
+    - macos/**
+    - linux/**
+
+  errors:
+    missing_required_param: error
+    missing_return: error
+    invalid_assignment: error
+    avoid_dynamic_calls: error
+    invalid_use_of_protected_member: error
+    use_build_context_synchronously: error
+    # The architecture is built on package:flutter/material.dart, which Flutter
+    # 3.47 deprecated in favour of material_ui.
+    deprecated_member_use: ignore
+    todo: info
+
+linter:
+  rules:
+    prefer_single_quotes: true
+    prefer_final_locals: true
+    prefer_final_in_for_each: true
+    always_declare_return_types: true
+    avoid_print: true
+
+    public_member_api_docs: false
+    lines_longer_than_80_chars: false
+    one_member_abstracts: false
+    sort_constructors_first: false
+    flutter_style_todos: false
+
+    # Project uses relative imports within lib/; migrating 400+ files adds no safety win.
+    always_use_package_imports: false
+    comment_references: false
+    # Widget APIs often use required-after-optional; reordering is high churn.
+    always_put_required_named_parameters_first: false
+
+    # High churn / low signal for this template (prefer fixing hotspots only).
+    directives_ordering: false
+    avoid_redundant_argument_values: false
+    avoid_catches_without_on_clauses: false
+    prefer_int_literals: false
+    omit_local_variable_types: false
+    cascade_invocations: false
+    join_return_with_assignment: false
+    use_setters_to_change_properties: false
+    avoid_positional_boolean_parameters: false
+    prefer_constructors_over_static_methods: false
+    sort_unnamed_constructors_first: false
+    prefer_asserts_with_message: false
+    prefer_asserts_in_initializer_lists: false
+    tighten_type_of_initializing_formals: false
+    unnecessary_await_in_return: false
+    prefer_const_declarations: false
+    no_default_cases: false
+    avoid_void_async: false
+    eol_at_end_of_file: false
+
+    # Path packages + tools: keep root analyze green without per-package churn.
+    sort_pub_dependencies: false
+    unnecessary_lambdas: false
+    unnecessary_library_directive: false
+    document_ignores: false
+    combinators_ordering: false
+    use_raw_strings: false
+    dangling_library_doc_comments: false

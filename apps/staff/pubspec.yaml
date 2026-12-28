@@ -1,0 +1,99 @@
+name: hegazy_staff
+description: Hegazy mobile application.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # Identity shared by every Hegazy app
+  hegazy_design:
+    path: ../../packages/design
+
+  # UI
+  cupertino_icons: ^1.0.9
+  flutter_screenutil: ^5.9.3
+  shimmer: ^3.0.0
+  flutter_svg: ^2.2.4
+  
+  app_loaders:
+    path: app_loaders
+  
+  
+  app_swipe_refresh:
+    path: app_swipe_refresh
+  
+  # State Management
+  flutter_bloc: ^9.1.1
+  dartz: ^0.10.1
+
+  # Dependency Injection
+  get_it: ^9.2.1
+  injectable: ^2.7.1+4
+
+  # Navigation
+  go_router: ^17.1.0
+  url_launcher: ^6.3.1
+
+  # Network
+  dio: ^5.9.2
+  app_dio_logger:
+    path: app_dio_logger
+  
+  app_chucker:
+    path: app_chucker
+  
+  
+  
+  
+  
+  
+  
+
+  # Storage
+  flutter_secure_storage: ^10.0.0
+  shared_preferences: ^2.5.5
+
+  # Logging
+  logger: ^2.7.0
+
+  # Localization
+  intl: ^0.20.2
+
+  # Pagination
+  pull_to_refresh: ^2.0.0
+
+  # Media
+  cached_network_image: ^3.4.1
+  audioplayers: ^6.6.0
+
+  # Feedback (Android: uses Vibrator; iOS/desktop: [HapticFeedback])
+  vibration: ^3.1.3
+
+  # Dev Tools
+
+dev_dependencies:
+  beetleware_lints:
+    path: beetleware_lints
+  flutter_test:
+    sdk: flutter
+  build_runner: ^2.13.1
+  injectable_generator: ^2.12.1
+  very_good_analysis: ^7.0.0
+
+flutter:
+  uses-material-design: true
+  generate: true
+
+  assets:
+    - assets/json/
+    - assets/images/
+    - assets/icons/svg/
+    - assets/animations/
+    - assets/sounds/

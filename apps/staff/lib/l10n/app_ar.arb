@@ -1,0 +1,87 @@
+{
+  "@@locale": "ar",
+  "appTitle": "حجازي",
+  "appSubtitle": "تطبيق الموظفين",
+  "loading": "جاري التحميل…",
+  "retry": "إعادة المحاولة",
+  "noInternet": "لا يوجد اتصال بالإنترنت",
+  "notFound": "المورد المطلوب غير موجود.",
+  "backOnline": "تم الاتصال بالانترنت",
+  "ok": "حسنًا",
+  "cancel": "إلغاء",
+  "confirm": "تأكيد",
+  "login": "تسجيل الدخول",
+  "emailOrPhone": "البريد أو الجوال",
+  "password": "كلمة المرور",
+  "loginFailed": "فشل تسجيل الدخول",
+  "sessionExpired": "انتهت الجلسة. يرجى تسجيل الدخول مرة أخرى.",
+  "invalidCredentials": "البريد أو كلمة المرور غير صحيحة",
+  "forgotPassword": "نسيت كلمة المرور؟",
+  "fieldRequired": "هذا الحقل مطلوب",
+  "invalidEmail": "أدخل بريدًا إلكترونيًا صالحًا",
+  "invalidPhone": "أدخل رقم هاتف صالحًا",
+  "invalidNumber": "أدخل رقمًا صالحًا",
+  "validationMinChars": "أدخل {min} أحرف على الأقل",
+  "@validationMinChars": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordMinLength": "ثمانية أحرف على الأقل",
+  "errorGeneric": "حدث خطأ. يرجى المحاولة مرة أخرى.",
+  "connectionTimeout": "انتهت مهلة الاتصال. يرجى المحاولة مرة أخرى.",
+  "requestCancelled": "تم إلغاء الطلب.",
+  "invalidResponseFormat": "صيغة الاستجابة غير صالحة.",
+  "unexpectedNetworkError": "خطأ غير متوقع في الشبكة.",
+  "unknownServerError": "خطأ في الخادم.",
+  "name": "الاسم",
+  "phone": "رقم الهاتف",
+  "birthday": "تاريخ الميلاد",
+  "otp": "رمز التحقق",
+  "otpHint": "أدخل أي كود من 6 أرقام",
+  "verify": "تأكيد",
+  "home": "الرئيسية",
+  "profile": "الملف الشخصي",
+  "refreshing": "جارٍ التحديث...",
+  "toggleView": "تبديل العرض",
+  "languageSwitchTooltip": "تغيير اللغة",
+  "themeSwitchTooltip": "تغيير المظهر",
+  "connectivityConnectedSlowNetwork": "متصل — سرعة الانترنت غير مستقرة",
+  "connectivitySlowNetwork": "سرعة الانترنت غير مستقرة",
+  "connectivitySpeedRestored": "عادت سرعة الاتصال",
+  "smartLabelNow": "الآن",
+  "smartLabelMinutesAgo": "{count, plural, =1{منذ دقيقة} other{منذ {count} دقائق}}",
+  "@smartLabelMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "smartLabelHoursAgo": "{count, plural, =1{منذ ساعة} other{منذ {count} ساعات}}",
+  "@smartLabelHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "smartLabelDaysAgo": "{count, plural, =1{منذ يوم} other{منذ {count} أيام}}",
+  "@smartLabelDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "smartLabelMonthsAgo": "{count, plural, =1{منذ شهر} other{منذ {count} شهور}}",
+  "@smartLabelMonthsAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
+}

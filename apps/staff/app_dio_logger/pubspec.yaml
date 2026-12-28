@@ -1,0 +1,15 @@
+name: app_dio_logger
+description: Dio interceptor — framed ANSI logs for terminals.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  dio: ^5.9.2
+
+flutter:
+  uses-material-design: true

@@ -1,0 +1,8 @@
+name: hegazy_workspace
+publish_to: none
+environment:
+  sdk: ^3.14.3
+workspace:
+  - apps/desktop
+  - packages/data
+  - packages/design

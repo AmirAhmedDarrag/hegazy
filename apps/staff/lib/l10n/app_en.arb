@@ -1,0 +1,87 @@
+{
+  "@@locale": "en",
+  "appTitle": "Hegazy",
+  "appSubtitle": "Staff app",
+  "loading": "Loading…",
+  "retry": "Retry",
+  "noInternet": "No internet connection",
+  "notFound": "The requested resource was not found.",
+  "backOnline": "Back online",
+  "ok": "OK",
+  "cancel": "Cancel",
+  "confirm": "Confirm",
+  "login": "Login",
+  "emailOrPhone": "Email or phone",
+  "password": "Password",
+  "loginFailed": "Login failed",
+  "sessionExpired": "Session expired. Please sign in again.",
+  "invalidCredentials": "Invalid email or password",
+  "forgotPassword": "Forgot password?",
+  "fieldRequired": "This field is required",
+  "invalidEmail": "Enter a valid email address",
+  "invalidPhone": "Enter a valid phone number",
+  "invalidNumber": "Enter a valid number",
+  "validationMinChars": "Enter at least {min} characters",
+  "@validationMinChars": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordMinLength": "At least 8 characters",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "connectionTimeout": "Connection timeout. Please try again.",
+  "requestCancelled": "Request was cancelled.",
+  "invalidResponseFormat": "Invalid response format.",
+  "unexpectedNetworkError": "Unexpected network error.",
+  "unknownServerError": "Unknown server error.",
+  "name": "Name",
+  "phone": "Phone",
+  "birthday": "Birthday",
+  "otp": "OTP",
+  "otpHint": "Enter any 6-digit code",
+  "verify": "Verify",
+  "home": "Home",
+  "profile": "Profile",
+  "refreshing": "Refreshing...",
+  "toggleView": "Toggle view",
+  "languageSwitchTooltip": "Change language",
+  "themeSwitchTooltip": "Change theme",
+  "connectivityConnectedSlowNetwork": "Connected — slow network",
+  "connectivitySlowNetwork": "Slow network connection",
+  "connectivitySpeedRestored": "Connection speed restored",
+  "smartLabelNow": "Now",
+  "smartLabelMinutesAgo": "{count, plural, =1{1 minute ago} other{{count} minutes ago}}",
+  "@smartLabelMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "smartLabelHoursAgo": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
+  "@smartLabelHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "smartLabelDaysAgo": "{count, plural, =1{1 day ago} other{{count} days ago}}",
+  "@smartLabelDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "smartLabelMonthsAgo": "{count, plural, =1{1 month ago} other{{count} months ago}}",
+  "@smartLabelMonthsAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
+}

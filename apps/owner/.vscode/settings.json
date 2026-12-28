@@ -1,0 +1,10 @@
+{
+  "dart.runPubGetOnNestedProjects": "both",
+  "dart.analysisExcludedFolders": ["**/build/**", "**/.dart_tool/**"],
+  "editor.formatOnSave": true,
+  "dart.lineLength": 80,
+  "[dart]": {
+    "editor.defaultFormatter": "Dart-Code.dart-code",
+    "editor.rulers": [80]
+  }
+}

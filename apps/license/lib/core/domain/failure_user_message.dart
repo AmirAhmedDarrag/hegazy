@@ -1,0 +1,19 @@
+import 'package:hegazy_license/core/localization/app_message_key.dart';
+import 'package:hegazy_license/core/localization/app_message_key_l10n.dart';
+import 'package:hegazy_license/core/localization/app_message_key_mapper.dart';
+
+import 'failure.dart';
+
+/// Single place to turn a [Failure] into user-visible text (toasts, inline errors, dialogs).
+String failureUserMessage(Failure failure) {
+  return switch (failure) {
+    NetworkFailure(:final messageKey) =>
+      messageKey.toAppMessageKey().translated,
+    NotFoundFailure() => AppMessageKey.notFound.translated,
+    UnknownFailure(:final message) =>
+      message.trim().isNotEmpty ? message : AppMessageKey.unknown.translated,
+    ServerFailure(:final response) =>
+      response.message ?? AppMessageKey.errorGeneric.translated,
+    _ => AppMessageKey.errorGeneric.translated,
+  };
+}

@@ -1,0 +1,22 @@
+name: app_swipe_refresh
+description: Pull-to-refresh + load-more with haptics and optional sounds.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  audioplayers: ^6.6.0
+  app_loaders:
+    path: ../app_loaders
+  pull_to_refresh: ^2.0.0
+  vibration: ^3.1.3
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/sounds/pull.mp3
+    - assets/sounds/loaded.wav

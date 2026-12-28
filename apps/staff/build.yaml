@@ -1,0 +1,9 @@
+# Prevent injectable_config_builder from processing injection.dart (avoids Stack Overflow).
+# Keep lib/core/di/injection.config.dart manually; update it when adding new @injectable / @module.
+#targets:
+#  $default:
+#    builders:
+#      injectable_generator:injectable_config_builder:
+#        generate_for:
+#          exclude:
+#            - lib/core/di/injection.dart

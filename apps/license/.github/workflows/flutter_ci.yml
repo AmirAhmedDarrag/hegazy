@@ -1,0 +1,33 @@
+name: Flutter CI
+
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+    branches: [main, master, develop]
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Pub get
+        run: flutter pub get
+
+      - name: Dart analyze (lib + test)
+        run: dart analyze lib test
+
+      - name: L10n ARB sync (parity + analyzer lock)
+        run: dart run tool/l10n_arb_sync.dart
+
+      - name: Section separators (features)
+        run: dart run tool/check_section_separators.dart
+
+      - name: Hegazy License custom rules
+        run: dart run beetleware_lints

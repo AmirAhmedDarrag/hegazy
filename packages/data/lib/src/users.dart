@@ -1,0 +1,276 @@
+import 'package:drift/drift.dart';
+import 'package:uuid/uuid.dart';
+
+import 'access.dart';
+import 'database.dart';
+import 'passwords.dart';
+
+/// Why a user could not be saved or let in. The screens put it into words.
+enum UserProblem {
+  nameMissing,
+  badUsername,
+  shortPassword,
+  usernameTaken,
+  notFound,
+  adminExists,
+
+  /// The admin always keeps every permission and cannot be stopped.
+  adminIsFixed,
+
+  /// One answer for an unknown name and a wrong password.
+  wrongSignIn,
+  stopped,
+  tooManyTries,
+}
+
+class UserException implements Exception {
+  const UserException(this.problem);
+  final UserProblem problem;
+
+  @override
+  String toString() => 'UserException: ${problem.name}';
+}
+
+const minPasswordLength = 6;
+
+/// The people who use the program, and what each may do.
+///
+/// Permissions are read from the database at every use, so what the admin
+/// changes holds from the next operation on.
+class UserBook {
+  UserBook(
+    this._db, {
+    this._hasher = const PasswordHasher(),
+    DateTime Function()? clock,
+  }) : _clock = clock ?? DateTime.now;
+
+  final HegazyDatabase _db;
+  final PasswordHasher _hasher;
+  final DateTime Function() _clock;
+
+  static const _triesBeforeWait = 5;
+  static const _wait = Duration(seconds: 30);
+  final _failures = <String, ({int count, DateTime last})>{};
+
+  /// Signing in ---------------------------------------------------------------
+
+  /// Whether the program is new and has no admin yet.
+  Future<bool> needsAdmin() async =>
+      (await (_db.select(_db.users)..limit(1)).get()).isEmpty;
+
+  /// The first user of a new program. Refused once there is any.
+  Future<SignedInUser> createAdmin({
+    required String username,
+    required String name,
+    required String password,
+  }) async {
+    final row = await _newUser(username, name, password, isAdmin: true);
+    await _db.transaction(() async {
+      if (!await needsAdmin()) {
+        throw const UserException(UserProblem.adminExists);
+      }
+      await _db.into(_db.users).insert(row);
+    });
+    return current(row.id.value);
+  }
+
+  Future<SignedInUser> signIn(String username, String password) async {
+    final clean = _clean(username);
+    final failed = _failures[clean];
+    if (failed != null && failed.count >= _triesBeforeWait) {
+      if (_clock().difference(failed.last) < _wait) {
+        throw const UserException(UserProblem.tooManyTries);
+      }
+      _failures.remove(clean);
+    }
+    // Counted before the slow check, so tries sent together are counted too.
+    _failures[clean] = (
+      count: (_failures[clean]?.count ?? 0) + 1,
+      last: _clock(),
+    );
+    final user = await (_db.select(
+      _db.users,
+    )..where((u) => u.username.equals(clean))).getSingleOrNull();
+    // An unknown name takes as long as a wrong password.
+    final right = user == null
+        ? await _hasher.hash(password).then((_) => false)
+        : await PasswordHasher.verify(password, user.passwordHash);
+    if (!right) throw const UserException(UserProblem.wrongSignIn);
+    _failures.remove(clean);
+    if (!user!.active) throw const UserException(UserProblem.stopped);
+    return current(user.id);
+  }
+
+  /// The user as they are now. Throws [NotSignedIn] when stopped or unknown.
+  Future<SignedInUser> current(String userId) async {
+    final user = await _find(userId);
+    if (user == null || !user.active) throw const NotSignedIn();
+    return SignedInUser(
+      id: user.id,
+      username: user.username,
+      name: user.name,
+      isAdmin: user.isAdmin,
+      permissions: await permissionsOf(userId),
+    );
+  }
+
+  /// [current], again after every change; null once they are stopped.
+  Stream<SignedInUser?> watch(String userId) =>
+      _db.changesOf({_db.users, _db.userPermissions}).asyncMap((_) async {
+        try {
+          return await current(userId);
+        } on NotSignedIn {
+          return null;
+        }
+      });
+
+  Future<Set<Permission>> permissionsOf(String userId) async {
+    final user = await _find(userId);
+    if (user == null) return {};
+    if (user.isAdmin) return Permission.values.toSet();
+    final rows = await (_db.select(
+      _db.userPermissions,
+    )..where((p) => p.userId.equals(userId))).get();
+    return {for (final r in rows) r.permission};
+  }
+
+  /// Checks -------------------------------------------------------------------
+
+  Future<void> require(String userId, Permission permission) async {
+    if (!(await current(userId)).can(permission)) {
+      throw AccessDenied(permission);
+    }
+  }
+
+  Future<void> requireAdmin(String userId) async {
+    if (!(await current(userId)).isAdmin) throw const AccessDenied(null);
+  }
+
+  /// The admin's work ---------------------------------------------------------
+
+  /// A new user may do everything in [Permission.defaults] unless the admin
+  /// chose otherwise.
+  Future<String> add({
+    required String by,
+    required String username,
+    required String name,
+    required String password,
+    Set<Permission>? permissions,
+  }) async {
+    await requireAdmin(by);
+    final row = await _newUser(username, name, password, isAdmin: false);
+    await _db.transaction(() async {
+      await requireAdmin(by);
+      final same = await (_db.select(
+        _db.users,
+      )..where((u) => u.username.equals(row.username.value))).getSingleOrNull();
+      if (same != null) throw const UserException(UserProblem.usernameTaken);
+      await _db.into(_db.users).insert(row);
+      await _write(row.id.value, permissions ?? Permission.defaults);
+    });
+    return row.id.value;
+  }
+
+  Future<void> setPermissions(
+    String userId,
+    Set<Permission> permissions, {
+    required String by,
+  }) => _db.transaction(() async {
+    await requireAdmin(by);
+    await _staff(userId);
+    await (_db.delete(
+      _db.userPermissions,
+    )..where((p) => p.userId.equals(userId))).go();
+    await _write(userId, permissions);
+  });
+
+  /// A stopped user is out at once. What they recorded keeps their name.
+  Future<void> setActive(
+    String userId, {
+    required bool active,
+    required String by,
+  }) => _db.transaction(() async {
+    await requireAdmin(by);
+    await _staff(userId);
+    await _update(userId, UsersCompanion(active: Value(active)));
+  });
+
+  /// Works for the admin's own password too.
+  Future<void> setPassword(
+    String userId,
+    String password, {
+    required String by,
+  }) async {
+    await requireAdmin(by);
+    _checkPassword(password);
+    final hash = await _hasher.hash(password);
+    await _db.transaction(() async {
+      await requireAdmin(by);
+      final user = await _find(userId);
+      if (user == null) throw const UserException(UserProblem.notFound);
+      await _update(userId, UsersCompanion(passwordHash: Value(hash)));
+      _failures.remove(user.username);
+    });
+  }
+
+  /// Everyone, the admin first.
+  Stream<List<User>> watchAll({required String by}) async* {
+    await requireAdmin(by);
+    yield* (_db.select(_db.users)..orderBy([
+          (u) => OrderingTerm.desc(u.isAdmin),
+          (u) => OrderingTerm.asc(u.name),
+        ]))
+        .watch();
+  }
+
+  /// Inside -------------------------------------------------------------------
+
+  Future<UsersCompanion> _newUser(
+    String username,
+    String name,
+    String password, {
+    required bool isAdmin,
+  }) async {
+    final cleanName = name.trim();
+    if (cleanName.isEmpty) throw const UserException(UserProblem.nameMissing);
+    final cleanUsername = _clean(username);
+    if (cleanUsername.isEmpty || cleanUsername.contains(RegExp(r'\s'))) {
+      throw const UserException(UserProblem.badUsername);
+    }
+    _checkPassword(password);
+    return UsersCompanion.insert(
+      id: const Uuid().v4(),
+      username: cleanUsername,
+      name: cleanName,
+      passwordHash: await _hasher.hash(password),
+      isAdmin: Value(isAdmin),
+    );
+  }
+
+  static String _clean(String username) => username.trim().toLowerCase();
+
+  void _checkPassword(String password) {
+    if (password.length < minPasswordLength) {
+      throw const UserException(UserProblem.shortPassword);
+    }
+  }
+
+  Future<User?> _find(String id) =>
+      (_db.select(_db.users)..where((u) => u.id.equals(id))).getSingleOrNull();
+
+  Future<void> _staff(String id) async {
+    final user = await _find(id);
+    if (user == null) throw const UserException(UserProblem.notFound);
+    if (user.isAdmin) throw const UserException(UserProblem.adminIsFixed);
+  }
+
+  Future<void> _update(String id, UsersCompanion change) =>
+      (_db.update(_db.users)..where((u) => u.id.equals(id))).write(change);
+
+  Future<void> _write(String userId, Set<Permission> permissions) => _db.batch(
+    (b) => b.insertAll(_db.userPermissions, [
+      for (final p in Permission.complete(permissions))
+        UserPermissionsCompanion.insert(userId: userId, permission: p),
+    ]),
+  );
+}
