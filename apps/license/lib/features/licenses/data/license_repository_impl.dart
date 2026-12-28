@@ -204,7 +204,9 @@ class LicenseRepositoryImpl extends BaseRepository
 
   static Map<String, Object?> _readFile(String text) {
     try {
-      if (jsonDecode(text) case final Map<String, Object?> content
+      // A phone's keyboard may curl the quotes.
+      final straight = text.replaceAll(RegExp('[“”]'), '"');
+      if (jsonDecode(straight) case final Map<String, Object?> content
           when content['format'] == _format &&
               content['seed'] is Map<String, Object?>) {
         return content;

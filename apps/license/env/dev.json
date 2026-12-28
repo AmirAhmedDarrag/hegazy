@@ -4,5 +4,5 @@
   "BASE_IMAGE_URL": "https://hegazy.invalid",
   "APP_NAME": "Hegazy License Dev",
   "MAPS_API_KEY": "",
-  "ENABLE_CHUCKER": "true"
+  "ENABLE_CHUCKER": "false"
 }

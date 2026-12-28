@@ -11,7 +11,17 @@ import 'support.dart';
 void main() {
   late Directory folder;
   setUp(() => folder = Directory.systemTemp.createTempSync('hegazy_screen'));
-  tearDown(() => folder.deleteSync(recursive: true));
+  tearDown(() async {
+    // Windows lets go of a closed file a moment later.
+    for (var left = 50; ; left--) {
+      try {
+        return folder.deleteSync(recursive: true);
+      } on FileSystemException {
+        if (left == 0) rethrow;
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      }
+    }
+  });
 
   Finder button(String label) => find.widgetWithText(FilledButton, label);
 

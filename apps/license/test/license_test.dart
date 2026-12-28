@@ -66,7 +66,7 @@ void main() {
         );
     expect(await take(file, 'wrong'), fails(LocalProblem.wrongPassword));
     expect(await take('hello', 'x'), fails(LocalProblem.badKeyFile));
-    ok(await take(file, 'file-pass'));
+    ok(await take(file.replaceAll('"', '”'), 'file-pass'));
     expect(await take(file, 'file-pass'), fails(LocalProblem.keyExists));
 
     app.lock();

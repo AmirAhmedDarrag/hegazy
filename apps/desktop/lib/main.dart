@@ -87,6 +87,8 @@ class _HegazyAppState extends State<HegazyApp> {
     _hourly?.cancel();
     _licenseTimer?.cancel();
     widget.licensing?.removeListener(_licenseChanged);
+    // What a restore opened is this widget's to close.
+    if (!identical(_db, widget.db)) unawaited(_db.close());
     super.dispose();
   }
 
