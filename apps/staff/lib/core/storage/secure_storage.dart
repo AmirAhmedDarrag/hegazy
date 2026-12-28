@@ -62,6 +62,14 @@ class SecureStorage implements SecureDataStorage {
     }
   }
 
+  @override
+  Future<String?> getLink(String key) => _storage.read(key: key);
+
+  @override
+  Future<void> setLink(String key, String? value) => value == null
+      ? _storage.delete(key: key)
+      : _storage.write(key: key, value: value);
+
   Future<void> write(StorageKey key, String value) =>
       _storage.write(key: key.value, value: value);
 

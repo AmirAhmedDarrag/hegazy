@@ -52,7 +52,7 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
                 options.leadingAsClose ? Icons.close : Icons.arrow_back,
                 color: options.backBtnColor ?? context.colorScheme.onPrimary,
               ),
-              onPressed: () => AppNavigation.pop(null, context),
+              onPressed: () => AppNavigation.maybePop(context),
             )
           : null,
       title: options.title != null

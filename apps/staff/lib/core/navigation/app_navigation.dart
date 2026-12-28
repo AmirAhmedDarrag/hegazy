@@ -93,6 +93,12 @@ class AppNavigation {
     if (r != null && r.canPop()) r.pop<T>(result);
   }
 
+  /// As [pop], but a screen with a [PopScope] may refuse.
+  static Future<void> maybePop([BuildContext? context]) async {
+    final ctx = context ?? AppContext.get();
+    if (ctx != null) await Navigator.of(ctx).maybePop();
+  }
+
   /// Notify route listeners (e.g. after auth state change).
   ///
   /// ```dart

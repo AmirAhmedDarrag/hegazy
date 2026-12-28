@@ -148,6 +148,7 @@ class RemoteShop {
     required int price,
     bool used = false,
     String? barcode,
+    int? cost,
     Arrival? first,
     required String what,
   }) => _link.record('addItem', {
@@ -156,6 +157,7 @@ class RemoteShop {
     'price': price,
     'used': used,
     'barcode': ?barcode,
+    'cost': ?cost,
     if (first != null) 'first': arrivalToJson(first),
   }, what: what);
 

@@ -204,6 +204,7 @@ final writes = <String, Future<Object?> Function(Books, Json)>{
     price: a['price']! as int,
     used: a['used'] as bool? ?? false,
     barcode: a['barcode'] as String?,
+    cost: a['cost'] as int?,
     first: switch (a['first']) {
       final Json goods => arrivalFromJson(goods),
       _ => null,

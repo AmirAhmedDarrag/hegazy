@@ -1,20 +1,28 @@
 import 'package:app_chucker/app_chucker.dart';
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:hegazy_link/hegazy_link.dart';
 
 import 'core/responsive/screen_design.dart';
 import 'core/auth/auth_event_bus.dart';
 import 'core/config/env_config.dart';
 import 'core/di/injection.dart';
 import 'core/localization/app_l10n.dart';
+import 'core/navigation/app_navigation.dart';
 import 'core/navigation/app_router.dart';
+import 'core/navigation/routes.dart';
+import 'core/overlays/toast_manager.dart';
 
 import 'core/settings/app_settings_cubit.dart';
 import 'core/storage/secure_data_storage.dart';
 import 'core/theme/themes/app_theme.dart';
 import 'core/theme/theme_context.dart';
+import 'features/session/presentation/cubits/session_cubit.dart';
+import 'features/session/presentation/widgets/app_connection_bar.dart';
 import 'l10n/app_localizations.dart';
 import 'l10n/arb_key_parity_lock.dart';
 
@@ -32,6 +40,11 @@ class App extends StatefulWidget {
 
 class _AppState extends State<App> {
   late final void Function() _logoutSub;
+  late final _session = getIt<SessionCubit>();
+  late final AppLifecycleListener _lifecycle;
+
+  /// The screen the connection last led to.
+  String? _place;
 
   @override
   void initState() {
@@ -40,6 +53,7 @@ class _AppState extends State<App> {
       await getIt<SecureDataStorage>().setAccessToken(null);
     };
     getIt<AuthEventBus>().onLogoutRequired.listen((_) => _logoutSub());
+    _lifecycle = AppLifecycleListener(onShow: _session.wake);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       AppChucker.instance.handleColdStartNotificationTap();
     });
@@ -47,18 +61,56 @@ class _AppState extends State<App> {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
+    unawaited(_session.close());
     super.dispose();
+  }
+
+  /// Opens the screen that [link] calls for, once.
+  void _follow(LinkState link) {
+    final place = switch (link) {
+      LinkState(stage: LinkStage.starting) => null,
+      LinkState(stage: LinkStage.unpaired) => Routes.pair,
+      LinkState(stage: LinkStage.cancelled || LinkStage.versions) ||
+      LinkState(locked: true) => Routes.waiting,
+      // Losing the connection leaves people where they are.
+      LinkState(user: _?) => Routes.home,
+      LinkState(isOnline: true) => Routes.signIn,
+      _ => _place == Routes.signIn ? _place : Routes.waiting,
+    };
+    if (place == null || place == _place) return;
+    _place = place;
+    AppNavigation.go(place);
+  }
+
+  void _tell(Settled settled) {
+    final toasts = getIt<ToastManager>();
+    settled.recorded
+        ? toasts.showSuccess(
+            l10n.settledRecorded(settled.what),
+            autoDismiss: false,
+          )
+        : toasts.showError(l10n.settledNot(settled.what), autoDismiss: false);
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => getIt<AppSettingsCubit>()..init(),
-      child: ScreenUtilInit(
-        designSize: ScreenDesign.size,
-        minTextAdapt: true,
-        splitScreenMode: true,
-        builder: (context, _) => const _AppRoot(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => getIt<AppSettingsCubit>()..init()),
+        BlocProvider.value(value: _session),
+      ],
+      child: BlocListener<SessionCubit, SessionState>(
+        listener: (context, state) {
+          if (state is SettledState) _tell(state.settled);
+          _follow(state.link);
+        },
+        child: ScreenUtilInit(
+          designSize: ScreenDesign.size,
+          minTextAdapt: true,
+          splitScreenMode: true,
+          builder: (context, _) => const _AppRoot(),
+        ),
       ),
     );
   }
@@ -101,7 +153,7 @@ class _AppWithLocale extends StatelessWidget {
           routerConfig: AppRouter.router,
           builder: (context, child) {
             ThemeContext.setFrom(context);
-            return child ?? const SizedBox.shrink();
+            return AppConnectionBar(child: child ?? const SizedBox.shrink());
           },
         );
       },

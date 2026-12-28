@@ -114,16 +114,23 @@ class ShopLink {
 
   /// Uses [code] to become one of the computer's phones.
   Future<void> pair(PairingCode code, {required String name}) async {
-    final line = await _reach(code.hosts, code.port, code.fingerprint);
+    // An iPhone refuses the first tries while it asks the person whether the
+    // app may use the network.
+    var line = await _reach(code.hosts, code.port, code.fingerprint);
+    for (var i = 0; line == null && i < 4; i++) {
+      await Future<void>.delayed(const Duration(seconds: 2));
+      line = await _reach(code.hosts, code.port, code.fingerprint);
+    }
     if (line == null) throw const LinkException(LinkProblem.offline);
+    final reached = line;
     try {
-      final made = await line.ask('pair', {
+      final made = await reached.ask('pair', {
         'v': linkVersion,
         'token': code.token,
         'name': name,
       }, wait: answerWait) as Json;
       final pairing = Pairing(
-        hosts: [line.host, ...code.hosts.where((h) => h != line.host)],
+        hosts: [reached.host, ...code.hosts.where((h) => h != reached.host)],
         port: code.port,
         fingerprint: code.fingerprint,
         phoneId: made['phone']! as String,
@@ -135,7 +142,7 @@ class ShopLink {
     } on _Dropped {
       throw const LinkException(LinkProblem.offline);
     } finally {
-      line.close();
+      reached.close();
     }
     _turn++;
     _line?.close();

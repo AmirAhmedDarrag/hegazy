@@ -25,5 +25,7 @@ void main() {
       Directionality.of(tester.element(find.byType(HegazyMark))),
       TextDirection.rtl,
     );
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
   });
 }

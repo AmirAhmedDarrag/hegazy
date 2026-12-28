@@ -19,6 +19,12 @@ class NotFoundFailure extends Failure {
   const NotFoundFailure();
 }
 
+/// The shop's computer refused, or was not reached. [error] says why.
+class ShopFailure extends Failure {
+  const ShopFailure(this.error);
+  final Object error;
+}
+
 class UnknownFailure extends Failure {
   const UnknownFailure(this.message);
   final String message;

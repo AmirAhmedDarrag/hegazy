@@ -1,31 +1,35 @@
+import 'package:hegazy_link/hegazy_link.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../core/base/base_cubit.dart';
 import '../../core/base/base_state.dart';
+import '../shop/domain/shop_repository.dart';
 
-/// Splash: [IdleState] → [LoadingState] for [splashDuration], then emits [LoadedState].
-/// Navigation stays in [SplashScreen] (use [isLoggedIn] in a [BlocListener]).
+/// Splash: opens the connection, then emits [LoadedState]. Where the app goes
+/// from there follows from the connection.
 @injectable
 class SplashCubit extends BaseCubit<BaseState> {
-  SplashCubit() : super(const IdleState());
+  /// Constructor & Data #######################################################
+  SplashCubit(this._shop) : super(const IdleState());
 
-  bool _isLoggedIn = false;
+  final ShopRepository _shop;
 
-  /// Session result after [runSplash] completes and emits [LoadedState].
-  bool get isLoggedIn => _isLoggedIn;
-
-  /// Visible splash wait (no heavy “load”; token read happens after).
+  /// Visible splash wait.
   static const Duration splashDuration = Duration(seconds: 1);
+
+  /// How long the computer may take before its screen says it is looked for.
+  static const Duration _patience = Duration(seconds: 3);
 
   /// Event Handlers ###########################################################
   Future<void> runSplash() async {
     emit(const LoadingState());
-    await Future<void>.delayed(splashDuration);
-
-    if (isClosed) return;
-
-    _isLoggedIn = false;
-
-    emit(const LoadedState());
+    final shown = Future<void>.delayed(splashDuration);
+    final reached = _shop.states
+        .firstWhere((s) => s.stage != LinkStage.searching)
+        .timeout(_patience, onTimeout: () => _shop.state);
+    await _shop.open();
+    await reached;
+    await shown;
+    if (!isClosed) emit(const LoadedState());
   }
 }

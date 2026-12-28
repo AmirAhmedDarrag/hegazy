@@ -1,5 +1,5 @@
 name: hegazy_staff
-description: Hegazy mobile application.
+description: Hegazy for the shop's staff, over the shop's own network.
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -15,6 +15,13 @@ dependencies:
   # Identity shared by every Hegazy app
   hegazy_design:
     path: ../../packages/design
+
+  # The shop's records, and the connection to its computer
+  hegazy_data:
+    path: ../../packages/data
+  hegazy_link:
+    path: ../../packages/link
+  mobile_scanner: ^7.4.2
 
   # UI
   cupertino_icons: ^1.0.9
@@ -83,6 +90,7 @@ dev_dependencies:
     path: beetleware_lints
   flutter_test:
     sdk: flutter
+  drift: ^2.36.0
   build_runner: ^2.13.1
   injectable_generator: ^2.12.1
   very_good_analysis: ^7.0.0

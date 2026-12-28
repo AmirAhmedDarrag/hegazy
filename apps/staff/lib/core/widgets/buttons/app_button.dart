@@ -188,7 +188,7 @@ class AppButton extends StatelessWidget {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(radius),
           ),
-          padding: AppPaddings.hXlVLg,
+          padding: AppPaddings.horizontalXl,
         ),
         child: isLoading
             ? AppLoader(

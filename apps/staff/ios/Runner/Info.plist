@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>حجازي</string>
+	<string>حجازي الموظفين</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -30,8 +30,10 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>التطبيق بيتصل بكمبيوتر المحل على نفس الواي فاي.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>We need camera access to capture photos and videos.</string>
+	<string>الكاميرا بتقرا الباركود وكود الربط من شاشة الكمبيوتر.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>We need your location to track deliveries.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

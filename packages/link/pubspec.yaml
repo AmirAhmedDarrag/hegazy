@@ -7,7 +7,8 @@ environment:
 dependencies:
   basic_utils: ^5.8.2
   crypto: ^3.0.7
-  hegazy_data: any
+  hegazy_data:
+    path: ../data
   uuid: any
 dev_dependencies:
   drift: ^2.36.0

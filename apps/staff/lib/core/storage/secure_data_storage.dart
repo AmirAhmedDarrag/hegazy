@@ -10,4 +10,9 @@ abstract class SecureDataStorage {
 
   Future<String?> getUserId();
   Future<void> setUserId(String? userId);
+
+  /// What the connection to the shop's computer keeps: how to find it, and an
+  /// operation whose answer was lost. Null forgets it.
+  Future<String?> getLink(String key);
+  Future<void> setLink(String key, String? value);
 }

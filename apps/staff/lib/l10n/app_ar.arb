@@ -83,5 +83,762 @@
         "type": "int"
       }
     }
-  }
+  },
+  "closeOpened": "بدأ",
+  "closeIn": "داخل",
+  "closeOut": "خارج",
+  "closeExpected": "ناهي",
+  "closeAsk": "قفل اليوم؟",
+  "closeCounted": "الفعلي",
+  "closeDifference": "الفرق",
+  "closeDifferences": "الفروق دي هتتسجل باسمك:",
+  "closeDo": "قفل اليوم",
+  "closeDone": "اليوم اتقفل",
+  "closeFinal": "اليوم بعد ما يتقفل ما بيتعدلش.",
+  "closeFromStart": "من أول ما البرنامج اشتغل",
+  "closeMissed": "ما اتعدّش: {names}",
+  "@closeMissed": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "closeNoDifference": "مفيش فروق.",
+  "closeNotCounted": "ما اتعدّش",
+  "closeNote": "عدّ الفلوس واكتب الفعلي. اللي تسيبه فاضي هيتسجل إنه ما اتعدّش، ورصيده يكمّل زي ما هو.",
+  "closeOldDays": "أيام اتقفلت",
+  "closeSince": "من آخر تقفيل: {time}",
+  "@closeSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "connectHint": "اتأكد إن الموبايل على واي فاي المحل، وإن برنامج حجازي مفتوح على الكمبيوتر.",
+  "connectLost": "مفيش اتصال بكمبيوتر المحل. مش هيتسجل حاجة لحد ما يرجع.",
+  "connectSearching": "بدوّر على كمبيوتر المحل…",
+  "creditAfter": "الباقي عليه بعد التحصيل",
+  "creditAll": "الباقي على كل العملا",
+  "creditCollect": "تحصيل",
+  "creditCollectOf": "تحصيل {amount} من {name}",
+  "@creditCollectOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "creditNoMatch": "مفيش عميل بالاسم أو الرقم ده.",
+  "creditNobody": "مفيش حد عليه فلوس.",
+  "creditNothing": "مفيش عليه حاجة.",
+  "creditOwes": "الباقي عليه",
+  "creditSearch": "بحث بالاسم أو التليفون",
+  "customerName": "اسم العميل",
+  "customerPhone": "تليفون العميل",
+  "dayAll": "كل الأيام",
+  "dayClosedAt": "اتقفل {time} · {by}",
+  "@dayClosedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "by": {
+        "type": "String"
+      }
+    }
+  },
+  "dayOpen": "اليوم المفتوح",
+  "dayPick": "اختار اليوم",
+  "groupCard": "الفيزا",
+  "groupDrawer": "الكاش",
+  "groupGoods": "البضاعة",
+  "groupInstapay": "إنستا باي",
+  "groupVodafone": "فودافون كاش",
+  "kindAdjustment": "فرق تقفيل",
+  "kindAgentPayment": "دفع للمندوب",
+  "kindAgentTopUp": "شحن من المندوب",
+  "kindCancellation": "إلغاء",
+  "kindCard": "سحب فيزا",
+  "kindCashIn": "نقدية داخل",
+  "kindCashOut": "نقدية خارج",
+  "kindCollection": "تحصيل آجل",
+  "kindMachineTopUp": "شحن من الدرج",
+  "kindOpening": "رصيد أول المدة",
+  "kindPurchase": "شراء بضاعة",
+  "kindRepairPayment": "دفعة صيانة",
+  "kindRepairRefund": "رد فلوس صيانة",
+  "kindReturn": "مرتجع",
+  "kindSale": "بيع",
+  "kindService": "خدمة",
+  "kindWalletIn": "استقبال تحويل",
+  "kindWalletOut": "إرسال تحويل",
+  "linkBadCode": "الكود ده مش كود ربط من برنامج حجازي.",
+  "linkCancelled": "الأدمن لغى ربط الموبايل ده. اللي اتسجل منه محفوظ على الكمبيوتر.",
+  "linkCodeExpired": "الكود ده اتستخدم أو وقته خلص. اعمل QR جديد من الكمبيوتر.",
+  "linkFailed": "حصلت مشكلة، وما اتسجلش حاجة. جرّب تاني.",
+  "linkLocked": "ترخيص البرنامج خلص. افتح برنامج الكمبيوتر وفعّله.",
+  "linkNotRecorded": "الاتصال فصل، والعملية ما اتسجلتش. سجّلها تاني.",
+  "linkOffline": "مفيش اتصال بكمبيوتر المحل، فما اتسجلش حاجة. اتأكد إنك على واي فاي المحل.",
+  "linkUnsure": "الاتصال فصل قبل ما الرد يوصل. ما تسجلهاش تاني: أول ما الاتصال يرجع هنقولك اتسجلت ولا لأ.",
+  "linkVersions": "التطبيق وبرنامج الكمبيوتر مش نفس الإصدار. حدّث الاتنين.",
+  "moneyAccountClosed": "الحساب ده مقفول",
+  "moneyAccountIsClosed": "مقفول",
+  "moneyAfter": "{name} بعد العملية",
+  "@moneyAfter": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyAllAgents": "الباقي لكل المناديب",
+  "moneyAllLines": "كل خطوط فودافون كاش",
+  "moneyAlreadyCancelled": "العملية دي اتلغت قبل كده",
+  "moneyAmount": "المبلغ",
+  "moneyBalance": "الرصيد",
+  "moneyBelowZero": "خد بالك: فيه رصيد هيبقى تحت الصفر.",
+  "moneyCannotCancel": "ما ينفعش تتلغي، لأن فيه دفع اتسجل بعدها",
+  "moneyCardDrawn": "اتسحب من الفيزا",
+  "moneyClosedNote": "الحساب ده مقفول، وما بيتسجلش عليه.",
+  "moneyCustomerGot": "العميل استلم",
+  "moneyCustomerPaid": "العميل دفع",
+  "moneyCustomerUnclear": "فيه أكتر من عميل بالاسم ده. اختاره من القايمة أو اكتب رقمه",
+  "moneyCustomerUnknown": "اختار العميل",
+  "moneyDayChanged": "اتسجلت عملية جديدة وانت بتقفل. راجع الأرقام واقفل تاني",
+  "moneyDrawer": "الدرج",
+  "moneyDuplicateName": "الاسم ده موجود قبل كده",
+  "moneyHasReturns": "فيه مرتجع من الفاتورة دي. الغي المرتجع الأول",
+  "moneyLatest": "آخر العمليات",
+  "moneyLeftFor": "الباقي ل{name}",
+  "@moneyLeftFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyLeftForAgent": "الباقي للمندوب",
+  "moneyLoss": "خسارة",
+  "moneyMachine": "المكنة",
+  "moneyMachineSent": "خرج من المكنة",
+  "moneyMoreThanOwed": "المبلغ أكبر من الباقي",
+  "moneyNameMissing": "اكتب الاسم",
+  "moneyNoAccounts": "مفيش حسابات هنا لسه. الأدمن يضيفها من إعدادات الكمبيوتر.",
+  "moneyNoOperations": "لسه مفيش عمليات.",
+  "moneyNotFound": "مش موجود",
+  "moneyNotPositive": "المبلغ لازم يكون أكبر من صفر",
+  "moneyNoteMissing": "اكتب البيان",
+  "moneyNothingToClose": "مفيش عمليات من آخر تقفيل",
+  "moneyOnCustomer": "على العميل",
+  "moneyOpeningExists": "رصيد أول المدة متسجل قبل كده",
+  "moneyPayLater": "آجل: العميل هيدفع بعدين",
+  "moneyPickMachine": "اختار المكنة اللي اتشحنت",
+  "moneyProfit": "الربح",
+  "moneyReason": "البيان",
+  "moneyRepairClosed": "الجهاز اتسلّم خلاص. افتح الصيانة تاني من قسم الصيانة الأول",
+  "moneyWalletGot": "وصل المحفظة",
+  "moneyWalletSent": "خرج من المحفظة",
+  "moneyWhichMachine": "شحن أنهي مكنة؟",
+  "moneyWrongAccount": "الحساب ده ما ينفعش للعملية دي",
+  "moveNone": "مفيش عمليات هنا.",
+  "moveSearch": "بحث: اسم، بيان، أو مبلغ",
+  "pairAgain": "اربط بالكمبيوتر من جديد",
+  "pairAgainBody": "الموبايل هينسى الكمبيوتر الحالي، وهتحتاج QR جديد من الأدمن.",
+  "pairCode": "كود الربط",
+  "pairNoCamera": "الكاميرا مش شغالة؟",
+  "pairPasteHint": "من شاشة الـQR على الكمبيوتر دوس «انسخ الكود»، وابعته لنفسك والصقه هنا.",
+  "pairScan": "صوّر الـQR",
+  "pairStep1": "١. وصّل الموبايل بواي فاي المحل.",
+  "pairStep2": "٢. الأدمن يفتح على الكمبيوتر: الإعدادات ← الموبايلات ← ربط موبايل.",
+  "pairStep3": "٣. صوّر الـQR اللي هيظهر.",
+  "pairTitle": "اربط الموبايل بكمبيوتر المحل",
+  "pairUseCode": "اربط بالكود",
+  "payCard": "فيزا",
+  "payCash": "كاش",
+  "payCredit": "آجل",
+  "payWallet": "محفظة",
+  "phoneAndroid": "أندرويد",
+  "phoneIphone": "آيفون",
+  "repairAgreed": "التكلفة المتفق عليها",
+  "repairAllPaid": "{name} دافع بالكامل.",
+  "@repairAllPaid": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "repairBackOf": "رجوع {device} من غير إصلاح",
+  "@repairBackOf": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "repairBecameReady": "بقى جاهز",
+  "repairChanged": "المتبقي اتغيّر. راجعه وجرّب تاني",
+  "repairClosed": "الجهاز ده خرج من المحل خلاص",
+  "repairCollect": "حصّل من {name}: {amount} جنيه، هتدخل الدرج.",
+  "@repairCollect": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "repairCost": "التكلفة",
+  "repairCostBelowPaid": "التكلفة أقل من اللي العميل دفعه",
+  "repairCostFirst": "التكلفة لسه ما اتحددتش. اكتبها من «تعديل» الأول.",
+  "repairCostLater": "لو التكلفة لسه ما اتحددتش، سيبها فاضية.",
+  "repairCostMissing": "اكتب التكلفة المتفق عليها الأول",
+  "repairCostUnknown": "لسه ما اتحددتش",
+  "repairCustomer": "العميل",
+  "repairCustomerMissing": "اكتب اسم العميل",
+  "repairDeliver": "تسليم",
+  "repairDeliverAsk": "تسليم {device}؟",
+  "@repairDeliverAsk": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "repairDeliverOf": "تسليم {device}",
+  "@repairDeliverOf": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "repairDelivered": "اتسلّم",
+  "repairDevice": "الجهاز",
+  "repairDeviceMissing": "اكتب الجهاز",
+  "repairEditOf": "تعديل صيانة {device}",
+  "@repairEditOf": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "repairFault": "العطل",
+  "repairFaultMissing": "اكتب العطل",
+  "repairGiveBack": "رجوع من غير إصلاح",
+  "repairInShop": "في المحل",
+  "repairLeft": "المتبقي",
+  "repairLeftIs": "المتبقي {amount}",
+  "@repairLeftIs": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "repairNoCode": "مفيش صيانة بالكود ده",
+  "repairNone": "مفيش أجهزة هنا.",
+  "repairNotFound": "الصيانة دي مش موجودة",
+  "repairNotReady": "لسه مش جاهز",
+  "repairNumber": "صيانة {number}",
+  "@repairNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "repairPaid": "المدفوع",
+  "repairPaidNothing": "العميل ما دفعش حاجة.",
+  "repairPaidSome": "العميل دافع {amount}. اللي هيرجع له هيخرج من الدرج. قلّله لو هتاخد تمن كشف.",
+  "@repairPaidSome": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "repairPayOf": "دفعة {amount} على {device}",
+  "@repairPayOf": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "repairPayment": "دفعة",
+  "repairReady": "جاهز",
+  "repairReceive": "استلام جهاز",
+  "repairReceiveOf": "استلام {device}",
+  "@repairReceiveOf": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "repairReceived": "مستلم",
+  "repairReopen": "اتسجل غلط؟ افتحها تاني",
+  "repairReopenOf": "فتح صيانة {device} تاني",
+  "@repairReopenOf": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "repairSearch": "باركود، اسم، أو تليفون",
+  "repairStateOf": "{device}: {state}",
+  "@repairStateOf": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "repairSteps": "اللي حصل",
+  "repairTooMuch": "المبلغ أكتر من المسموح. راجع التكلفة والمدفوع",
+  "repairUnrepaired": "رجع من غير إصلاح",
+  "reportAccount": "{name} · {count} عملية",
+  "@reportAccount": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "reportChosen": "من يوم ليوم",
+  "reportDaily": "الأرباح يوم بيوم",
+  "reportFromTo": "من {from} لـ {to}",
+  "@reportFromTo": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "reportGoods": "بضاعة اتدفعت من الدرج",
+  "reportInvoices": "عدد الفواتير",
+  "reportLastMonth": "الشهر اللي فات",
+  "reportMonth": "الشهر ده",
+  "reportOther": "حركة ما بتتحسبش في الأرباح",
+  "reportProfits": "الأرباح",
+  "reportRepairsNote": "الصيانة هي اللي اتحصّل من العملاء، من غير خصم تمن قطع الغيار.",
+  "reportSold": "المبيعات",
+  "reportTransfers": "التحويلات والمكن",
+  "reportUnknownCost": "فيه {count} قطعة اتباعت من غير سعر شراء، فمش محسوب لها ربح.",
+  "@reportUnknownCost": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "reportWeek": "آخر 7 أيام",
+  "returnCame": "رجع {count}",
+  "@returnCame": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "returnCash": "هيخرج كاش من الدرج.",
+  "returnDo": "رجّع",
+  "returnFrom": "من {account}",
+  "@returnFrom": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "returnFromDebt": "هينقص من اللي عليه. لو المرتجع أكتر من اللي عليه، الفرق يخرج من الدرج.",
+  "returnFromDrawer": "كاش من الدرج",
+  "returnOf": "مرتجع من فاتورة {number}",
+  "@returnOf": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "returnPick": "اختار اللي رجع",
+  "returnRefund": "يرجع للعميل",
+  "returnTitle": "إيه اللي رجع؟",
+  "saleAlreadyIn": "الجهاز ده موجود في الفاتورة",
+  "saleDone": "اتباع. فاتورة {number} بـ{amount}",
+  "@saleDone": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "saleFind": "اكتب الاسم أو السيريال",
+  "saleHasReturn": "فيها مرتجع",
+  "saleLeave": "تسيب الفاتورة؟",
+  "saleLeaveBody": "الأصناف اللي ضفتها هتتمسح، وما اتباعش حاجة.",
+  "saleLeaveYes": "سيبها",
+  "saleNew": "بيع جديد",
+  "saleNone": "مفيش فواتير هنا.",
+  "saleNumber": "فاتورة {number}",
+  "@saleNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "saleOf": "بيع بـ{amount}",
+  "@saleOf": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "salePayment": "الدفع",
+  "salePickAccount": "اختار الفلوس دخلت على أنهي حساب",
+  "saleSearch": "رقم الفاتورة، صنف، أو عميل",
+  "saleSell": "بيع",
+  "saleStart": "صوّر باركود أول صنف، أو دوّر عليه بالاسم.",
+  "saleTotal": "الإجمالي",
+  "saleWhich": "أنهي {name}؟",
+  "@saleWhich": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "scanTitle": "تصوير الكود",
+  "sectionAgents": "المناديب",
+  "sectionCash": "النقدية",
+  "sectionClosing": "تقفيل اليوم",
+  "sectionCredit": "الآجل",
+  "sectionMachines": "المكن",
+  "sectionMovements": "الحركات",
+  "sectionProducts": "البضاعة",
+  "sectionRepairs": "الصيانة",
+  "sectionReports": "الأرباح",
+  "sectionSales": "البيع",
+  "sectionWallets": "المحافظ",
+  "settledNot": "«{what}» ما اتسجلتش. سجّلها تاني.",
+  "@settledNot": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "settledRecorded": "«{what}» اتسجلت. ما تسجلهاش تاني.",
+  "@settledRecorded": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "shopAll": "الكل",
+  "shopAllOfIt": "الباقي كله: {amount}",
+  "@shopAllOfIt": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "shopAmountMissing": "اكتب المبلغ بالأرقام، أكبر من صفر",
+  "shopBack": "رجوع",
+  "shopBadAmount": "اكتب {label} بالأرقام",
+  "@shopBadAmount": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "shopCancelBody": "الأرصدة هترجع زي ما كانت، والعملية هتفضل في السجل.",
+  "shopCancelConfirm": "إلغاء العملية",
+  "shopCancelIt": "إلغاء",
+  "shopCancelOf": "إلغاء {what}",
+  "@shopCancelOf": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "shopCancelTitle": "إلغاء العملية؟",
+  "shopCancelled": "ملغية",
+  "shopDone": "{what}: اتسجلت",
+  "@shopDone": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "shopEdit": "تعديل",
+  "shopLess": "قلّل",
+  "shopMore": "زوّد",
+  "shopNewestOnly": "دي أحدث {count}. ابحث عشان تلاقي الأقدم.",
+  "@shopNewestOnly": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "shopNo": "لأ",
+  "shopNotWritten": "مش مكتوب",
+  "shopNote": "ملاحظة (لو فيه)",
+  "shopPound": "جنيه",
+  "shopRecord": "تسجيل",
+  "shopRemove": "شيل",
+  "shopSave": "حفظ",
+  "shopViewOnly": "مسموح لك بالمشاهدة بس.",
+  "signInEnter": "دخول",
+  "signInHint": "ادخل باسم المستخدم وكلمة السر بتوعك على البرنامج.",
+  "signInPassword": "كلمة السر",
+  "signInUsername": "اسم المستخدم",
+  "signOut": "خروج",
+  "signOutBody": "الموبايل هيفضل مربوط، وأي موظف يقدر يدخل منه.",
+  "stepCostChanged": "التكلفة اتغيّرت",
+  "stepDelivered": "اتسلّم للعميل",
+  "stepNotReady": "رجع للتصليح",
+  "stepReceived": "استلام",
+  "stepReopened": "اتفتح تاني",
+  "stockAccessories": "إكسسوارات",
+  "stockAccessory": "إكسسوار",
+  "stockAdd": "صنف جديد",
+  "stockAddOf": "إضافة {name}",
+  "@stockAddOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stockAvailable": "المتاح {count}",
+  "@stockAvailable": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "stockBarcode": "الباركود",
+  "stockBarcodeIfAny": "الباركود (لو فيه)",
+  "stockBoughtFor": "اتشرى بـ{amount}",
+  "@stockBoughtFor": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "stockCodeTaken": "الرقم {code} متسجل قبل كده على «{item}»",
+  "@stockCodeTaken": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "stockCorrection": "تصحيح",
+  "stockCost": "سعر الشراء",
+  "stockCostMissing": "اكتب سعر الشراء",
+  "stockCount": "تصحيح الكمية",
+  "stockCountNote": "المتسجل {count}. الفلوس ما بتتحركش مع التصحيح.",
+  "@stockCountNote": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "stockCountOf": "تصحيح كمية {name}",
+  "@stockCountOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stockCounted": "الموجود فعلًا",
+  "stockDevices": "الأجهزة المتاحة",
+  "stockDuplicateName": "الصنف ده موجود قبل كده. افتحه وضيف عليه البضاعة",
+  "stockEditOf": "تعديل {name}",
+  "@stockEditOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stockGoodsCount": "العدد {count}",
+  "@stockGoodsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "stockGoodsGone": "البضاعة دي مبقتش في المخزون",
+  "stockGoodsPaid": "هيخرج من الدرج {amount}",
+  "@stockGoodsPaid": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "stockHistory": "حركة الصنف",
+  "stockKind": "النوع",
+  "stockLastCost": "آخر سعر شراء",
+  "stockLeft": "لسه فيه كمية من الصنف ده، فما ينفعش يتوقف",
+  "stockMakeBarcode": "اعمل باركود",
+  "stockName": "اسم الصنف",
+  "stockNameMissing": "اكتب اسم الصنف",
+  "stockNew": "جهاز جديد",
+  "stockNewDevices": "أجهزة جديدة",
+  "stockNoCode": "مفيش صنف بالباركود أو السيريال ده",
+  "stockNoHistory": "لسه ما دخلش منه بضاعة.",
+  "stockNoItems": "مفيش أصناف هنا.",
+  "stockNone": "خلصان",
+  "stockNotEnough": "الكمية دي أكتر من المتاح من «{item}»",
+  "@stockNotEnough": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "stockNotFound": "الصنف مش موجود",
+  "stockPaidAsk": "التمن خرج من الدرج؟",
+  "stockPaidFromDrawer": "من الدرج",
+  "stockPaidYes": "خرج من الدرج",
+  "stockPrice": "سعر البيع",
+  "stockPriceMissing": "اكتب سعر البيع",
+  "stockQuantity": "المتاح",
+  "stockQuantityCame": "الكمية",
+  "stockQuantityChanged": "الكمية اتغيّرت وانت بتعدّ. راجعها تاني",
+  "stockQuantityMissing": "اكتب الكمية بالأرقام",
+  "stockReason": "السبب",
+  "stockReasonMissing": "اكتب السبب",
+  "stockReceiveOf": "بضاعة وصلت: {name}",
+  "@stockReceiveOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stockReceived": "بضاعة وصلت",
+  "stockRemoveNote": "السيريال {serial}. لو اتشرى غلط ودفعت تمنه من الدرج، الغي عملية الشراء من الحركات عشان الفلوس ترجع.",
+  "@stockRemoveNote": {
+    "placeholders": {
+      "serial": {
+        "type": "String"
+      }
+    }
+  },
+  "stockRemoveOf": "شيل {serial} من المخزون",
+  "@stockRemoveOf": {
+    "placeholders": {
+      "serial": {
+        "type": "String"
+      }
+    }
+  },
+  "stockRemovePiece": "شيل الجهاز من المخزون",
+  "stockResume": "رجّع الصنف",
+  "stockResumeOf": "رجوع {name}",
+  "@stockResumeOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stockSayPaid": "اختار: التمن خرج من الدرج ولا لأ؟",
+  "stockSearch": "باركود، سيريال، أو اسم",
+  "stockSerial": "السيريال",
+  "stockSerialAdd": "ضيف السيريال",
+  "stockSerialEdit": "تعديل السيريال",
+  "stockSerialHint": "صوّر أو اكتب سيريال كل جهاز، ودوس +",
+  "stockSerialMissing": "اكتب السيريال",
+  "stockSerialRepeated": "السيريال {code} مكتوب مرتين",
+  "@stockSerialRepeated": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "stockStop": "وقف الصنف",
+  "stockStopOf": "وقف {name}",
+  "@stockStopOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stockStopped": "الصنف ده موقوف",
+  "stockStoppedName": "{name} (موقوف)",
+  "@stockStoppedName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stockStoppedOnes": "الموقوف",
+  "stockUsed": "جهاز مستعمل",
+  "stockUsedDevices": "أجهزة مستعملة",
+  "stockUsedName": "{name} (مستعمل)",
+  "@stockUsedName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "userDenied": "مش مسموح لك تعمل العملية دي",
+  "userSignInFirst": "سجّل دخول الأول",
+  "userStopped": "الحساب ده موقوف. كلّم الأدمن",
+  "userTooManyTries": "محاولات كتير غلط. استنى نص دقيقة وجرّب تاني",
+  "userWrongSignIn": "اسم المستخدم أو كلمة السر غلط",
+  "waitCancelledTitle": "الموبايل ده اتلغى ربطه",
+  "waitLockedTitle": "البرنامج مقفول",
+  "waitVersionsTitle": "محتاج تحديث"
 }

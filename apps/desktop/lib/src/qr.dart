@@ -11,7 +11,7 @@ class QrBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     color: Colors.white,
-    padding: const EdgeInsets.all(8),
+    padding: const EdgeInsets.all(20),
     child: CustomPaint(size: Size.square(size), painter: _Qr(data)),
   );
 }

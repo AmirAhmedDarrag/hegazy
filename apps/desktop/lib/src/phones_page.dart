@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:hegazy_data/hegazy_data.dart';
 import 'package:hegazy_design/hegazy_design.dart';
 import 'package:hegazy_link/server.dart';
@@ -160,7 +161,7 @@ class PairDialog extends StatefulWidget {
 
 class _PairDialogState extends State<PairDialog> {
   PairingCode? _code;
-  var _noNetwork = false, _paired = false;
+  var _noNetwork = false, _paired = false, _copied = false;
   Timer? _clock;
   late DateTime _until;
 
@@ -183,6 +184,7 @@ class _PairDialogState extends State<PairDialog> {
     setState(() {
       _noNetwork = hosts.isEmpty;
       if (_noNetwork) return;
+      _copied = false;
       _until = DateTime.now().add(PairingCode.lifetime);
       _code = widget.server.offer(
         hosts,
@@ -241,6 +243,15 @@ class _PairDialogState extends State<PairDialog> {
         Text(
           'صالح لموبايل واحد، وباقي ${left.inMinutes}:$seconds',
           style: const TextStyle(color: HColors.muted),
+        ),
+        // For a phone whose camera does not work.
+        TextButton.icon(
+          onPressed: () async {
+            await Clipboard.setData(ClipboardData(text: code.encode()));
+            if (mounted) setState(() => _copied = true);
+          },
+          icon: Icon(_copied ? Icons.check : Icons.copy),
+          label: Text(_copied ? 'الكود اتنسخ' : 'انسخ الكود'),
         ),
       ],
     );

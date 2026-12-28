@@ -83,5 +83,762 @@
         "type": "int"
       }
     }
-  }
+  },
+  "closeOpened": "Opened with",
+  "closeIn": "In",
+  "closeOut": "Out",
+  "closeExpected": "Should be",
+  "closeAsk": "Close the day?",
+  "closeCounted": "Counted",
+  "closeDifference": "Difference",
+  "closeDifferences": "These differences are recorded under your name:",
+  "closeDo": "Close the day",
+  "closeDone": "The day is closed",
+  "closeFinal": "A closed day cannot be changed.",
+  "closeFromStart": "Since the program started",
+  "closeMissed": "Not counted: {names}",
+  "@closeMissed": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "closeNoDifference": "No differences.",
+  "closeNotCounted": "Not counted",
+  "closeNote": "Count the money and type what is there. What you leave empty is recorded as not counted, and its balance goes on as it is.",
+  "closeOldDays": "Closed days",
+  "closeSince": "Since the last closing: {time}",
+  "@closeSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "connectHint": "Make sure this phone is on the shop's Wi-Fi and Hegazy is open on the computer.",
+  "connectLost": "The shop's computer is not connected. Nothing is recorded until it is back.",
+  "connectSearching": "Looking for the shop's computer…",
+  "creditAfter": "Left after collecting",
+  "creditAll": "Owed by all customers",
+  "creditCollect": "Collect",
+  "creditCollectOf": "Collecting {amount} from {name}",
+  "@creditCollectOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "creditNoMatch": "No customer has this name or number.",
+  "creditNobody": "Nobody owes anything.",
+  "creditNothing": "Nothing is owed.",
+  "creditOwes": "Owes",
+  "creditSearch": "Search by name or phone",
+  "customerName": "Customer's name",
+  "customerPhone": "Customer's phone",
+  "dayAll": "All days",
+  "dayClosedAt": "Closed {time} · {by}",
+  "@dayClosedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "by": {
+        "type": "String"
+      }
+    }
+  },
+  "dayOpen": "The open day",
+  "dayPick": "Choose the day",
+  "groupCard": "Cards",
+  "groupDrawer": "Drawer",
+  "groupGoods": "Goods",
+  "groupInstapay": "InstaPay",
+  "groupVodafone": "Vodafone Cash",
+  "kindAdjustment": "Closing difference",
+  "kindAgentPayment": "Payment to agent",
+  "kindAgentTopUp": "Top-up from agent",
+  "kindCancellation": "Cancellation",
+  "kindCard": "Card withdrawal",
+  "kindCashIn": "Cash in",
+  "kindCashOut": "Cash out",
+  "kindCollection": "Credit collection",
+  "kindMachineTopUp": "Top-up from drawer",
+  "kindOpening": "Opening balance",
+  "kindPurchase": "Goods bought",
+  "kindRepairPayment": "Repair payment",
+  "kindRepairRefund": "Repair refund",
+  "kindReturn": "Return",
+  "kindSale": "Sale",
+  "kindService": "Service",
+  "kindWalletIn": "Transfer in",
+  "kindWalletOut": "Transfer out",
+  "linkBadCode": "This is not a pairing code from Hegazy.",
+  "linkCancelled": "The admin unpaired this phone. What it recorded is safe on the computer.",
+  "linkCodeExpired": "This code was used or has expired. Make a new QR on the computer.",
+  "linkFailed": "Something went wrong, and nothing was recorded. Try again.",
+  "linkLocked": "The program's licence has ended. Activate it on the computer.",
+  "linkNotRecorded": "The connection dropped and it was not recorded. Record it again.",
+  "linkOffline": "The shop's computer is not reached, so nothing was recorded. Make sure you are on the shop's Wi-Fi.",
+  "linkUnsure": "The connection dropped before the answer. Do not record it again: you will be told whether it was once the connection is back.",
+  "linkVersions": "The app and the computer's program do not match. Update both.",
+  "moneyAccountClosed": "This account is closed",
+  "moneyAccountIsClosed": "Closed",
+  "moneyAfter": "{name} afterwards",
+  "@moneyAfter": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyAllAgents": "Left for all agents",
+  "moneyAllLines": "All Vodafone Cash lines",
+  "moneyAlreadyCancelled": "This was already cancelled",
+  "moneyAmount": "Amount",
+  "moneyBalance": "Balance",
+  "moneyBelowZero": "Careful: a balance will go below zero.",
+  "moneyCannotCancel": "It cannot be cancelled: a payment was recorded after it",
+  "moneyCardDrawn": "Drawn from the card",
+  "moneyClosedNote": "This account is closed; nothing can be recorded on it.",
+  "moneyCustomerGot": "Customer received",
+  "moneyCustomerPaid": "Customer paid",
+  "moneyCustomerUnclear": "Several customers have this name. Choose one or type the number",
+  "moneyCustomerUnknown": "Choose the customer",
+  "moneyDayChanged": "Something was recorded while you were closing. Check the figures and close again",
+  "moneyDrawer": "Drawer",
+  "moneyDuplicateName": "This name is already used",
+  "moneyHasReturns": "This invoice has a return. Cancel the return first",
+  "moneyLatest": "Latest operations",
+  "moneyLeftFor": "Left for {name}",
+  "@moneyLeftFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyLeftForAgent": "Left for the agent",
+  "moneyLoss": "Loss",
+  "moneyMachine": "Machine",
+  "moneyMachineSent": "Left the machine",
+  "moneyMoreThanOwed": "This is more than what is owed",
+  "moneyNameMissing": "Type the name",
+  "moneyNoAccounts": "No accounts here yet. The admin adds them in the computer's settings.",
+  "moneyNoOperations": "No operations yet.",
+  "moneyNotFound": "Not found",
+  "moneyNotPositive": "The amount must be more than zero",
+  "moneyNoteMissing": "Type what it is for",
+  "moneyNothingToClose": "Nothing was recorded since the last closing",
+  "moneyOnCustomer": "Customer's debt",
+  "moneyOpeningExists": "The opening balance is already recorded",
+  "moneyPayLater": "Credit: the customer pays later",
+  "moneyPickMachine": "Choose the machine that was topped up",
+  "moneyProfit": "Profit",
+  "moneyReason": "What it is for",
+  "moneyRepairClosed": "The device was handed over. Reopen the repair first",
+  "moneyWalletGot": "Reached the wallet",
+  "moneyWalletSent": "Left the wallet",
+  "moneyWhichMachine": "Which machine was topped up?",
+  "moneyWrongAccount": "This account does not fit this operation",
+  "moveNone": "No operations here.",
+  "moveSearch": "Search: name, note or amount",
+  "pairAgain": "Pair with the computer again",
+  "pairAgainBody": "This phone will forget the computer, and you will need a new QR from the admin.",
+  "pairCode": "Pairing code",
+  "pairNoCamera": "Camera not working?",
+  "pairPasteHint": "On the computer's QR window press “Copy the code”, send it to yourself and paste it here.",
+  "pairScan": "Scan the QR",
+  "pairStep1": "1. Connect this phone to the shop's Wi-Fi.",
+  "pairStep2": "2. On the computer the admin opens Settings → Phones → Pair a phone.",
+  "pairStep3": "3. Scan the QR that appears.",
+  "pairTitle": "Pair with the shop's computer",
+  "pairUseCode": "Pair with the code",
+  "payCard": "Card",
+  "payCash": "Cash",
+  "payCredit": "Credit",
+  "payWallet": "Wallet",
+  "phoneAndroid": "Android",
+  "phoneIphone": "iPhone",
+  "repairAgreed": "Agreed cost",
+  "repairAllPaid": "{name} has paid in full.",
+  "@repairAllPaid": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "repairBackOf": "Giving back {device} unrepaired",
+  "@repairBackOf": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "repairBecameReady": "Now ready",
+  "repairChanged": "What is left changed. Check it and try again",
+  "repairClosed": "This device already left the shop",
+  "repairCollect": "Collect {amount} pounds from {name}, into the drawer.",
+  "@repairCollect": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "repairCost": "Cost",
+  "repairCostBelowPaid": "The cost is less than what was paid",
+  "repairCostFirst": "The cost is not set yet. Type it in “Edit” first.",
+  "repairCostLater": "Leave the cost empty if it is not known yet.",
+  "repairCostMissing": "Type the agreed cost first",
+  "repairCostUnknown": "Not set yet",
+  "repairCustomer": "Customer",
+  "repairCustomerMissing": "Type the customer's name",
+  "repairDeliver": "Hand over",
+  "repairDeliverAsk": "Hand over {device}?",
+  "@repairDeliverAsk": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "repairDeliverOf": "Handing over {device}",
+  "@repairDeliverOf": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "repairDelivered": "Handed over",
+  "repairDevice": "Device",
+  "repairDeviceMissing": "Type the device",
+  "repairEditOf": "Editing the repair of {device}",
+  "@repairEditOf": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "repairFault": "Fault",
+  "repairFaultMissing": "Type the fault",
+  "repairGiveBack": "Give back unrepaired",
+  "repairInShop": "In the shop",
+  "repairLeft": "Left",
+  "repairLeftIs": "{amount} left",
+  "@repairLeftIs": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "repairNoCode": "No repair has this code",
+  "repairNone": "No devices here.",
+  "repairNotFound": "This repair does not exist",
+  "repairNotReady": "Not ready yet",
+  "repairNumber": "Repair {number}",
+  "@repairNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "repairPaid": "Paid",
+  "repairPaidNothing": "The customer paid nothing.",
+  "repairPaidSome": "The customer paid {amount}. What is given back leaves the drawer. Lower it to keep an inspection fee.",
+  "@repairPaidSome": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "repairPayOf": "Payment of {amount} for {device}",
+  "@repairPayOf": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "repairPayment": "Payment",
+  "repairReady": "Ready",
+  "repairReceive": "Take in a device",
+  "repairReceiveOf": "Taking in {device}",
+  "@repairReceiveOf": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "repairReceived": "Taken in",
+  "repairReopen": "Recorded by mistake? Reopen it",
+  "repairReopenOf": "Reopening the repair of {device}",
+  "@repairReopenOf": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "repairSearch": "Barcode, name or phone",
+  "repairStateOf": "{device}: {state}",
+  "@repairStateOf": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "repairSteps": "What happened",
+  "repairTooMuch": "This is too much. Check the cost and what was paid",
+  "repairUnrepaired": "Given back unrepaired",
+  "reportAccount": "{name} · {count} operations",
+  "@reportAccount": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "reportChosen": "From day to day",
+  "reportDaily": "Profit by day",
+  "reportFromTo": "{from} to {to}",
+  "@reportFromTo": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "reportGoods": "Goods paid from the drawer",
+  "reportInvoices": "Invoices",
+  "reportLastMonth": "Last month",
+  "reportMonth": "This month",
+  "reportOther": "Moves not counted as profit",
+  "reportProfits": "Profits",
+  "reportRepairsNote": "Repairs are what customers paid, before the cost of spare parts.",
+  "reportSold": "Sold",
+  "reportTransfers": "Transfers and machines",
+  "reportUnknownCost": "{count} pieces were sold without a known cost, so no profit is counted for them.",
+  "@reportUnknownCost": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "reportWeek": "Last 7 days",
+  "returnCame": "{count} returned",
+  "@returnCame": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "returnCash": "It leaves the drawer in cash.",
+  "returnDo": "Return",
+  "returnFrom": "From {account}",
+  "@returnFrom": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "returnFromDebt": "It comes off the debt. If it is more than the debt, the rest leaves the drawer.",
+  "returnFromDrawer": "Cash from the drawer",
+  "returnOf": "Return from invoice {number}",
+  "@returnOf": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "returnPick": "Choose what came back",
+  "returnRefund": "Back to the customer",
+  "returnTitle": "What came back?",
+  "saleAlreadyIn": "This device is already in the sale",
+  "saleDone": "Sold. Invoice {number} for {amount}",
+  "@saleDone": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "saleFind": "Type the name or serial",
+  "saleHasReturn": "Has a return",
+  "saleLeave": "Leave the sale?",
+  "saleLeaveBody": "The items you added will be lost; nothing was sold.",
+  "saleLeaveYes": "Leave",
+  "saleNew": "New sale",
+  "saleNone": "No invoices here.",
+  "saleNumber": "Invoice {number}",
+  "@saleNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "saleOf": "Sale for {amount}",
+  "@saleOf": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "salePayment": "Payment",
+  "salePickAccount": "Choose which account the money went to",
+  "saleSearch": "Invoice number, item or customer",
+  "saleSell": "Sell",
+  "saleStart": "Scan the first item, or search for it by name.",
+  "saleTotal": "Total",
+  "saleWhich": "Which {name}?",
+  "@saleWhich": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "scanTitle": "Scan a code",
+  "sectionAgents": "Agents",
+  "sectionCash": "Cash",
+  "sectionClosing": "Closing the day",
+  "sectionCredit": "Credit",
+  "sectionMachines": "Machines",
+  "sectionMovements": "Movements",
+  "sectionProducts": "Products",
+  "sectionRepairs": "Repairs",
+  "sectionReports": "Profits",
+  "sectionSales": "Sales",
+  "sectionWallets": "Wallets",
+  "settledNot": "“{what}” was not recorded. Record it again.",
+  "@settledNot": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "settledRecorded": "“{what}” was recorded. Do not record it again.",
+  "@settledRecorded": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "shopAll": "All",
+  "shopAllOfIt": "All of it: {amount}",
+  "@shopAllOfIt": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "shopAmountMissing": "Type the amount in digits, more than zero",
+  "shopBack": "Back",
+  "shopBadAmount": "Type {label} in digits",
+  "@shopBadAmount": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "shopCancelBody": "The balances go back as they were, and the operation stays in the record.",
+  "shopCancelConfirm": "Cancel it",
+  "shopCancelIt": "Cancel",
+  "shopCancelOf": "Cancelling {what}",
+  "@shopCancelOf": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "shopCancelTitle": "Cancel this operation?",
+  "shopCancelled": "Cancelled",
+  "shopDone": "{what}: recorded",
+  "@shopDone": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "shopEdit": "Edit",
+  "shopLess": "Less",
+  "shopMore": "More",
+  "shopNewestOnly": "These are the newest {count}. Search to find older ones.",
+  "@shopNewestOnly": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "shopNo": "No",
+  "shopNotWritten": "Not written",
+  "shopNote": "Note (if any)",
+  "shopPound": "EGP",
+  "shopRecord": "Record",
+  "shopRemove": "Remove",
+  "shopSave": "Save",
+  "shopViewOnly": "You may only view this.",
+  "signInEnter": "Sign in",
+  "signInHint": "Use the same username and password as on the computer.",
+  "signInPassword": "Password",
+  "signInUsername": "Username",
+  "signOut": "Sign out",
+  "signOutBody": "The phone stays paired, and any of the staff can sign in on it.",
+  "stepCostChanged": "Cost changed",
+  "stepDelivered": "Handed to the customer",
+  "stepNotReady": "Back to repair",
+  "stepReceived": "Taken in",
+  "stepReopened": "Reopened",
+  "stockAccessories": "Accessories",
+  "stockAccessory": "Accessory",
+  "stockAdd": "New item",
+  "stockAddOf": "Adding {name}",
+  "@stockAddOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stockAvailable": "{count} available",
+  "@stockAvailable": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "stockBarcode": "Barcode",
+  "stockBarcodeIfAny": "Barcode (if any)",
+  "stockBoughtFor": "Bought for {amount}",
+  "@stockBoughtFor": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "stockCodeTaken": "The code {code} already belongs to “{item}”",
+  "@stockCodeTaken": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "stockCorrection": "Correction",
+  "stockCost": "Purchase price",
+  "stockCostMissing": "Type the purchase price",
+  "stockCount": "Correct the quantity",
+  "stockCountNote": "{count} are recorded. Correcting does not move money.",
+  "@stockCountNote": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "stockCountOf": "Correcting the quantity of {name}",
+  "@stockCountOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stockCounted": "Really there",
+  "stockDevices": "Available devices",
+  "stockDuplicateName": "This item already exists. Open it and add the goods to it",
+  "stockEditOf": "Editing {name}",
+  "@stockEditOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stockGoodsCount": "Count {count}",
+  "@stockGoodsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "stockGoodsGone": "These goods are no longer in stock",
+  "stockGoodsPaid": "{amount} leaves the drawer",
+  "@stockGoodsPaid": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "stockHistory": "Item history",
+  "stockKind": "Kind",
+  "stockLastCost": "Last purchase price",
+  "stockLeft": "There is still some of this item, so it cannot be stopped",
+  "stockMakeBarcode": "Make a barcode",
+  "stockName": "Item name",
+  "stockNameMissing": "Type the item's name",
+  "stockNew": "New device",
+  "stockNewDevices": "New devices",
+  "stockNoCode": "No item has this barcode or serial",
+  "stockNoHistory": "No goods came in yet.",
+  "stockNoItems": "No items here.",
+  "stockNone": "Out of stock",
+  "stockNotEnough": "This is more than what is available of “{item}”",
+  "@stockNotEnough": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "stockNotFound": "This item does not exist",
+  "stockPaidAsk": "Was it paid from the drawer?",
+  "stockPaidFromDrawer": "from the drawer",
+  "stockPaidYes": "From the drawer",
+  "stockPrice": "Selling price",
+  "stockPriceMissing": "Type the selling price",
+  "stockQuantity": "Available",
+  "stockQuantityCame": "Quantity",
+  "stockQuantityChanged": "The quantity changed while you were counting. Check it again",
+  "stockQuantityMissing": "Type the quantity in digits",
+  "stockReason": "Reason",
+  "stockReasonMissing": "Type the reason",
+  "stockReceiveOf": "Goods received: {name}",
+  "@stockReceiveOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stockReceived": "Goods received",
+  "stockRemoveNote": "Serial {serial}. If it was bought by mistake and paid from the drawer, cancel the purchase in Movements so the money comes back.",
+  "@stockRemoveNote": {
+    "placeholders": {
+      "serial": {
+        "type": "String"
+      }
+    }
+  },
+  "stockRemoveOf": "Removing {serial} from stock",
+  "@stockRemoveOf": {
+    "placeholders": {
+      "serial": {
+        "type": "String"
+      }
+    }
+  },
+  "stockRemovePiece": "Remove the device from stock",
+  "stockResume": "Bring the item back",
+  "stockResumeOf": "Bringing back {name}",
+  "@stockResumeOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stockSayPaid": "Choose: was it paid from the drawer or not?",
+  "stockSearch": "Barcode, serial or name",
+  "stockSerial": "Serial",
+  "stockSerialAdd": "Add the serial",
+  "stockSerialEdit": "Edit the serial",
+  "stockSerialHint": "Scan or type each device's serial, and press +",
+  "stockSerialMissing": "Type the serial",
+  "stockSerialRepeated": "The serial {code} is there twice",
+  "@stockSerialRepeated": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "stockStop": "Stop the item",
+  "stockStopOf": "Stopping {name}",
+  "@stockStopOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stockStopped": "This item is stopped",
+  "stockStoppedName": "{name} (stopped)",
+  "@stockStoppedName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stockStoppedOnes": "Stopped",
+  "stockUsed": "Used device",
+  "stockUsedDevices": "Used devices",
+  "stockUsedName": "{name} (used)",
+  "@stockUsedName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "userDenied": "You are not allowed to do this",
+  "userSignInFirst": "Sign in first",
+  "userStopped": "This account is stopped. Talk to the admin",
+  "userTooManyTries": "Too many wrong tries. Wait half a minute and try again",
+  "userWrongSignIn": "Wrong username or password",
+  "waitCancelledTitle": "This phone was unpaired",
+  "waitLockedTitle": "The program is locked",
+  "waitVersionsTitle": "An update is needed"
 }

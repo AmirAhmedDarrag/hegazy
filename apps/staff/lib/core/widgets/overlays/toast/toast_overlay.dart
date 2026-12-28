@@ -8,7 +8,7 @@ import '../../../theme/tokens/semantic_colors.dart';
 const _animDuration = Duration(milliseconds: 300);
 const _displayDuration = Duration(seconds: 3);
 
-/// Toast overlay — SlideFromBottom animation.
+/// Toast overlay — slides in from the top, clear of the buttons below.
 ///
 /// When [autoDismiss] is false, the toast stays until the user taps the close
 /// control (e.g. connectivity messages).
@@ -44,7 +44,7 @@ class _ToastOverlayState extends State<ToastOverlay>
     WidgetsBinding.instance.addObserver(this);
     _ctrl = AnimationController(vsync: this, duration: _animDuration);
     _slide = Tween<Offset>(
-      begin: const Offset(0, 1),
+      begin: const Offset(0, -1),
       end: Offset.zero,
     ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeOut));
     _opacity = CurvedAnimation(parent: _ctrl, curve: Curves.easeIn);
@@ -75,8 +75,7 @@ class _ToastOverlayState extends State<ToastOverlay>
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
-    final bottomInset =
-        media.padding.bottom + media.viewInsets.bottom + AppSpacing.md;
+    final topInset = media.padding.top + AppSpacing.sm;
     final messageStyle = context.textTheme.labelMedium?.copyWith(
       color: SemanticColors.onDark,
       fontWeight: FontWeight.w500,
@@ -84,11 +83,11 @@ class _ToastOverlayState extends State<ToastOverlay>
     return Positioned(
       left: AppSpacing.lg,
       right: AppSpacing.lg,
-      bottom: 0,
+      top: 0,
       child: AnimatedPadding(
         duration: const Duration(milliseconds: 150),
         curve: Curves.easeOut,
-        padding: AppPaddings.only(bottom: bottomInset),
+        padding: AppPaddings.only(top: topInset),
         child: SlideTransition(
           position: _slide,
           child: FadeTransition(
