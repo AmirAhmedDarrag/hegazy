@@ -11,5 +11,6 @@ export 'src/passwords.dart';
 export 'src/repairs.dart';
 export 'src/reports.dart';
 export 'src/sales.dart';
+export 'src/shop.dart';
 export 'src/stock.dart';
 export 'src/users.dart';

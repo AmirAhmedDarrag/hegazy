@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hegazy_data/hegazy_data.dart';
-import 'package:hegazy_desktop/src/paper_dialog.dart';
+import 'package:hegazy_desktop/src/printer.dart';
 import 'package:hegazy_desktop/src/shell.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -54,7 +54,10 @@ void main() {
 
   testWidgets('500 with 200 paid: in, papers, and out for 300', (tester) async {
     final printed = <String, Uint8List>{};
-    printDocument = (pdf, name, page) async => printed[name] = pdf;
+    printDocument = (job) async {
+      printed[job.name] = await job.layout(job.page);
+      return Printed.sent;
+    };
     await open(tester);
     await press(tester, find.text('استلام جهاز'));
     await press(tester, button('استلام'));

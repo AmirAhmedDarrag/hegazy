@@ -7,6 +7,8 @@ import 'form_dialog.dart';
 import 'money_page.dart';
 import 'paper_dialog.dart';
 import 'repair_papers.dart';
+import 'labels.dart';
+import 'scan_catcher.dart';
 import 'words.dart';
 
 enum _Filter {
@@ -94,121 +96,128 @@ class _RepairsPageState extends State<RepairsPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: 24,
-    children: [
-      SizedBox(
-        width: 400,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
-          children: [
-            const SizedBox(height: 4),
-            Row(
-              spacing: 12,
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _search,
-                    focusNode: _searchFocus,
-                    autofocus: true,
-                    onChanged: (_) => setState(() {
-                      _problem = null;
-                      _all = _follow();
-                    }),
-                    onSubmitted: _scanned,
-                    decoration: const InputDecoration(
-                      labelText: 'باركود، اسم، أو تليفون',
-                      prefixIcon: Icon(Icons.search),
-                    ),
-                  ),
-                ),
-                if (widget.user.can(Permission.repairsRecord))
-                  FilledButton.icon(
-                    onPressed: _receive,
-                    icon: const Icon(Icons.add),
-                    label: const Text('استلام جهاز'),
-                  ),
-              ],
-            ),
-            if (_problem case final problem?) ProblemText(problem),
-            if (_search.text.trim().isEmpty)
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
+  Widget build(BuildContext context) => ScanCatcher(
+    search: _searchFocus,
+    onScan: (code) {
+      _search.text = code;
+      _scanned(code);
+    },
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 24,
+      children: [
+        SizedBox(
+          width: 400,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 12,
+            children: [
+              const SizedBox(height: 4),
+              Row(
+                spacing: 12,
                 children: [
-                  for (final f in _Filter.values)
-                    ChoiceChip(
-                      label: Text(f.label),
-                      showCheckmark: false,
-                      selected: f == _filter,
-                      onSelected: (_) => setState(() {
-                        _filter = f;
+                  Expanded(
+                    child: TextField(
+                      controller: _search,
+                      focusNode: _searchFocus,
+                      autofocus: true,
+                      onChanged: (_) => setState(() {
+                        _problem = null;
                         _all = _follow();
                       }),
+                      onSubmitted: _scanned,
+                      decoration: const InputDecoration(
+                        labelText: 'باركود، اسم، أو تليفون',
+                        prefixIcon: Icon(Icons.search),
+                      ),
+                    ),
+                  ),
+                  if (widget.user.can(Permission.repairsRecord))
+                    FilledButton.icon(
+                      onPressed: _receive,
+                      icon: const Icon(Icons.add),
+                      label: const Text('استلام جهاز'),
                     ),
                 ],
               ),
-            Expanded(
-              child: StreamBuilder(
-                stream: _all,
-                builder: (context, snapshot) {
-                  if (snapshot.hasError) {
-                    return Text(wordsFor(snapshot.error!));
-                  }
-                  if (!snapshot.hasData) return const SizedBox();
-                  final all = snapshot.requireData;
-                  if (all.isEmpty) return const Text('مفيش أجهزة هنا.');
-                  return ListView(
-                    children: [
-                      if (all.length == RepairBook.limit)
-                        const Padding(
-                          padding: EdgeInsets.only(bottom: 8),
-                          child: Text(
-                            'دي أحدث ${RepairBook.limit} جهاز. ابحث عشان تلاقي الأقدم.',
+              if (_problem case final problem?) ProblemText(problem),
+              if (_search.text.trim().isEmpty)
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final f in _Filter.values)
+                      ChoiceChip(
+                        label: Text(f.label),
+                        showCheckmark: false,
+                        selected: f == _filter,
+                        onSelected: (_) => setState(() {
+                          _filter = f;
+                          _all = _follow();
+                        }),
+                      ),
+                  ],
+                ),
+              Expanded(
+                child: StreamBuilder(
+                  stream: _all,
+                  builder: (context, snapshot) {
+                    if (snapshot.hasError) {
+                      return Text(wordsFor(snapshot.error!));
+                    }
+                    if (!snapshot.hasData) return const SizedBox();
+                    final all = snapshot.requireData;
+                    if (all.isEmpty) return const Text('مفيش أجهزة هنا.');
+                    return ListView(
+                      children: [
+                        if (all.length == RepairBook.limit)
+                          const Padding(
+                            padding: EdgeInsets.only(bottom: 8),
+                            child: Text(
+                              'دي أحدث ${RepairBook.limit} جهاز. ابحث عشان تلاقي الأقدم.',
+                            ),
                           ),
-                        ),
-                      for (final r in all)
-                        _RepairTile(
-                          key: ValueKey(r.id),
-                          repair: r,
-                          chosen: r.id == _chosen,
-                          onTap: () => _choose(r.id),
-                        ),
-                    ],
-                  );
-                },
+                        for (final r in all)
+                          _RepairTile(
+                            key: ValueKey(r.id),
+                            repair: r,
+                            chosen: r.id == _chosen,
+                            onTap: () => _choose(r.id),
+                          ),
+                      ],
+                    );
+                  },
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
-      Expanded(
-        child: _repair == null
-            ? const Center(
-                child: Text('امسح الاستيكر أو اختار جهاز عشان تشوفه'),
-              )
-            : StreamBuilder(
-                key: ValueKey(_chosen),
-                stream: _repair,
-                builder: (context, snapshot) {
-                  if (snapshot.hasError) {
-                    return Center(child: Text(wordsFor(snapshot.error!)));
-                  }
-                  if (!snapshot.hasData) return const SizedBox();
-                  return SingleChildScrollView(
-                    padding: const EdgeInsets.only(top: 16),
-                    child: _Details(
-                      repair: snapshot.requireData,
-                      user: widget.user,
-                      repairs: widget.repairs,
-                    ),
-                  );
-                },
-              ),
-      ),
-    ],
+        Expanded(
+          child: _repair == null
+              ? const Center(
+                  child: Text('امسح الاستيكر أو اختار جهاز عشان تشوفه'),
+                )
+              : StreamBuilder(
+                  key: ValueKey(_chosen),
+                  stream: _repair,
+                  builder: (context, snapshot) {
+                    if (snapshot.hasError) {
+                      return Center(child: Text(wordsFor(snapshot.error!)));
+                    }
+                    if (!snapshot.hasData) return const SizedBox();
+                    return SingleChildScrollView(
+                      padding: const EdgeInsets.only(top: 16),
+                      child: _Details(
+                        repair: snapshot.requireData,
+                        user: widget.user,
+                        repairs: widget.repairs,
+                      ),
+                    );
+                  },
+                ),
+        ),
+      ],
+    ),
   );
 }
 
@@ -377,7 +386,7 @@ class _Details extends StatelessWidget {
                   onPressed: () => open(
                     PaperDialog(
                       title: 'فاتورة صيانة ${r.number}',
-                      paper: RepairInvoice(r),
+                      paper: (shop) => RepairInvoice(r, shop: shop),
                     ),
                   ),
                   icon: const Icon(Icons.receipt_outlined),
@@ -387,8 +396,8 @@ class _Details extends StatelessWidget {
                   onPressed: () => open(
                     PaperDialog(
                       title: 'استيكر صيانة ${r.number}',
-                      paper: RepairSticker(r),
-                      millimetres: RepairSticker.millimetres,
+                      paper: (shop) => RepairSticker(r, shop: shop),
+                      label: true,
                     ),
                   ),
                   icon: const Icon(Icons.qr_code_2_outlined),

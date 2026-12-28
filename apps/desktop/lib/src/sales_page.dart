@@ -8,6 +8,7 @@ import 'form_dialog.dart';
 import 'invoice.dart';
 import 'money_page.dart';
 import 'paper_dialog.dart';
+import 'scan_catcher.dart';
 import 'words.dart';
 
 /// Selling, and the sales made before.
@@ -64,7 +65,10 @@ class _SalesPageState extends State<SalesPage> {
             index: past ? 1 : 0,
             sizing: StackFit.expand,
             children: [
-              if (sells) _NewSale(page: widget) else const SizedBox(),
+              if (sells)
+                _NewSale(page: widget, shown: !past)
+              else
+                const SizedBox(),
               _PastSales(page: widget),
             ],
           ),
@@ -104,9 +108,10 @@ enum _Pay {
 }
 
 class _NewSale extends StatefulWidget {
-  const _NewSale({required this.page});
+  const _NewSale({required this.page, required this.shown});
 
   final SalesPage page;
+  final bool shown;
 
   @override
   State<_NewSale> createState() => _NewSaleState();
@@ -299,7 +304,7 @@ class _NewSaleState extends State<_NewSale> {
           context: context,
           builder: (_) => PaperDialog(
             title: 'فاتورة ${sale.number}',
-            paper: Invoice(sale),
+            paper: (shop) => Invoice(sale, shop: shop),
             printNow: true,
           ),
         );
@@ -324,42 +329,47 @@ class _NewSaleState extends State<_NewSale> {
   }
 
   @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: 24,
-    children: [
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
-          children: [
-            const SizedBox(height: 0),
-            TextField(
-              controller: _search,
-              focusNode: _searchFocus,
-              autofocus: true,
-              onChanged: _searched,
-              onSubmitted: _scanned,
-              decoration: const InputDecoration(
-                labelText: 'امسح الباركود، أو اكتب السيريال أو الاسم',
-                prefixIcon: Icon(Icons.search),
+  Widget build(BuildContext context) => ScanCatcher(
+    search: _searchFocus,
+    onScan: _scanned,
+    enabled: widget.shown,
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 24,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 12,
+            children: [
+              const SizedBox(height: 0),
+              TextField(
+                controller: _search,
+                focusNode: _searchFocus,
+                autofocus: true,
+                onChanged: _searched,
+                onSubmitted: _scanned,
+                decoration: const InputDecoration(
+                  labelText: 'امسح الباركود، أو اكتب السيريال أو الاسم',
+                  prefixIcon: Icon(Icons.search),
+                ),
               ),
-            ),
-            Expanded(child: _found == null ? _cart() : _results()),
-          ],
-        ),
-      ),
-      SizedBox(
-        width: 340,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.only(top: 12),
-          child: StreamBuilder(
-            stream: _accounts,
-            builder: (context, all) => _payment(all.data ?? const []),
+              Expanded(child: _found == null ? _cart() : _results()),
+            ],
           ),
         ),
-      ),
-    ],
+        SizedBox(
+          width: 340,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.only(top: 12),
+            child: StreamBuilder(
+              stream: _accounts,
+              builder: (context, all) => _payment(all.data ?? const []),
+            ),
+          ),
+        ),
+      ],
+    ),
   );
 
   Widget _results() => StreamBuilder(
@@ -739,7 +749,7 @@ class _PastSalesState extends State<_PastSales> {
                 onPressed: () => _open(
                   PaperDialog(
                     title: 'فاتورة ${sale.number}',
-                    paper: Invoice(sale),
+                    paper: (shop) => Invoice(sale, shop: shop),
                   ),
                 ),
                 icon: const Icon(Icons.receipt_outlined),

@@ -121,7 +121,41 @@ class StockDetails {
 
 /// A barcode or serial as it is stored and compared, however it was typed.
 String cleanCode(String typed) =>
-    latinDigits(typed).replaceAll(RegExp(r'\s'), '').toUpperCase();
+    _englishKeys(latinDigits(typed).replaceAll(RegExp(r'\s'), ''))
+        .toUpperCase();
+
+/// A scanner presses keys, so while Windows types Arabic the letters of a code
+/// come out as the Arabic ones on the same keys. No real code has them: a word
+/// is left alone unless it is long and has a digit.
+String _englishKeys(String code) {
+  if (code.length < 6 ||
+      !code.contains(RegExp('[0-9]')) ||
+      !code.contains(RegExp(r'[\u0600-\u06FF\[\]{}~]'))) {
+    return code;
+  }
+  final out = StringBuffer();
+  for (var i = 0; i < code.length; i++) {
+    final two = i + 1 < code.length
+        ? _arabicKeys[code.substring(i, i + 2)]
+        : null;
+    if (two != null) i++;
+    out.write(two ?? _arabicKeys[code[i]] ?? code[i]);
+  }
+  return out.toString();
+}
+
+/// The Arabic (101) keyboard of Windows, alone and with Shift.
+const _arabicKeys = {
+  'ض': 'q', 'ص': 'w', 'ث': 'e', 'ق': 'r', 'ف': 't', 'غ': 'y', 'ع': 'u', //
+  'ه': 'i', 'خ': 'o', 'ح': 'p', 'ش': 'a', 'س': 's', 'ي': 'd', 'ب': 'f',
+  'ل': 'g', 'ا': 'h', 'ت': 'j', 'ن': 'k', 'م': 'l', 'ئ': 'z', 'ء': 'x',
+  'ؤ': 'c', 'ر': 'v', 'لا': 'b', 'ى': 'n', 'ة': 'm', 'و': ',', 'ز': '.',
+  'ظ': '/', '\u064E': 'Q', '\u064B': 'W', '\u064F': 'E', '\u064C': 'R',
+  'لإ': 'T', 'إ': 'Y', '‘': 'U', '÷': 'I', '×': 'O', '؛': 'P',
+  '\u0650': 'A', '\u064D': 'S', ']': 'D', '[': 'F', 'لأ': 'G', 'أ': 'H',
+  'ـ': 'J', '،': 'K', '/': 'L', '~': 'Z', '\u0652': 'X', '{': 'C', '}': 'V',
+  'لآ': 'B', 'آ': 'N', '’': 'M',
+};
 
 /// An EAN-13 for [number] in a [range] kept for use inside a shop: 20 to 29.
 /// Digits alone, since a scanner types letters by the keyboard's language.

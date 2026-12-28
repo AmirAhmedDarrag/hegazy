@@ -74,6 +74,7 @@ class _ShellState extends State<Shell> {
   late final _sales = SaleBook(widget.db, userId: widget.user.id);
   late final _repairs = RepairBook(widget.db, userId: widget.user.id);
   late final _stock = StockBook(widget.db, userId: widget.user.id);
+  late final _shop = ShopBook(widget.db);
   late final _days = DayBook(widget.db, userId: widget.user.id);
   late final _reports = ReportBook(widget.db, userId: widget.user.id);
   var _chosen = Section.home;
@@ -205,6 +206,7 @@ class _ShellState extends State<Shell> {
                         admin: widget.user,
                         ledger: _ledger,
                         book: _book,
+                        shop: _shop,
                         backups: widget.backups,
                       ),
                       Section.reports => ReportsPage(reports: _reports),

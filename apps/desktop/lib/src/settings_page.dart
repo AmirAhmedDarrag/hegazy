@@ -4,9 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import 'accounts_page.dart';
 import 'backup_page.dart';
 import 'license_page.dart';
+import 'printing_page.dart';
 import 'users_page.dart';
 
-enum _Part { users, accounts, backups, license }
+enum _Part { users, accounts, printing, backups, license }
 
 /// The admin's settings, one part at a time.
 class SettingsPage extends StatefulWidget {
@@ -16,6 +17,7 @@ class SettingsPage extends StatefulWidget {
     required this.admin,
     required this.ledger,
     required this.book,
+    required this.shop,
     this.backups,
   });
 
@@ -23,6 +25,7 @@ class SettingsPage extends StatefulWidget {
   final SignedInUser admin;
   final Ledger ledger;
   final AccountBook book;
+  final ShopBook shop;
   final Backups? backups;
 
   @override
@@ -48,6 +51,10 @@ class _SettingsPageState extends State<SettingsPage> {
             value: _Part.accounts,
             label: Text('الخطوط والمكن والمناديب'),
           ),
+          const ButtonSegment(
+            value: _Part.printing,
+            label: Text('المحل والطابعات'),
+          ),
           if (widget.backups != null)
             const ButtonSegment(
               value: _Part.backups,
@@ -65,6 +72,10 @@ class _SettingsPageState extends State<SettingsPage> {
           _Part.accounts => AccountsPage(
             ledger: widget.ledger,
             book: widget.book,
+          ),
+          _Part.printing => PrintingPage(
+            shop: widget.shop,
+            admin: widget.admin,
           ),
           _Part.license => LicenseSettings(
             licensing: LicenseScope.of(context)!,

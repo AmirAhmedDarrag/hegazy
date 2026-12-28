@@ -12,6 +12,7 @@ import 'src/gate.dart';
 import 'src/license_page.dart';
 import 'src/licensing/computer.dart';
 import 'src/licensing/licensing.dart';
+import 'src/shop_scope.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -60,6 +61,8 @@ class _HegazyAppState extends State<HegazyApp> {
   late var _users = widget.users;
   late var _backups = _booksOf(_db);
   Timer? _hourly, _licenseTimer;
+  final _shop = ValueNotifier(const ShopSettings());
+  StreamSubscription<ShopSettings>? _shopChanges;
   late var _open = widget.licensing?.status.isOpen ?? true;
   var _restoring = false;
 
@@ -71,6 +74,7 @@ class _HegazyAppState extends State<HegazyApp> {
   @override
   void initState() {
     super.initState();
+    _followShop();
     widget.licensing?.addListener(_licenseChanged);
     if (widget.licensing case final licensing?) {
       _licenseTimer = Timer.periodic(
@@ -87,11 +91,18 @@ class _HegazyAppState extends State<HegazyApp> {
   void dispose() {
     _hourly?.cancel();
     _licenseTimer?.cancel();
+    _shopChanges?.cancel();
+    _shop.dispose();
     widget.licensing?.removeListener(_licenseChanged);
     // What a restore opened is this widget's to close.
     if (!identical(_db, widget.db)) unawaited(_db.close());
     super.dispose();
   }
+
+  void _followShop() => _shopChanges = ShopBook(_db).watch().listen(
+    (settings) => _shop.value = settings,
+    onError: (Object e) => debugPrint('The shop settings were not read: $e'),
+  );
 
   void _licenseChanged() {
     final open = widget.licensing!.status.isOpen;
@@ -116,6 +127,7 @@ class _HegazyAppState extends State<HegazyApp> {
   Future<void> _restore(CheckedBackup backup, String? by) async {
     final book = _backups!.book;
     setState(() => _restoring = true);
+    await _shopChanges?.cancel();
     await WidgetsBinding.instance.endOfFrame;
     var restored = false;
     try {
@@ -128,6 +140,7 @@ class _HegazyAppState extends State<HegazyApp> {
       debugPrint('The restore failed: $error');
     }
     if (!mounted) return;
+    _followShop();
     setState(() => _restoring = false);
     _messenger.currentState?.showSnackBar(
       SnackBar(
@@ -147,8 +160,10 @@ class _HegazyAppState extends State<HegazyApp> {
     debugShowCheckedModeBanner: false,
     navigatorKey: _navigator,
     scaffoldMessengerKey: _messenger,
-    builder: (context, child) =>
-        LicenseScope(notifier: widget.licensing, child: child!),
+    builder: (context, child) => ShopScope(
+      notifier: _shop,
+      child: LicenseScope(notifier: widget.licensing, child: child!),
+    ),
     theme: hegazyTheme(),
     locale: const Locale('ar'),
     supportedLocales: const [Locale('ar')],

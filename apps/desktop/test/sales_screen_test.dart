@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hegazy_data/hegazy_data.dart';
-import 'package:hegazy_desktop/src/paper_dialog.dart';
+import 'package:hegazy_desktop/src/printer.dart';
 import 'package:hegazy_desktop/src/shell.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,7 +17,10 @@ void main() {
 
   Future<void> open(WidgetTester tester) async {
     printed = [];
-    printDocument = (pdf, name, page) async => printed.add((pdf, name));
+    printDocument = (job) async {
+      printed.add((await job.layout(job.page), job.name));
+      return Printed.sent;
+    };
     await start(
       tester,
       before: () async {
@@ -168,7 +171,7 @@ void main() {
   testWidgets('a printer that fails loses no sale', (tester) async {
     await open(tester);
     var asked = false;
-    printDocument = (_, _, _) async {
+    printDocument = (_) async {
       asked = true;
       throw Exception('no printer');
     };

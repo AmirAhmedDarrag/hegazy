@@ -4,8 +4,13 @@ import 'package:material_ui/material_ui.dart';
 
 import 'day_picker.dart';
 import 'form_dialog.dart';
+import 'barcode_strip.dart';
+import 'labels.dart';
 import 'money_page.dart';
+import 'paper_dialog.dart';
+import 'shop_scope.dart';
 import 'product_dialogs.dart';
+import 'scan_catcher.dart';
 import 'words.dart';
 
 enum _Filter {
@@ -98,109 +103,116 @@ class _ProductsPageState extends State<ProductsPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: 24,
-    children: [
-      SizedBox(
-        width: 400,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
-          children: [
-            const SizedBox(height: 4),
-            Row(
-              spacing: 12,
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _search,
-                    focusNode: _searchFocus,
-                    autofocus: true,
-                    onChanged: (_) => setState(() {
-                      _problem = null;
-                      _items = _follow();
-                    }),
-                    onSubmitted: _scanned,
-                    decoration: const InputDecoration(
-                      labelText: 'باركود، سيريال، أو اسم',
-                      prefixIcon: Icon(Icons.search),
+  Widget build(BuildContext context) => ScanCatcher(
+    search: _searchFocus,
+    onScan: (code) {
+      _search.text = code;
+      _scanned(code);
+    },
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 24,
+      children: [
+        SizedBox(
+          width: 400,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 12,
+            children: [
+              const SizedBox(height: 4),
+              Row(
+                spacing: 12,
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _search,
+                      focusNode: _searchFocus,
+                      autofocus: true,
+                      onChanged: (_) => setState(() {
+                        _problem = null;
+                        _items = _follow();
+                      }),
+                      onSubmitted: _scanned,
+                      decoration: const InputDecoration(
+                        labelText: 'باركود، سيريال، أو اسم',
+                        prefixIcon: Icon(Icons.search),
+                      ),
                     ),
                   ),
+                  if (_records)
+                    FilledButton.icon(
+                      onPressed: _add,
+                      icon: const Icon(Icons.add),
+                      label: const Text('صنف جديد'),
+                    ),
+                ],
+              ),
+              if (_problem case final problem?) ProblemText(problem),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final f in _Filter.values)
+                    ChoiceChip(
+                      label: Text(f.label),
+                      showCheckmark: false,
+                      selected: f == _filter,
+                      onSelected: (_) => setState(() {
+                        _filter = f;
+                        _items = _follow();
+                      }),
+                    ),
+                ],
+              ),
+              Expanded(
+                child: StreamBuilder(
+                  stream: _items,
+                  builder: (context, snapshot) {
+                    if (snapshot.hasError) {
+                      return Text(wordsFor(snapshot.error!));
+                    }
+                    if (!snapshot.hasData) return const SizedBox();
+                    final items = snapshot.requireData;
+                    if (items.isEmpty) return const Text('مفيش أصناف هنا.');
+                    return ListView.builder(
+                      itemCount: items.length,
+                      itemBuilder: (_, i) => _ItemTile(
+                        key: ValueKey(items[i].id),
+                        item: items[i],
+                        chosen: items[i].id == _chosen,
+                        onTap: () => _choose(items[i].id),
+                      ),
+                    );
+                  },
                 ),
-                if (_records)
-                  FilledButton.icon(
-                    onPressed: _add,
-                    icon: const Icon(Icons.add),
-                    label: const Text('صنف جديد'),
-                  ),
-              ],
-            ),
-            if (_problem case final problem?) ProblemText(problem),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final f in _Filter.values)
-                  ChoiceChip(
-                    label: Text(f.label),
-                    showCheckmark: false,
-                    selected: f == _filter,
-                    onSelected: (_) => setState(() {
-                      _filter = f;
-                      _items = _follow();
-                    }),
-                  ),
-              ],
-            ),
-            Expanded(
-              child: StreamBuilder(
-                stream: _items,
-                builder: (context, snapshot) {
-                  if (snapshot.hasError) {
-                    return Text(wordsFor(snapshot.error!));
-                  }
-                  if (!snapshot.hasData) return const SizedBox();
-                  final items = snapshot.requireData;
-                  if (items.isEmpty) return const Text('مفيش أصناف هنا.');
-                  return ListView.builder(
-                    itemCount: items.length,
-                    itemBuilder: (_, i) => _ItemTile(
-                      key: ValueKey(items[i].id),
-                      item: items[i],
-                      chosen: items[i].id == _chosen,
-                      onTap: () => _choose(items[i].id),
-                    ),
-                  );
-                },
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
-      Expanded(
-        child: _details == null
-            ? const Center(
-                child: Text('امسح الباركود أو اختار صنف عشان تشوف تفاصيله'),
-              )
-            : StreamBuilder(
-                key: ValueKey(_chosen),
-                stream: _details,
-                builder: (context, snapshot) {
-                  if (snapshot.hasError) {
-                    return Center(child: Text(wordsFor(snapshot.error!)));
-                  }
-                  if (!snapshot.hasData) return const SizedBox();
-                  return _Details(
-                    details: snapshot.requireData,
-                    piece: _piece,
-                    user: widget.user,
-                    stock: widget.stock,
-                  );
-                },
-              ),
-      ),
-    ],
+        Expanded(
+          child: _details == null
+              ? const Center(
+                  child: Text('امسح الباركود أو اختار صنف عشان تشوف تفاصيله'),
+                )
+              : StreamBuilder(
+                  key: ValueKey(_chosen),
+                  stream: _details,
+                  builder: (context, snapshot) {
+                    if (snapshot.hasError) {
+                      return Center(child: Text(wordsFor(snapshot.error!)));
+                    }
+                    if (!snapshot.hasData) return const SizedBox();
+                    return _Details(
+                      details: snapshot.requireData,
+                      piece: _piece,
+                      user: widget.user,
+                      stock: widget.stock,
+                    );
+                  },
+                ),
+        ),
+      ],
+    ),
   );
 }
 
@@ -271,6 +283,33 @@ class _Details extends StatelessWidget {
     final records = user.can(Permission.productsRecord);
     void open(Widget dialog) =>
         showDialog<void>(context: context, builder: (_) => dialog);
+    void label({String? serial}) {
+      if (!BarcodeStrip.fits(
+        serial ?? item.barcode!,
+        labelAcross(ShopScope.of(context)),
+      )) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(
+              content: Text(
+                'الكود ده ما ينفعش يتطبع على مقاس الملصق اللي في الإعدادات',
+              ),
+            ),
+          );
+        return;
+      }
+      open(
+        PaperDialog(
+          title: 'ملصق ${item.name}',
+          label: true,
+          asksCopies: true,
+          paper: (shop) => ProductLabel(item, shop: shop, serial: serial),
+        ),
+      );
+    }
+
+    final labels = item.active && item.barcode != null;
     return SingleChildScrollView(
       padding: const EdgeInsets.only(top: 16),
       child: Column(
@@ -303,12 +342,12 @@ class _Details extends StatelessWidget {
                   ),
                 ],
               ),
-              if (records)
+              if (records || labels)
                 Wrap(
                   spacing: 10,
                   runSpacing: 10,
                   children: [
-                    if (item.active) ...[
+                    if (records && item.active) ...[
                       FilledButton.icon(
                         onPressed: () =>
                             open(ReceiveDialog(stock: stock, item: item)),
@@ -332,7 +371,13 @@ class _Details extends StatelessWidget {
                           child: const Text('تصحيح الكمية'),
                         ),
                     ],
-                    if (item.quantity == 0 || !item.active)
+                    if (labels)
+                      OutlinedButton.icon(
+                        onPressed: label,
+                        icon: const Icon(Icons.qr_code_2_outlined),
+                        label: const Text('ملصق باركود'),
+                      ),
+                    if (records && (item.quantity == 0 || !item.active))
                       OutlinedButton(
                         onPressed: () => _setActive(context),
                         child: Text(item.active ? 'وقف الصنف' : 'رجّع الصنف'),
@@ -378,6 +423,11 @@ class _Details extends StatelessWidget {
                           ),
                           Amount(cost),
                         ],
+                        IconButton(
+                          tooltip: 'ملصق',
+                          onPressed: () => label(serial: p.serial),
+                          icon: const Icon(Icons.qr_code_2_outlined),
+                        ),
                         if (records) ...[
                           TextButton(
                             onPressed: () =>
@@ -389,8 +439,7 @@ class _Details extends StatelessWidget {
                                 open(RemovePieceDialog(stock: stock, piece: p)),
                             child: const Text('شيل'),
                           ),
-                        ] else
-                          const SizedBox(height: 40),
+                        ],
                       ],
                     ),
                   ),

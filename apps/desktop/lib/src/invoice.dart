@@ -1,8 +1,9 @@
 import 'package:hegazy_data/hegazy_data.dart';
-import 'package:hegazy_design/hegazy_design.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'day_picker.dart';
+import 'paper_dialog.dart';
+import 'paper_head.dart';
 
 /// How the sale was paid, in the customer's words.
 String wordsForPayment(Sale sale) => switch (sale.paidBy) {
@@ -14,13 +15,12 @@ String wordsForPayment(Sale sale) => switch (sale.paidBy) {
   AccountKind.agent => sale.account,
 };
 
-/// The invoice on an 80 mm roll, black on white.
+/// The invoice on the shop's roll, black on white.
 class Invoice extends StatelessWidget {
-  const Invoice(this.sale, {super.key});
-
-  static const width = 290.0;
+  const Invoice(this.sale, {super.key, required this.shop});
 
   final Sale sale;
+  final ShopSettings shop;
 
   @override
   Widget build(BuildContext context) {
@@ -41,23 +41,16 @@ class Invoice extends StatelessWidget {
         if (i.left > 0) i,
     ];
     return Container(
-      width: width,
+      width: invoiceAcross(shop),
       color: Colors.white,
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
       child: DefaultTextStyle.merge(
         style: const TextStyle(color: Colors.black, fontSize: 13),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Center(child: HegazyMark(size: 56)),
-            const Center(
-              child: Text(
-                'حجازي',
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
-              ),
-            ),
-            const SizedBox(height: 8),
+            PaperHead(shop),
             row('فاتورة رقم', '${sale.number}'),
             row('التاريخ', wordsForTime(sale.at)),
             row('البائع', sale.by),
@@ -94,6 +87,7 @@ class Invoice extends StatelessWidget {
             row('الدفع', wordsForPayment(sale)),
             const SizedBox(height: 10),
             const Center(child: Text('شكرًا لزيارتك')),
+            PaperFoot(shop),
           ],
         ),
       ),

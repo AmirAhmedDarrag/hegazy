@@ -255,6 +255,15 @@ class RepairEvents extends Table {
   IntColumn get cost => integer().nullable()();
 }
 
+/// What the admin set, by name.
+class Settings extends Table {
+  TextColumn get name => text()();
+  TextColumn get value => text()();
+
+  @override
+  Set<Column> get primaryKey => {name};
+}
+
 @DriftDatabase(
   tables: [
     Users,
@@ -273,6 +282,7 @@ class RepairEvents extends Table {
     Repairs,
     RepairPayments,
     RepairEvents,
+    Settings,
   ],
 )
 class HegazyDatabase extends _$HegazyDatabase {
@@ -303,7 +313,7 @@ class HegazyDatabase extends _$HegazyDatabase {
   }
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -346,6 +356,7 @@ class HegazyDatabase extends _$HegazyDatabase {
         await m.createIndex(repairEventsByRepair);
         await _neverChange(['repair_payments', 'repair_events']);
       }
+      if (from < 6) await m.createTable(settings);
     },
     onCreate: (m) async {
       await m.createAll();

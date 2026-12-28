@@ -1,47 +1,60 @@
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:hegazy_data/hegazy_data.dart';
 import 'package:hegazy_design/hegazy_design.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:pdf/pdf.dart';
-import 'package:pdf/widgets.dart' as pw;
-import 'package:printing/printing.dart';
 
-/// Opens the system's print window. Tests put their own in its place.
-Future<void> Function(Uint8List pdf, String name, PdfPageFormat page)
-printDocument = (pdf, name, page) => Printing.layoutPdf(
-  onLayout: (_) async => pdf,
-  name: name,
-  format: page,
-  dynamicLayout: false,
-);
+import 'barcode_strip.dart';
+import 'form_dialog.dart';
+import 'printer.dart';
+import 'shop_scope.dart';
 
-/// Shows a paper as it will be printed, [millimetres] wide, and prints it; at
-/// once when [printNow].
+/// How much of a roll a shop printer reaches, in millimetres.
+double rollReach(int width) => width >= 80 ? 72 : width - 10;
+
+/// How wide an invoice is drawn, in pixels.
+double invoiceAcross(ShopSettings shop) =>
+    rollReach(shop.invoiceWidth) * pixelsPerMillimetre;
+
+/// Shows a paper as it will be printed, and prints it on the printer chosen
+/// for it in the settings; at once when [printNow].
 class PaperDialog extends StatefulWidget {
   const PaperDialog({
     super.key,
     required this.title,
     required this.paper,
-    this.millimetres = 80,
+    this.label = false,
+    this.asksCopies = false,
     this.printNow = false,
+    this.shop,
   });
 
   /// Also the name of the printed file.
   final String title;
-  final Widget paper;
-  final double millimetres;
-  final bool printNow;
+  final Widget Function(ShopSettings shop) paper;
+
+  /// A label, and not a paper of the roll.
+  final bool label;
+  final bool asksCopies, printNow;
+
+  /// Settings to try before they are saved.
+  final ShopSettings? shop;
 
   @override
   State<PaperDialog> createState() => _PaperDialogState();
 }
 
 class _PaperDialogState extends State<PaperDialog> {
+  static const _mostCopies = 500;
+
   final _paper = GlobalKey();
+  final _copies = TextEditingController(text: '1');
   var _busy = false;
   String? _problem;
+
+  ShopSettings get _shop => widget.shop ?? ShopScope.of(context);
 
   @override
   void initState() {
@@ -49,6 +62,12 @@ class _PaperDialogState extends State<PaperDialog> {
     if (widget.printNow) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _whenShown());
     }
+  }
+
+  @override
+  void dispose() {
+    _copies.dispose();
+    super.dispose();
   }
 
   /// Until the dialog has faded in, the paper is not drawn.
@@ -71,37 +90,79 @@ class _PaperDialogState extends State<PaperDialog> {
   /// joined and in order whatever the printer knows of it.
   Future<void> _print() async {
     if (_busy) return;
+    final copies = int.tryParse(latinDigits(_copies.text.trim())) ?? 0;
+    if (copies < 1 || copies > _mostCopies) {
+      return setState(() => _problem = 'اكتب العدد من 1 لـ$_mostCopies');
+    }
     setState(() {
       _busy = true;
       _problem = null;
     });
+    final shop = _shop;
+    final printer = widget.label ? shop.labelPrinter : shop.invoicePrinter;
+    ui.Image? picture;
+    String? problem;
     try {
+      if (shop.logo case final logo?) {
+        // A picture is read a moment after the paper is drawn.
+        await precacheImage(MemoryImage(logo), context);
+        await WidgetsBinding.instance.endOfFrame;
+        if (!mounted) return;
+      }
       final paper =
           _paper.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-      final picture = await paper.toImage(pixelRatio: 3);
-      final png = (await picture.toByteData(format: ui.ImageByteFormat.png))!
-          .buffer
-          .asUint8List();
-      final width = widget.millimetres * PdfPageFormat.mm;
-      final page = PdfPageFormat(width, width * picture.height / picture.width);
-      picture.dispose();
-      final document = pw.Document()
-        ..addPage(
-          pw.Page(
-            pageFormat: page,
-            build: (_) => pw.Image(pw.MemoryImage(png), fit: pw.BoxFit.fill),
+      // Four dots for each pixel: twice what a shop printer has.
+      final drawn = picture = await paper.toImage(pixelRatio: 4);
+      final tall = drawn.height / 4 / pixelsPerMillimetre;
+      final result = await printDocument(
+        PrintJob(
+          name: widget.title,
+          printer: printer,
+          driverPaper: widget.label
+              ? shop.labelDriverPaper
+              : shop.invoiceDriverPaper,
+          page: widget.label
+              ? pageFor(
+                  shop.labelWidth.toDouble(),
+                  shop.labelHeight.toDouble(),
+                  roll: false,
+                )
+              : pageFor(shop.invoiceWidth.toDouble(), tall, roll: true),
+          layout: (page) => layPaper(
+            drawn,
+            width: widget.label
+                ? shop.labelWidth.toDouble()
+                : rollReach(shop.invoiceWidth),
+            page: page,
+            roll: !widget.label,
+            copies: copies,
           ),
-        );
-      await printDocument(await document.save(), widget.title, page);
+        ),
+      );
+      if (result == Printed.waiting) {
+        problem =
+            'الورقة اتبعتت، بس الطابعة «$printer» مش جاهزة. شوف الورق '
+            'والتوصيل، وهتطبع لوحدها من غير ما تدوس طباعة تاني';
+      } else if (result == Printed.sent && printer != null && mounted) {
+        // Nothing was asked, so nothing is left to answer.
+        if (ModalRoute.of(context)!.isCurrent) Navigator.pop(context);
+      }
+    } on PrinterMissing catch (error) {
+      problem =
+          'الطابعة «${error.name}» مش موجودة على الكمبيوتر ده. وصّلها، أو '
+          'الأدمن يختار غيرها من الإعدادات. كل حاجة متسجلة';
     } catch (error, stack) {
       debugPrint('Printing failed: $error\n$stack');
-      if (mounted) {
-        setState(
-          () => _problem = 'الطباعة ما اشتغلتش، بس كل حاجة متسجلة. اتأكد من الطابعة وجرّب تاني',
-        );
-      }
+      problem =
+          'الطباعة ما اشتغلتش، بس كل حاجة متسجلة. اتأكد من الطابعة وجرّب تاني';
     } finally {
-      if (mounted) setState(() => _busy = false);
+      picture?.dispose();
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _problem = problem;
+        });
+      }
     }
   }
 
@@ -116,23 +177,32 @@ class _PaperDialogState extends State<PaperDialog> {
         children: [
           Flexible(
             child: SingleChildScrollView(
-              child: DecoratedBox(
-                position: DecorationPosition.foreground,
-                decoration: BoxDecoration(
-                  border: Border.all(color: HColors.rule),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: DecoratedBox(
+                  position: DecorationPosition.foreground,
+                  decoration: BoxDecoration(
+                    border: Border.all(color: HColors.rule),
+                  ),
+                  child: RepaintBoundary(
+                    key: _paper,
+                    child: widget.paper(_shop),
+                  ),
                 ),
-                child: RepaintBoundary(key: _paper, child: widget.paper),
               ),
             ),
           ),
-          if (_problem case final problem?)
-            Semantics(
-              liveRegion: true,
-              child: Text(
-                problem,
-                style: const TextStyle(color: HColors.moneyOut),
-              ),
+          if (widget.asksCopies)
+            TextField(
+              controller: _copies,
+              autofocus: true,
+              textDirection: TextDirection.ltr,
+              textAlign: TextAlign.end,
+              inputFormatters: [LengthLimitingTextInputFormatter(3)],
+              onSubmitted: (_) => _print(),
+              decoration: const InputDecoration(labelText: 'عدد الملصقات'),
             ),
+          if (_problem case final problem?) ProblemText(problem),
         ],
       ),
     ),
