@@ -1,4 +1,4 @@
-import 'package:hegazy_staff/core/assets/asset_paths.dart';
+import 'package:fonkhana_staff/core/assets/asset_paths.dart';
 
 abstract final class AppSounds {
   AppSounds._();

@@ -1,4 +1,4 @@
-import 'package:hegazy_data/hegazy_data.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../shop/presentation/cubits/shop_cubit.dart';
@@ -17,8 +17,8 @@ class HomeCubit extends ShopCubit {
   Map<String, int> _balances = const {};
   late ShopReport today;
 
-  int get drawer => _balances[HegazyDatabase.drawerId] ?? 0;
-  int get credit => _balances[HegazyDatabase.creditId] ?? 0;
+  int get drawer => _balances[FonkhanaDatabase.drawerId] ?? 0;
+  int get credit => _balances[FonkhanaDatabase.creditId] ?? 0;
 
   /// What all the accounts of [kind] hold; null when the shop has none.
   int? sumOf(AccountKind kind) {

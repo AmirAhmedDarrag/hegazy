@@ -1,4 +1,4 @@
-import 'package:hegazy_license_format/hegazy_license_format.dart';
+import 'package:fonkhana_license_format/fonkhana_license_format.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 

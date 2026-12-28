@@ -14,14 +14,14 @@ class AppTheme {
   AppTheme._();
 
   static ColorScheme get _lightColorScheme => const ColorScheme.light(
-    primary: Color(0xFF2A45B8),
+    primary: Color(0xFF1D5FAE),
     onPrimary: ColorPrimitives.white,
-    primaryContainer: Color(0xFF2FBF71),
-    onPrimaryContainer: ColorPrimitives.white,
-    secondary: Color(0xFF2FBF71),
-    onSecondary: ColorPrimitives.white,
-    secondaryContainer: Color(0xFF2FBF71),
-    onSecondaryContainer: ColorPrimitives.white,
+    primaryContainer: Color(0xFFF4CE9B),
+    onPrimaryContainer: Color(0xFF123A6B),
+    secondary: Color(0xFFF4CE9B),
+    onSecondary: Color(0xFF123A6B),
+    secondaryContainer: Color(0xFFF4CE9B),
+    onSecondaryContainer: Color(0xFF123A6B),
     error: ColorPrimitives.red500,
     onError: ColorPrimitives.white,
     errorContainer: ColorPrimitives.red500,
@@ -33,14 +33,14 @@ class AppTheme {
   );
 
   static ColorScheme get _darkColorScheme => const ColorScheme.dark(
-    primary: Color(0xFF2A45B8),
+    primary: Color(0xFF1D5FAE),
     onPrimary: ColorPrimitives.white,
-    primaryContainer: Color(0xFF2FBF71),
-    onPrimaryContainer: ColorPrimitives.white,
-    secondary: Color(0xFF2FBF71),
-    onSecondary: ColorPrimitives.white,
-    secondaryContainer: Color(0xFF2FBF71),
-    onSecondaryContainer: ColorPrimitives.white,
+    primaryContainer: Color(0xFFF4CE9B),
+    onPrimaryContainer: Color(0xFF123A6B),
+    secondary: Color(0xFFF4CE9B),
+    onSecondary: Color(0xFF123A6B),
+    secondaryContainer: Color(0xFFF4CE9B),
+    onSecondaryContainer: Color(0xFF123A6B),
     error: ColorPrimitives.red500,
     onError: ColorPrimitives.white,
     errorContainer: ColorPrimitives.red500,

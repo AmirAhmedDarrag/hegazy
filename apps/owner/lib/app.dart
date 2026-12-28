@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:hegazy_link/hegazy_link.dart';
+import 'package:fonkhana_link/fonkhana_link.dart';
 
 import 'core/responsive/screen_design.dart';
 import 'core/auth/auth_event_bus.dart';

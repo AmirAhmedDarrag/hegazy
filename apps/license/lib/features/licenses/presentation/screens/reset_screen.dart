@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hegazy_license_format/hegazy_license_format.dart';
+import 'package:fonkhana_license_format/fonkhana_license_format.dart';
 
 import '../../../../core/base/base_screen.dart';
 import '../../../../core/base/base_state.dart';

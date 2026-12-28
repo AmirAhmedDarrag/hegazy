@@ -1,14 +1,14 @@
 import 'dart:typed_data';
 
 import 'package:drift/native.dart';
-import 'package:hegazy_data/hegazy_data.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
 import 'package:test/test.dart';
 
 import 'support.dart';
 
 void main() {
   test('the settings are the admin\'s to change', () async {
-    final db = HegazyDatabase(NativeDatabase.memory());
+    final db = FonkhanaDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     final admin = await addAdmin(db);
     final staff = await UserBook(

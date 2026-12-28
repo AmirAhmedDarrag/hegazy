@@ -41,7 +41,7 @@ class PairingCode {
     }
   }
 
-  static const _start = 'HGZP1.', _ownerStart = 'HGZO1.';
+  static const _start = 'FNKP1.', _ownerStart = 'FNKO1.';
   static const lifetime = Duration(minutes: 5);
 
   /// Every address of the computer; the phone finds which one it can reach.

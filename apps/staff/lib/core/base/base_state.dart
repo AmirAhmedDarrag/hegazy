@@ -1,4 +1,4 @@
-import 'package:hegazy_staff/core/domain/failure.dart';
+import 'package:fonkhana_staff/core/domain/failure.dart';
 
 /// Base for all screen states; features extend this so [BaseScreen] can show toast on error.
 abstract class BaseState {

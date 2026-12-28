@@ -1,4 +1,4 @@
-import 'package:hegazy_data/hegazy_data.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
 
 /// What goes wrong between a phone and the computer, apart from what the
 /// shop's own rules refuse.

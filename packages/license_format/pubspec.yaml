@@ -1,4 +1,4 @@
-name: hegazy_license_format
+name: fonkhana_license_format
 description: Reading a licence and naming a computer. It cannot make a licence.
 publish_to: none
 resolution: workspace

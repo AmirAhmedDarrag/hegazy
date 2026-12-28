@@ -9,7 +9,7 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get appTitle => 'حجازي المالك';
+  String get appTitle => 'فونخانة المالك';
 
   @override
   String get appSubtitle => 'متابعة المحل';
@@ -224,7 +224,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get connectHint =>
-      'كن على واي فاي المحل وبرنامج حجازي مفتوح على الكمبيوتر. عشان تتابع من بره المحل، الأدمن يربط Google Drive الأول.';
+      'كن على واي فاي المحل وبرنامج فونخانة مفتوح على الكمبيوتر. عشان تتابع من بره المحل، الأدمن يربط Google Drive الأول.';
 
   @override
   String get connectSearching => 'بدوّر على المحل…';
@@ -332,7 +332,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get linkBadCode =>
-      'الكود ده مش كود ربط موبايل صاحب المحل من برنامج حجازي.';
+      'الكود ده مش كود ربط موبايل صاحب المحل من برنامج فونخانة.';
 
   @override
   String get linkCancelled =>

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:hegazy_link/hegazy_link.dart';
+import 'package:fonkhana_link/fonkhana_link.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/base/base_cubit.dart';

@@ -1,11 +1,11 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hegazy_data/hegazy_data.dart';
-import 'package:hegazy_desktop/main.dart';
-import 'package:hegazy_desktop/src/drive_page.dart';
-import 'package:hegazy_desktop/src/qr.dart';
-import 'package:hegazy_desktop/src/shell.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
+import 'package:fonkhana_desktop/main.dart';
+import 'package:fonkhana_desktop/src/drive_page.dart';
+import 'package:fonkhana_desktop/src/qr.dart';
+import 'package:fonkhana_desktop/src/shell.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../packages/link/test/fake_google.dart';
@@ -13,7 +13,7 @@ import 'support.dart';
 
 void main() {
   late Directory folder;
-  setUp(() => folder = Directory.systemTemp.createTempSync('hegazy_drive'));
+  setUp(() => folder = Directory.systemTemp.createTempSync('fonkhana_drive'));
   tearDown(() async {
     // Windows lets go of a closed file a moment later.
     for (var left = 50; ; left--) {
@@ -37,10 +37,10 @@ void main() {
 
     Future<void> open(String name, {Future<void> Function()? before}) async {
       Directory('${folder.path}/$name').createSync();
-      final file = File('${folder.path}/$name/hegazy.db');
+      final file = File('${folder.path}/$name/fonkhana.db');
       await start(tester, file: file, before: before);
       await tester.pumpWidget(
-        HegazyApp(
+        FonkhanaApp(
           key: ValueKey(name),
           db: db,
           users: users,
@@ -56,7 +56,7 @@ void main() {
       before: () async {
         admin = (await users.createAdmin(
           username: 'admin',
-          name: 'حجازي الكبير',
+          name: 'الحاج سامي',
           password: 'secret1',
         )).id;
         await Ledger(db, userId: admin).cashIn(10000, note: 'قبل');
@@ -83,7 +83,7 @@ void main() {
     await press(tester, find.text('ربط موبايل صاحب المحل'));
     await settle(tester);
     if (find.byType(QrBox).evaluate().isNotEmpty) {
-      expect(find.textContaining('حجازي المالك'), findsWidgets);
+      expect(find.textContaining('فونخانة المالك'), findsWidgets);
       await picture(tester, 'owner_pair');
     }
     await press(tester, find.text('قفل'));

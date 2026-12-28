@@ -104,7 +104,7 @@ class ShopReport {
 class ReportBook {
   ReportBook(this._db, {required this.userId}) : _users = UserBook(_db);
 
-  final HegazyDatabase _db;
+  final FonkhanaDatabase _db;
   final String userId;
   final UserBook _users;
 
@@ -263,7 +263,7 @@ WHERE e.account_id = ?2 AND o.at >= ?1
 GROUP BY day''',
           variables: [
             Variable(from.millisecondsSinceEpoch),
-            Variable(HegazyDatabase.drawerId),
+            Variable(FonkhanaDatabase.drawerId),
           ],
         )
         .get();
@@ -287,7 +287,7 @@ GROUP BY day''',
       .asyncMap((_) => cash(from: from));
 
   /// When the last operation of the shop was recorded, whoever asks.
-  static Future<DateTime?> lastRecorded(HegazyDatabase db) async {
+  static Future<DateTime?> lastRecorded(FonkhanaDatabase db) async {
     final at =
         (await db
                 .customSelect('SELECT max(at) AS at FROM money_operations')

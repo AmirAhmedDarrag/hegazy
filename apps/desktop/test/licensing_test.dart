@@ -3,10 +3,10 @@ import 'dart:io';
 
 import 'package:cryptography/cryptography.dart' hide Hmac;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hegazy_desktop/src/licensing/computer.dart';
-import 'package:hegazy_desktop/src/licensing/licensing.dart';
-import 'package:hegazy_desktop/src/shell.dart';
-import 'package:hegazy_license_format/hegazy_license_format.dart';
+import 'package:fonkhana_desktop/src/licensing/computer.dart';
+import 'package:fonkhana_desktop/src/licensing/licensing.dart';
+import 'package:fonkhana_desktop/src/shell.dart';
+import 'package:fonkhana_license_format/fonkhana_license_format.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support.dart';
@@ -248,7 +248,7 @@ void main() {
     final a = await computerFingerprint();
     expect(a.isHardwareBound || Platform.isWindows, isTrue);
     expect((await computerFingerprint()).hex, a.hex);
-    final folder = await Directory.systemTemp.createTemp('hegazy');
+    final folder = await Directory.systemTemp.createTemp('fonkhana');
     addTearDown(() => folder.delete(recursive: true));
     final place = filePlace(File('${folder.path}/license.dat'));
     expect(await place.read(), isNull);
@@ -332,8 +332,8 @@ void main() {
       tester,
       licensing: licensing,
       before: () => users.createAdmin(
-        username: 'hegazy',
-        name: 'حجازي الكبير',
+        username: 'fonkhana',
+        name: 'الحاج سامي',
         password: 'secret1',
       ),
     );
@@ -360,7 +360,7 @@ void main() {
     await type(tester, 'كود الرجوع', good);
     await press(tester, find.text('كمّل'));
     // The name they forgot is there.
-    expect(find.widgetWithText(TextField, 'hegazy'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'fonkhana'), findsOneWidget);
     await picture(tester, '34-new-sign-in');
     await type(tester, 'اسم المستخدم', 'boss');
     await type(tester, 'كلمة السر', 'brandnew');

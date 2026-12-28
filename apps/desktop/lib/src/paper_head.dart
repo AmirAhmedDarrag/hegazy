@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
-import 'package:hegazy_data/hegazy_data.dart';
-import 'package:hegazy_design/hegazy_design.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
+import 'package:fonkhana_design/fonkhana_design.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The shop's logo in the greys a shop printer makes of it.
@@ -43,9 +43,9 @@ class PaperHead extends StatelessWidget {
       if (shop.logo case final logo?)
         ShopLogo(logo, height: 72, width: 180)
       else if (shop.name.isEmpty)
-        const HegazyMark(size: 52),
+        const FonkhanaMark(size: 52),
       Text(
-        shop.name.isEmpty ? 'حجازي' : shop.name,
+        shop.name.isEmpty ? 'فونخانة' : shop.name,
         textAlign: TextAlign.center,
         style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
       ),

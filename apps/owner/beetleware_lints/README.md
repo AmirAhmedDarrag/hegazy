@@ -2,7 +2,7 @@
 
 ## What it’s for
 
-**Project-specific static analysis** and lightweight checks for the Hegazy Owner template (and forks): rules around **ScreenUtil shorthands**, **navigation outside overlays**, **naming suffixes**, and other conventions enforced without `custom_lint` (see below).
+**Project-specific static analysis** and lightweight checks for the Fonkhana Owner template (and forks): rules around **ScreenUtil shorthands**, **navigation outside overlays**, **naming suffixes**, and other conventions enforced without `custom_lint` (see below).
 
 Run it in CI or locally to catch drift from team standards early.
 
@@ -30,7 +30,7 @@ From the **app root** (where `lib/` lives):
 dart run beetleware_lints
 ```
 
-### In the Hegazy Owner template
+### In the Fonkhana Owner template
 
 The main app package (**`beetleware`**, same folder as `lib/` and the root `pubspec.yaml`) lists this under `dev_dependencies` with `path: beetleware_lints`. Run `dart run beetleware_lints` from **that** directory, not from inside `beetleware_lints/`.
 

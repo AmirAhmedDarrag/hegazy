@@ -94,12 +94,12 @@ jobs:
           $version = (Select-String -Path pubspec.yaml -Pattern '^version: ([0-9.]+)').Matches[0].Groups[1].Value
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           if (-not (Test-Path $iscc)) { choco install innosetup --yes --no-progress }
-          & $iscc "/DVersion=$version" "/DSource=$PWD\build\windows\x64\runner\Release" "/DOutput=$env:RUNNER_TEMP\installer" windows\installer\hegazy.iss
+          & $iscc "/DVersion=$version" "/DSource=$PWD\build\windows\x64\runner\Release" "/DOutput=$env:RUNNER_TEMP\installer" windows\installer\fonkhana.iss
           if ($LASTEXITCODE) { exit 1 }
-          # The same files without an installer: unpack the folder and open Hegazy.exe.
+          # The same files without an installer: unpack the folder and open Fonkhana.exe.
           New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\portable" | Out-Null
-          Copy-Item build\windows\x64\runner\Release "$env:RUNNER_TEMP\portable\Hegazy" -Recurse
-          Compress-Archive "$env:RUNNER_TEMP\portable\Hegazy" "$env:RUNNER_TEMP\installer\hegazy-desktop-$version-windows-portable.zip"
+          Copy-Item build\windows\x64\runner\Release "$env:RUNNER_TEMP\portable\Fonkhana" -Recurse
+          Compress-Archive "$env:RUNNER_TEMP\portable\Fonkhana" "$env:RUNNER_TEMP\installer\fonkhana-desktop-$version-windows-portable.zip"
           Get-FileHash "$env:RUNNER_TEMP\installer\*" | Format-List
 
       - name: Install, open, open again, uninstall
@@ -109,8 +109,8 @@ jobs:
           $setup = (Get-ChildItem "$env:RUNNER_TEMP\installer\*.exe").FullName
           $done = Start-Process $setup '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
           if ($done.ExitCode) { throw "installer ended with $($done.ExitCode)" }
-          $program = "$env:ProgramFiles\Hegazy\Hegazy.exe"
-          $data = "$env:APPDATA\com.hegazy\Hegazy\hegazy.db"
+          $program = "$env:ProgramFiles\Fonkhana\Fonkhana.exe"
+          $data = "$env:APPDATA\com.fonkhana\Fonkhana\fonkhana.db"
           $first = Start-Process $program -PassThru
           Start-Sleep 20
           if ($first.HasExited) { throw "the program closed with $($first.ExitCode)" }
@@ -120,13 +120,13 @@ jobs:
           [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen(0, 0, 0, 0, $picture.Size)
           New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\pictures" | Out-Null
           $picture.Save("$env:RUNNER_TEMP\pictures\installed.png")
-          Get-ChildItem "$env:APPDATA\com.hegazy" -Recurse -File | Format-Table FullName, Length
+          Get-ChildItem "$env:APPDATA\com.fonkhana" -Recurse -File | Format-Table FullName, Length
           if (-not (Test-Path $data)) { throw 'no database was made' }
           Start-Process $program
           Start-Sleep 5
-          if (@(Get-Process Hegazy).Count -ne 1) { throw 'a second copy opened' }
+          if (@(Get-Process Fonkhana).Count -ne 1) { throw 'a second copy opened' }
           Stop-Process -Id $first.Id; Start-Sleep 3
-          Start-Process "$env:ProgramFiles\Hegazy\unins000.exe" '/VERYSILENT /SUPPRESSMSGBOXES' -Wait
+          Start-Process "$env:ProgramFiles\Fonkhana\unins000.exe" '/VERYSILENT /SUPPRESSMSGBOXES' -Wait
           Start-Sleep 5
           if (Test-Path $program) { throw 'the program is still there after uninstalling' }
           if (-not (Test-Path $data)) { throw 'uninstalling erased the data' }
@@ -134,7 +134,7 @@ jobs:
       - name: Portable copy opens
         run: |
           Expand-Archive (Get-ChildItem "$env:RUNNER_TEMP\installer\*.zip").FullName "$env:RUNNER_TEMP\unpacked"
-          $program = Start-Process "$env:RUNNER_TEMP\unpacked\Hegazy\Hegazy.exe" -PassThru
+          $program = Start-Process "$env:RUNNER_TEMP\unpacked\Fonkhana\Fonkhana.exe" -PassThru
           Start-Sleep 12
           if ($program.HasExited) { throw "the program closed with $($program.ExitCode)" }
           Stop-Process -Id $program.Id
@@ -145,7 +145,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $version = (Select-String -Path apps/desktop/pubspec.yaml -Pattern '^version: ([0-9.]+)').Matches[0].Groups[1].Value
-          gh release create "windows-$version-run$env:GITHUB_RUN_NUMBER" (Get-ChildItem "$env:RUNNER_TEMP\installer\*").FullName --draft --title "Hegazy for Windows $version" --notes "Installer and portable copy for Windows 10 and later. For trying, not published." --target $env:GITHUB_SHA
+          gh release create "windows-$version-run$env:GITHUB_RUN_NUMBER" (Get-ChildItem "$env:RUNNER_TEMP\installer\*").FullName --draft --title "Fonkhana for Windows $version" --notes "Installer and portable copy for Windows 10 and later. For trying, not published." --target $env:GITHUB_SHA
 
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}

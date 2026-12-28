@@ -1,6 +1,6 @@
-import 'package:hegazy_staff/core/localization/app_message_key.dart';
-import 'package:hegazy_staff/core/localization/app_message_key_l10n.dart';
-import 'package:hegazy_staff/core/localization/app_message_key_mapper.dart';
+import 'package:fonkhana_staff/core/localization/app_message_key.dart';
+import 'package:fonkhana_staff/core/localization/app_message_key_l10n.dart';
+import 'package:fonkhana_staff/core/localization/app_message_key_mapper.dart';
 
 import '../../features/shop/presentation/words/shop_words.dart';
 import 'failure.dart';

@@ -98,7 +98,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In ar, this message translates to:
-  /// **'حجازي'**
+  /// **'فونخانة'**
   String get appTitle;
 
   /// No description provided for @appSubtitle.
@@ -500,7 +500,7 @@ abstract class AppLocalizations {
   /// No description provided for @connectHint.
   ///
   /// In ar, this message translates to:
-  /// **'اتأكد إن الموبايل على واي فاي المحل، وإن برنامج حجازي مفتوح على الكمبيوتر.'**
+  /// **'اتأكد إن الموبايل على واي فاي المحل، وإن برنامج فونخانة مفتوح على الكمبيوتر.'**
   String get connectHint;
 
   /// No description provided for @connectLost.
@@ -746,7 +746,7 @@ abstract class AppLocalizations {
   /// No description provided for @linkBadCode.
   ///
   /// In ar, this message translates to:
-  /// **'الكود ده مش كود ربط من برنامج حجازي.'**
+  /// **'الكود ده مش كود ربط من برنامج فونخانة.'**
   String get linkBadCode;
 
   /// No description provided for @linkCancelled.

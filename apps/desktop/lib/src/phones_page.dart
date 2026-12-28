@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
-import 'package:hegazy_data/hegazy_data.dart';
-import 'package:hegazy_design/hegazy_design.dart';
-import 'package:hegazy_link/server.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
+import 'package:fonkhana_design/fonkhana_design.dart';
+import 'package:fonkhana_link/server.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'day_picker.dart';
@@ -46,7 +46,7 @@ class _PhonesPageState extends State<PhonesPage> {
                 title: 'موبايلات الموظفين',
                 children: [
                   const Text(
-                    'الموظف ينزّل تطبيق «حجازي الموظفين»، ويكون على نفس واي فاي '
+                    'الموظف ينزّل تطبيق «فونخانة الموظفين»، ويكون على نفس واي فاي '
                     'المحل، ويعمل scan للـQR، ويدخل باسم المستخدم وكلمة السر '
                     'بتوعه. البرنامج لازم يفضل مفتوح على الكمبيوتر.',
                   ),
@@ -289,7 +289,7 @@ class _PairDialogState extends State<PairDialog> {
       children: [
         QrBox(code.encode(), size: 260),
         Text(
-          'من تطبيق «${widget.owner ? 'حجازي المالك' : 'حجازي الموظفين'}»: '
+          'من تطبيق «${widget.owner ? 'فونخانة المالك' : 'فونخانة الموظفين'}»: '
           'ربط بالكمبيوتر، وصوّر الـQR.',
           textAlign: TextAlign.center,
         ),

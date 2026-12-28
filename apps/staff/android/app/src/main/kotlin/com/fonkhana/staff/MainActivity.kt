@@ -1,4 +1,4 @@
-package com.hegazy.staff
+package com.fonkhana.staff
 
 import android.net.ConnectivityManager
 import android.net.Network

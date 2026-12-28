@@ -10,10 +10,10 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
 #ifndef _DEBUG
   // One copy at a time: two would write to one database. The installer looks for
   // the same name before it replaces the files.
-  ::CreateMutexW(nullptr, FALSE, L"HegazyDesktop");
+  ::CreateMutexW(nullptr, FALSE, L"FonkhanaDesktop");
   if (::GetLastError() == ERROR_ALREADY_EXISTS) {
     HWND open = ::FindWindowW(L"FLUTTER_RUNNER_WIN32_WINDOW",
-                              L"\u062D\u062C\u0627\u0632\u064A");
+                              L"\u0641\u0648\u0646\u062E\u0627\u0646\u0629");
     if (open) {
       if (::IsIconic(open)) ::ShowWindow(open, SW_RESTORE);
       ::SetForegroundWindow(open);
@@ -42,7 +42,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   FlutterWindow window(project);
   Win32Window::Point origin(10, 10);
   Win32Window::Size size(1280, 820);
-  if (!window.Create(L"\u062D\u062C\u0627\u0632\u064A", origin, size)) {
+  if (!window.Create(L"\u0641\u0648\u0646\u062E\u0627\u0646\u0629", origin, size)) {
     return EXIT_FAILURE;
   }
   window.SetQuitOnClose(true);

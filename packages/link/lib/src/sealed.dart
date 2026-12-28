@@ -10,10 +10,10 @@ import 'package:cryptography/cryptography.dart';
 /// A copy of the shop that may lie where anyone can take it: without its key
 /// it says nothing but when it was made.
 ///
-/// `HGZS1` and a line end, the time in 8 bytes, a nonce of 12, then the
+/// `FNKS1` and a line end, the time in 8 bytes, a nonce of 12, then the
 /// squeezed database with its seal of 16.
 abstract final class Sealed {
-  static final _start = ascii.encode('HGZS1\n');
+  static final _start = ascii.encode('FNKS1\n');
   static const _nonceAt = 14, _bodyAt = 26, _mac = 16;
 
   /// How much of it [timeOf] needs.
@@ -126,7 +126,7 @@ abstract final class RecoveryCode {
     }
     // It is random, not chosen, so it needs no slow hash.
     return base64Url.encode(
-      sha256.convert(utf8.encode('hegazy backup $clean')).bytes,
+      sha256.convert(utf8.encode('fonkhana backup $clean')).bytes,
     );
   }
 }

@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:hegazy_owner/core/assets/sounds/sounds.dart';
-import 'package:hegazy_owner/core/utils/haptic_feedback_utils.dart';
-import 'package:hegazy_owner/core/utils/screen_extensions.dart';
-import 'package:hegazy_owner/core/utils/sound_manager.dart';
+import 'package:fonkhana_owner/core/assets/sounds/sounds.dart';
+import 'package:fonkhana_owner/core/utils/haptic_feedback_utils.dart';
+import 'package:fonkhana_owner/core/utils/screen_extensions.dart';
+import 'package:fonkhana_owner/core/utils/sound_manager.dart';
 import 'package:flutter/material.dart';
 
 import '../../theme/extensions/context_extensions.dart';

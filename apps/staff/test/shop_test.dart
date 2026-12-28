@@ -1,8 +1,8 @@
 import 'package:drift/drift.dart' hide isNull;
 import 'package:flutter/material.dart' hide Table;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hegazy_data/hegazy_data.dart';
-import 'package:hegazy_link/hegazy_link.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
+import 'package:fonkhana_link/fonkhana_link.dart';
 
 import 'support.dart';
 
@@ -23,7 +23,7 @@ Future<int> _count(
 Future<int> _drawer(WidgetTester tester) => real(
   tester,
   () async =>
-      (await Ledger(db, userId: admin).balances())[HegazyDatabase.drawerId] ??
+      (await Ledger(db, userId: admin).balances())[FonkhanaDatabase.drawerId] ??
       0,
 );
 
@@ -214,7 +214,7 @@ void main() {
       await other.signIn('admin', 'secret1');
       await RemoteShop(other).recordMoney(
         OperationKind.cashIn,
-        HegazyDatabase.drawerId,
+        FonkhanaDatabase.drawerId,
         first: pounds(300),
         note: 'عربون',
         what: 'نقدية',

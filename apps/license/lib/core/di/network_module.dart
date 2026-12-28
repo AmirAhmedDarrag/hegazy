@@ -1,7 +1,7 @@
 import 'package:app_chucker/app_chucker.dart';
 
 import 'package:app_dio_logger/app_dio_logger.dart';
-import 'package:hegazy_license/core/network/interceptors/error_interceptor.dart';
+import 'package:fonkhana_license/core/network/interceptors/error_interceptor.dart';
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
 

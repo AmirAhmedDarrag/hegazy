@@ -3,13 +3,13 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hegazy_data/hegazy_data.dart';
-import 'package:hegazy_desktop/src/barcode_strip.dart';
-import 'package:hegazy_desktop/src/paper_head.dart';
-import 'package:hegazy_desktop/src/printer.dart';
-import 'package:hegazy_desktop/src/scan_catcher.dart';
-import 'package:hegazy_desktop/src/shell.dart';
-import 'package:hegazy_desktop/src/shop_look.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
+import 'package:fonkhana_desktop/src/barcode_strip.dart';
+import 'package:fonkhana_desktop/src/paper_head.dart';
+import 'package:fonkhana_desktop/src/printer.dart';
+import 'package:fonkhana_desktop/src/scan_catcher.dart';
+import 'package:fonkhana_desktop/src/shell.dart';
+import 'package:fonkhana_desktop/src/shop_look.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart' show Printer;
@@ -19,7 +19,7 @@ import 'support.dart';
 void main() {
   final jobs = <PrintJob>[];
   final papers = <Uint8List>[];
-  final keep = Platform.environment['HEGAZY_PICTURES'];
+  final keep = Platform.environment['FONKHANA_PICTURES'];
 
   int pages(Uint8List pdf) =>
       RegExp(r'/Type\s*/Page\b(?!s)')
@@ -58,7 +58,7 @@ void main() {
       before: () async {
         admin = (await users.createAdmin(
           username: 'admin',
-          name: 'حجازي الكبير',
+          name: 'الحاج سامي',
           password: 'secret1',
         )).id;
         final stock = StockBook(db, userId: admin);

@@ -552,6 +552,27 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
+  fonkhana_data:
+    dependency: "direct main"
+    description:
+      path: "../../packages/data"
+      relative: true
+    source: path
+    version: "0.0.0"
+  fonkhana_design:
+    dependency: "direct main"
+    description:
+      path: "../../packages/design"
+      relative: true
+    source: path
+    version: "0.0.0"
+  fonkhana_link:
+    dependency: "direct main"
+    description:
+      path: "../../packages/link"
+      relative: true
+    source: path
+    version: "0.0.0"
   frontend_server_client:
     dependency: transitive
     description:
@@ -592,27 +613,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.3.2"
-  hegazy_data:
-    dependency: "direct main"
-    description:
-      path: "../../packages/data"
-      relative: true
-    source: path
-    version: "0.0.0"
-  hegazy_design:
-    dependency: "direct main"
-    description:
-      path: "../../packages/design"
-      relative: true
-    source: path
-    version: "0.0.0"
-  hegazy_link:
-    dependency: "direct main"
-    description:
-      path: "../../packages/link"
-      relative: true
-    source: path
-    version: "0.0.0"
   hooks:
     dependency: transitive
     description:

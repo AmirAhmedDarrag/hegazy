@@ -1,9 +1,9 @@
-import 'package:hegazy_data/hegazy_data.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
 
 /// Records the client's own sheet for 28 December, row by row, on an empty
 /// database: (moved, cash). Returns the accounts by name.
 Future<Map<String, String>> recordClientDay(
-  HegazyDatabase db,
+  FonkhanaDatabase db,
   String admin, {
   DateTime Function()? clock,
 }) async {
@@ -17,8 +17,8 @@ Future<Map<String, String>> recordClientDay(
   final fawry2 = await book.addMachine('فوري 2');
   final opay = await book.addMachine('أوباي');
   final aman = await book.addMachine('أمان');
-  const drawer = HegazyDatabase.drawerId;
-  const instapay = HegazyDatabase.instapayId;
+  const drawer = FonkhanaDatabase.drawerId;
+  const instapay = FonkhanaDatabase.instapayId;
 
   for (final (account, pounds) in [
     (drawer, 28230),

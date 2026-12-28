@@ -1,7 +1,7 @@
 import 'dart:async';
-import 'package:hegazy_staff/core/network/api_routes.dart';
-import 'package:hegazy_staff/core/network/models/api_response.dart';
-import 'package:hegazy_staff/core/network/models/credentials.dart';
+import 'package:fonkhana_staff/core/network/api_routes.dart';
+import 'package:fonkhana_staff/core/network/models/api_response.dart';
+import 'package:fonkhana_staff/core/network/models/credentials.dart';
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
 

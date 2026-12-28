@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:hegazy_data/hegazy_data.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart' show SqliteException, sqlite3;
 
@@ -87,7 +87,7 @@ class ShopWatch implements ShopSource {
   StreamSubscription<LinkState>? _linked;
   Timer? _timer, _lost;
   Json? _remote;
-  HegazyDatabase? _db;
+  FonkhanaDatabase? _db;
   Books? _books;
   late Directory _place;
   var _live = false, _closed = false;
@@ -240,7 +240,7 @@ class ShopWatch implements ShopSource {
 
   Future<void> _openCopy() async {
     if (_closed || !await _copy.exists() || !await _madeAt.exists()) return;
-    final db = HegazyDatabase.open(_copy);
+    final db = FonkhanaDatabase.open(_copy);
     try {
       final viewer = await UserBook(db).viewer();
       _copyAt = DateTime.fromMillisecondsSinceEpoch(
@@ -333,7 +333,7 @@ class ShopWatch implements ShopSource {
     try {
       final db = sqlite3.open(file.path);
       try {
-        return db.userVersion > HegazyDatabase.version
+        return db.userVersion > FonkhanaDatabase.version
             ? WatchProblem.newer
             : null;
       } finally {

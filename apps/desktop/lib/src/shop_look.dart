@@ -2,8 +2,8 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:file_selector/file_selector.dart';
-import 'package:hegazy_data/hegazy_data.dart';
-import 'package:hegazy_design/hegazy_design.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
+import 'package:fonkhana_design/fonkhana_design.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'form_dialog.dart';
@@ -239,7 +239,7 @@ class _ShopSetupState extends State<ShopSetup> {
   // The colour is seen as soon as it is chosen.
   @override
   Widget build(BuildContext context) => Theme(
-    data: hegazyTheme(_color),
+    data: fonkhanaTheme(_color),
     child: Builder(
       builder: (context) => Scaffold(
         backgroundColor: Theme.of(context).colorScheme.inverseSurface,

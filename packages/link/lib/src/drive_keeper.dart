@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:hegazy_data/hegazy_data.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
 import 'package:path/path.dart' as p;
 
 import 'codec.dart';
@@ -362,7 +362,7 @@ class DriveKeeper {
     required Future<T> Function(File sealed) use,
   }) async {
     final plain = File(p.join(_file.parent.path, 'sending.db'));
-    final sealed = File(p.join(_file.parent.path, 'sending.hgz'));
+    final sealed = File(p.join(_file.parent.path, 'sending.fnk'));
     try {
       await book.copyTo(plain, forWatching: forWatching);
       await Sealed.seal(plain, sealed, key, at);
@@ -383,7 +383,7 @@ class DriveKeeper {
       at: at,
       use: (sealed) async {
         Future<DriveFile> put(String? id) =>
-            drive.put(sealed, id: id, name: 'hegazy-watch.hgz', kind: _watch);
+            drive.put(sealed, id: id, name: 'fonkhana-watch.fnk', kind: _watch);
         final before = _kept.watchId;
         DriveFile file;
         try {
@@ -412,7 +412,7 @@ class DriveKeeper {
     DateTime now,
   ) async {
     String two(int n) => '$n'.padLeft(2, '0');
-    final name = 'hegazy-${now.year}-${two(now.month)}-${two(now.day)}.hgz';
+    final name = 'fonkhana-${now.year}-${two(now.month)}-${two(now.day)}.fnk';
     final all = await drive.all(_backup);
     // Another computer may have made one today, with another code on paper.
     final mine =

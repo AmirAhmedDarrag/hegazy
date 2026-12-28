@@ -1,4 +1,4 @@
-import 'package:hegazy_data/hegazy_data.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/localization/app_l10n.dart';
@@ -53,7 +53,7 @@ class AccountCubit extends ShopCubit with CustomerChoice {
     if (one == null || two == null) return null;
     final own = balance + form.accountSign * one;
     final isAgent = account.kind == AccountKind.agent;
-    final drawer = balances[HegazyDatabase.drawerId];
+    final drawer = balances[FonkhanaDatabase.drawerId];
     final filled = form == MoneyForm.agentTopUp ? balances[machine] : null;
     return (
       after: [

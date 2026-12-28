@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:dartz/dartz.dart';
-import 'package:hegazy_license_format/hegazy_license_format.dart';
+import 'package:fonkhana_license_format/fonkhana_license_format.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../core/base/base_repository.dart';

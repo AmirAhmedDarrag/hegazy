@@ -2,16 +2,16 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hegazy_data/hegazy_data.dart';
-import 'package:hegazy_desktop/src/printer.dart';
-import 'package:hegazy_desktop/src/shell.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
+import 'package:fonkhana_desktop/src/printer.dart';
+import 'package:fonkhana_desktop/src/shell.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support.dart';
 
 void main() {
   const search = 'امسح الباركود، أو اكتب السيريال أو الاسم';
-  const drawer = HegazyDatabase.drawerId;
+  const drawer = FonkhanaDatabase.drawerId;
   Finder chip(String label) => find.widgetWithText(ChoiceChip, label);
   late List<(Uint8List, String)> printed;
 
@@ -26,7 +26,7 @@ void main() {
       before: () async {
         admin = (await users.createAdmin(
           username: 'admin',
-          name: 'حجازي الكبير',
+          name: 'الحاج سامي',
           password: 'secret1',
         )).id;
         final book = AccountBook(db, userId: admin);
@@ -100,7 +100,7 @@ void main() {
     final pdf = printed.single.$1;
     expect(String.fromCharCodes(pdf.take(5)), '%PDF-');
     expect(pdf.length, greaterThan(5000));
-    final keep = Platform.environment['HEGAZY_PICTURES'];
+    final keep = Platform.environment['FONKHANA_PICTURES'];
     if (keep != null) File('$keep/invoice.pdf').writeAsBytesSync(pdf);
     await picture(tester, '19-invoice');
     await press(tester, find.text('قفل'));
@@ -161,7 +161,7 @@ void main() {
     await type(tester, 'اسم العميل', 'محمد');
     await press(tester, find.widgetWithText(OutlinedButton, 'بيع'));
     final now = await balances(tester);
-    expect((now[HegazyDatabase.creditId], now[drawer]), (90, 0));
+    expect((now[FonkhanaDatabase.creditId], now[drawer]), (90, 0));
     expect(await quantities(tester), [1, 1]);
 
     await scan(tester, 'مش موجود');

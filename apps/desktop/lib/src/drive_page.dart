@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
-import 'package:hegazy_data/hegazy_data.dart';
-import 'package:hegazy_design/hegazy_design.dart';
-import 'package:hegazy_link/server.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
+import 'package:fonkhana_design/fonkhana_design.dart';
+import 'package:fonkhana_link/server.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -240,7 +240,7 @@ class _OwnerPageState extends State<OwnerPage> {
                     title: 'موبايل صاحب المحل',
                     children: [
                       const Text(
-                        'صاحب المحل ينزّل تطبيق «حجازي المالك»، ويعمل scan '
+                        'صاحب المحل ينزّل تطبيق «فونخانة المالك»، ويعمل scan '
                         'للـQR مرة واحدة وهو على واي فاي المحل. بيشوف كل حاجة '
                         'حتى الأرباح، وما يقدرش يسجّل ولا يعدّل.',
                       ),

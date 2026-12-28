@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hegazy_data/hegazy_data.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
 
 import '../../../../core/base/screen_options.dart';
 import '../../../../core/di/injection.dart';

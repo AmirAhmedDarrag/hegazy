@@ -1,8 +1,8 @@
-name: hegazy_desktop
-description: "Hegazy desktop application."
+name: fonkhana_desktop
+description: "Fonkhana desktop application."
 publish_to: none
 resolution: workspace
-version: 0.1.4+5
+version: 0.2.0+6
 
 environment:
   sdk: ^3.14.3
@@ -16,10 +16,10 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  hegazy_data: any
-  hegazy_design: any
-  hegazy_license_format: any
-  hegazy_link: any
+  fonkhana_data: any
+  fonkhana_design: any
+  fonkhana_license_format: any
+  fonkhana_link: any
   material_ui: ^1.1.0
   path: any
   path_provider: ^2.1.0

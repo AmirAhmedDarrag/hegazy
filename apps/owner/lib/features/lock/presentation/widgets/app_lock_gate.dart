@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hegazy_design/hegazy_design.dart';
+import 'package:fonkhana_design/fonkhana_design.dart';
 
 import '../../../../core/theme/extensions/context_extensions.dart';
 import '../../../../core/utils/screen_extensions.dart';
@@ -57,7 +57,7 @@ class _AppLockGateState extends State<AppLockGate> {
           ColoredBox(
             color: context.colorScheme.surface,
             child: Center(
-              child: HegazyMark(size: 96.radius, style: MarkStyle.owner),
+              child: FonkhanaMark(size: 96.radius, style: MarkStyle.owner),
             ),
           ),
       ],

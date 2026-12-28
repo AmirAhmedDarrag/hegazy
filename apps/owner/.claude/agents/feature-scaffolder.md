@@ -5,7 +5,7 @@ tools: Read, Write, Edit, Bash, Glob, Grep
 model: sonnet
 ---
 
-You scaffold Hegazy Owner features under `lib/features/<feature_name>/`.
+You scaffold Fonkhana Owner features under `lib/features/<feature_name>/`.
 
 Always generate this structure unless user asks to skip parts:
 - `data/`

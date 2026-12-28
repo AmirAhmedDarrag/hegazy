@@ -3,7 +3,7 @@ import 'dart:isolate';
 import 'dart:math';
 
 import 'package:cryptography/cryptography.dart';
-import 'package:hegazy_license_format/hegazy_license_format.dart';
+import 'package:fonkhana_license_format/fonkhana_license_format.dart';
 
 /// The only code anywhere that can make a license. It must never move into a
 /// package that the shop's program uses.

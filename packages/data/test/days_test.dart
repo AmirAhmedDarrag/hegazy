@@ -1,25 +1,25 @@
 import 'dart:io';
 
 import 'package:drift/native.dart';
-import 'package:hegazy_data/hegazy_data.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:test/test.dart';
 
 import 'support.dart';
 
 void main() {
-  late HegazyDatabase db;
+  late FonkhanaDatabase db;
   late UserBook users;
   late Ledger ledger;
   late AccountBook book;
   late DayBook days;
   late String admin, line, fawry;
   var now = DateTime(2026, 12, 28, 12);
-  const drawer = HegazyDatabase.drawerId;
+  const drawer = FonkhanaDatabase.drawerId;
 
   setUp(() async {
     now = DateTime(2026, 12, 28, 12);
-    db = HegazyDatabase(NativeDatabase.memory());
+    db = FonkhanaDatabase(NativeDatabase.memory());
     users = UserBook(db, hasher: quickHasher);
     admin = await addAdmin(db);
     ledger = Ledger(db, userId: admin, clock: () => now);
@@ -229,10 +229,10 @@ void main() {
   });
 
   test('data from before closings and free agents is kept', () async {
-    final dir = Directory.systemTemp.createTempSync('hegazy');
+    final dir = Directory.systemTemp.createTempSync('fonkhana');
     addTearDown(() => dir.deleteSync(recursive: true));
-    final file = File('${dir.path}/hegazy.db');
-    final fresh = HegazyDatabase.open(file);
+    final file = File('${dir.path}/fonkhana.db');
+    final fresh = FonkhanaDatabase.open(file);
     final id = await addAdmin(fresh);
     final old = Ledger(fresh, userId: id);
     await old.opening(drawer, p(10));
@@ -267,7 +267,7 @@ void main() {
       ..execute('PRAGMA user_version = 1')
       ..close();
 
-    final upgraded = HegazyDatabase.open(file);
+    final upgraded = FonkhanaDatabase.open(file);
     addTearDown(upgraded.close);
     final again = Ledger(upgraded, userId: id);
     expect(await again.balance(drawer), p(10));

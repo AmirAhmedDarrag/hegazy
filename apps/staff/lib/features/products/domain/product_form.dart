@@ -1,4 +1,4 @@
-import 'package:hegazy_data/hegazy_data.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
 
 /// What can be done to the stock by filling a form.
 enum ProductAction { add, edit, receive, count, serial, removePiece }

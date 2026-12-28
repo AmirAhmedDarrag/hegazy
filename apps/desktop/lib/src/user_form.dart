@@ -1,4 +1,4 @@
-import 'package:hegazy_design/hegazy_design.dart';
+import 'package:fonkhana_design/fonkhana_design.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'words.dart';

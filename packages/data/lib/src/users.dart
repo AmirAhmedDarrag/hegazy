@@ -44,7 +44,7 @@ class UserBook {
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
 
-  final HegazyDatabase _db;
+  final FonkhanaDatabase _db;
   final PasswordHasher _hasher;
   final DateTime Function() _clock;
 

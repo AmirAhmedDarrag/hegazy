@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
-import 'package:hegazy_data/hegazy_data.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
 import 'package:test/test.dart';
 
 import 'support.dart';
@@ -11,19 +11,19 @@ void main() {
   // The reopening test closes one database before it opens the next.
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
-  late HegazyDatabase db;
+  late FonkhanaDatabase db;
   late Ledger ledger;
   late AccountBook book;
   late String line, fawry, agent, customer;
   var now = DateTime(2026, 12, 28, 12);
 
-  const drawer = HegazyDatabase.drawerId;
-  const instapay = HegazyDatabase.instapayId;
-  const credit = HegazyDatabase.creditId;
+  const drawer = FonkhanaDatabase.drawerId;
+  const instapay = FonkhanaDatabase.instapayId;
+  const credit = FonkhanaDatabase.creditId;
 
   setUp(() async {
     now = DateTime(2026, 12, 28, 12);
-    db = HegazyDatabase(NativeDatabase.memory());
+    db = FonkhanaDatabase(NativeDatabase.memory());
     final admin = await addAdmin(db);
     ledger = Ledger(db, userId: admin, clock: () => now);
     book = AccountBook(db, userId: admin);
@@ -345,14 +345,14 @@ void main() {
   });
 
   test('everything is still there after the program is reopened', () async {
-    final dir = Directory.systemTemp.createTempSync('hegazy');
+    final dir = Directory.systemTemp.createTempSync('fonkhana');
     addTearDown(() => dir.deleteSync(recursive: true));
-    final file = File('${dir.path}/hegazy.db');
-    final first = HegazyDatabase.open(file);
+    final file = File('${dir.path}/fonkhana.db');
+    final first = FonkhanaDatabase.open(file);
     final admin = await addAdmin(first);
     await Ledger(first, userId: admin).cashIn(p(12.75), note: 'x');
     await first.close();
-    final again = HegazyDatabase.open(file);
+    final again = FonkhanaDatabase.open(file);
     expect(await Ledger(again, userId: admin).balance(drawer), 1275);
     expect(await AccountBook(again, userId: admin).all(), hasLength(3));
     await again.close();

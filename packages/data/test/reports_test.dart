@@ -1,12 +1,12 @@
 import 'package:drift/native.dart';
-import 'package:hegazy_data/hegazy_data.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
 import 'package:test/test.dart';
 
 import 'client_day.dart';
 import 'support.dart';
 
 void main() {
-  late HegazyDatabase db;
+  late FonkhanaDatabase db;
   late String admin;
   late ReportBook reports;
   var now = DateTime(2026, 12, 28, 20);
@@ -14,7 +14,7 @@ void main() {
 
   setUp(() async {
     now = DateTime(2026, 12, 28, 20);
-    db = HegazyDatabase(NativeDatabase.memory());
+    db = FonkhanaDatabase(NativeDatabase.memory());
     admin = await addAdmin(db);
     reports = ReportBook(db, userId: admin);
   });
@@ -52,7 +52,7 @@ void main() {
     final sales = SaleBook(db, userId: admin, clock: clock);
     final repairs = RepairBook(db, userId: admin, clock: clock);
     final days = DayBook(db, userId: admin, clock: clock);
-    await ledger.opening(HegazyDatabase.drawerId, p(1000));
+    await ledger.opening(FonkhanaDatabase.drawerId, p(1000));
     final cable = await stock.add(
       name: 'كابل',
       section: ProductSection.accessory,
@@ -61,7 +61,7 @@ void main() {
     );
     Future<String> sell(int quantity) => sales.sell([
       SaleLine(productId: cable, price: p(90), quantity: quantity),
-    ], accountId: HegazyDatabase.drawerId);
+    ], accountId: FonkhanaDatabase.drawerId);
 
     final first = await sell(3); // 120
     final item = (await sales.sale(first)).items.single.id;
@@ -81,7 +81,7 @@ void main() {
     final open = await days.open();
     await days.close(
       throughEntry: open.throughEntry,
-      counted: {HegazyDatabase.drawerId: open.lines.first.expected + p(1)},
+      counted: {FonkhanaDatabase.drawerId: open.lines.first.expected + p(1)},
     );
     r = await reports.report();
     expect((r.profit, r.differences, r.days.length), (0, 0, 0));
@@ -114,7 +114,7 @@ void main() {
 
   test('the drawer day by day, without openings', () async {
     final ledger = Ledger(db, userId: admin, clock: clock);
-    await ledger.opening(HegazyDatabase.drawerId, p(1000));
+    await ledger.opening(FonkhanaDatabase.drawerId, p(1000));
     await ledger.cashIn(p(50), note: 'فكة');
     final wrong = await ledger.cashOut(p(30), note: 'شاي');
     now = DateTime(2026, 12, 29, 12);

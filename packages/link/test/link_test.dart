@@ -3,9 +3,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/native.dart';
-import 'package:hegazy_data/hegazy_data.dart';
-import 'package:hegazy_link/hegazy_link.dart';
-import 'package:hegazy_link/server.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
+import 'package:fonkhana_link/fonkhana_link.dart';
+import 'package:fonkhana_link/server.dart';
 import 'package:test/test.dart';
 
 const quick = PasswordHasher(memoryKiB: 8, iterations: 1);
@@ -33,7 +33,13 @@ class Wire {
     final wire = Wire(await ServerSocket.bind('127.0.0.1', 0), port);
     wire._server.listen((phone) async {
       if (wire.refuses) return phone.destroy();
-      final computer = await Socket.connect('127.0.0.1', wire._to);
+      final Socket computer;
+      try {
+        computer = await Socket.connect('127.0.0.1', wire._to);
+      } on SocketException {
+        // The computer is off.
+        return phone.destroy();
+      }
       wire._open.addAll([phone, computer]);
       void end([Object? _]) {
         phone.destroy();
@@ -72,7 +78,7 @@ Matcher link(LinkProblem problem) =>
     throwsA(isA<LinkException>().having((e) => e.problem, 'problem', problem));
 
 void main() {
-  late HegazyDatabase db;
+  late FonkhanaDatabase db;
   late UserBook users;
   late PhoneServer server;
   late ServerCertificate certificate;
@@ -87,7 +93,7 @@ void main() {
   setUp(() async {
     now = DateTime(2026, 12, 28, 12);
     open = true;
-    db = HegazyDatabase(NativeDatabase.memory());
+    db = FonkhanaDatabase(NativeDatabase.memory());
     users = UserBook(db, hasher: quick);
     admin = (await users.createAdmin(
       username: 'admin',
@@ -477,7 +483,7 @@ void main() {
     final day = await shop.watchOpenDay().first;
     final closed = await shop.closeDay(
       throughEntry: day.throughEntry,
-      counted: {HegazyDatabase.drawerId: 0},
+      counted: {FonkhanaDatabase.drawerId: 0},
       what: 'x',
     );
     expect((await shop.watchClosedDays().first).single.id, closed);

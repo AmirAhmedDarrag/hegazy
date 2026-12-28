@@ -32,7 +32,7 @@ class ServerCertificate {
     final pair = CryptoUtils.generateEcKeyPair();
     final key = pair.privateKey as ECPrivateKey;
     final request = X509Utils.generateEccCsrPem(
-      {'CN': 'hegazy-desktop'},
+      {'CN': 'fonkhana-desktop'},
       key,
       pair.publicKey as ECPublicKey,
     );

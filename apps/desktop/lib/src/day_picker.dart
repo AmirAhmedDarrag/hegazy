@@ -1,4 +1,4 @@
-import 'package:hegazy_data/hegazy_data.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// `28/12/2026 23:05`.

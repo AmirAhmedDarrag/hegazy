@@ -1,3 +1,3 @@
-# hegazy_desktop
+# Fonkhana for the computer
 
-A new Flutter project.
+The shop's main program. See the [README](../../README.md) of the whole project.

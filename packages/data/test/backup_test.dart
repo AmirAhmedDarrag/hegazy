@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:hegazy_data/hegazy_data.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
 import 'package:path/path.dart' as path;
 import 'package:sqlite3/sqlite3.dart' show sqlite3;
 import 'package:test/test.dart';
@@ -15,15 +15,15 @@ Matcher refusesBackup(BackupProblem problem) => throwsA(
 void main() {
   late Directory folder;
   late File file;
-  late HegazyDatabase db;
+  late FonkhanaDatabase db;
   late String admin;
   var now = DateTime(2026, 12, 28, 20);
 
   setUp(() async {
     now = DateTime(2026, 12, 28, 20);
-    folder = await Directory.systemTemp.createTemp('hegazy_backup');
-    file = File(path.join(folder.path, 'hegazy.db'));
-    db = HegazyDatabase.open(file);
+    folder = await Directory.systemTemp.createTemp('fonkhana_backup');
+    file = File(path.join(folder.path, 'fonkhana.db'));
+    db = FonkhanaDatabase.open(file);
     admin = await addAdmin(db);
   });
   tearDown(() async {
@@ -35,7 +35,7 @@ void main() {
   String at(String name) => path.join(folder.path, name);
 
   /// Every row of every table.
-  Future<Map<String, List<Object>>> everything(HegazyDatabase db) async => {
+  Future<Map<String, List<Object>>> everything(FonkhanaDatabase db) async => {
     for (final t in db.allTables)
       t.actualTableName: [
         for (final r
@@ -143,7 +143,7 @@ void main() {
     await expectLater(book().check(at('usb.db'), by: null), denies(null));
 
     final fresh = File(at('fresh.db'));
-    final empty = HegazyDatabase.open(fresh);
+    final empty = FonkhanaDatabase.open(fresh);
     final theirs = BackupBook(empty, fresh);
     final result = await theirs.restore(
       await theirs.check(at('usb.db'), by: null),
@@ -162,8 +162,8 @@ void main() {
     }
     var kept = await books.kept(by: admin);
     expect(kept, hasLength(BackupBook.daysKept));
-    expect(File(at('backups/hegazy-2027-01-03.db')).existsSync(), isFalse);
-    final today = File(at('backups/hegazy-2027-02-02.db'));
+    expect(File(at('backups/fonkhana-2027-01-03.db')).existsSync(), isFalse);
+    final today = File(at('backups/fonkhana-2027-02-02.db'));
     final size = (await books.check(today.path, by: admin)).operations;
     await Ledger(db, userId: admin).cashIn(p(5), note: 'x');
     await books.keepToday();
@@ -208,7 +208,7 @@ void main() {
 
   test('phones paired before the owner had an app stay the staff\'s', () async {
     final old = File('${Directory.systemTemp.createTempSync('v7').path}/v7.db');
-    var now = HegazyDatabase.open(old);
+    var now = FonkhanaDatabase.open(old);
     await PhoneBook(now).add(name: 'قديم', secretHash: 'x');
     await now.customStatement('ALTER TABLE phones DROP COLUMN owner');
     for (final since in [
@@ -222,7 +222,7 @@ void main() {
     }
     await now.customStatement('PRAGMA user_version = 7');
     await now.close();
-    now = HegazyDatabase.open(old);
+    now = FonkhanaDatabase.open(old);
     expect((await now.select(now.phones).get()).single.owner, isFalse);
     expect(await PhoneBook(now).hasOwner(), isFalse);
     await now.close();

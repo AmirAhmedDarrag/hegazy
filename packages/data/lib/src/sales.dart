@@ -99,7 +99,7 @@ class SaleBook {
       _ledger = Ledger(_db, userId: userId, clock: clock),
       _stock = StockBook(_db, userId: userId, clock: clock);
 
-  final HegazyDatabase _db;
+  final FonkhanaDatabase _db;
   final String userId;
   final UserBook _users;
   final Ledger _ledger;
@@ -112,7 +112,7 @@ class SaleBook {
   /// same [id] again changes nothing.
   Future<String> sell(
     List<SaleLine> lines, {
-    String accountId = HegazyDatabase.drawerId,
+    String accountId = FonkhanaDatabase.drawerId,
     String? customerId,
     String? id,
   }) => _db.transaction(() async {
@@ -212,7 +212,7 @@ class SaleBook {
     ]);
     return _ledger.saleReturn(
       items.fold(0, (n, i) => n + back[i.id]! * i.price),
-      accountId: toSameAccount ? sale.accountId : HegazyDatabase.drawerId,
+      accountId: toSameAccount ? sale.accountId : FonkhanaDatabase.drawerId,
       customerId: debtor?.read('customer_id'),
       note: 'فاتورة ${sale.number}: $words',
       id: id,
@@ -327,7 +327,7 @@ OR ?3 AND (instr(ifnull(c.name, ''), ?4) OR instr(ifnull(c.phone, ''), ?1))''',
           // Gifts alone moved no money; they are shown as cash.
           'LEFT JOIN money_entries e ON e.operation_id = s.id '
           'JOIN accounts a ON a.id = '
-          "ifnull(e.account_id, '${HegazyDatabase.drawerId}') "
+          "ifnull(e.account_id, '${FonkhanaDatabase.drawerId}') "
           'LEFT JOIN customers c ON c.id = e.customer_id '
           'WHERE s.number IS NOT NULL AND ($where) '
           'ORDER BY ${first == null ? '' : 's.number = $first DESC, '}'

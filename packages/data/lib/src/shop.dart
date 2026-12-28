@@ -88,7 +88,7 @@ class ShopSettings {
 class ShopBook {
   ShopBook(this._db) : _users = UserBook(_db);
 
-  final HegazyDatabase _db;
+  final FonkhanaDatabase _db;
   final UserBook _users;
 
   /// For whoever prints; it holds nothing private.

@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Hegazy';
+  String get appTitle => 'Fonkhana';
 
   @override
   String get appSubtitle => 'Staff app';
@@ -251,7 +251,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get connectHint =>
-      'Make sure this phone is on the shop\'s Wi-Fi and Hegazy is open on the computer.';
+      'Make sure this phone is on the shop\'s Wi-Fi and Fonkhana is open on the computer.';
 
   @override
   String get connectLost =>
@@ -379,7 +379,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kindWalletOut => 'Transfer out';
 
   @override
-  String get linkBadCode => 'This is not a pairing code from Hegazy.';
+  String get linkBadCode => 'This is not a pairing code from Fonkhana.';
 
   @override
   String get linkCancelled =>

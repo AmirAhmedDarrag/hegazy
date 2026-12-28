@@ -1,7 +1,7 @@
 import '../localization/app_l10n.dart';
-import 'package:hegazy_license/core/localization/app_message_key.dart';
-import 'package:hegazy_license/core/localization/app_message_key_l10n.dart';
-import 'package:hegazy_license/core/localization/app_message_key_mapper.dart';
+import 'package:fonkhana_license/core/localization/app_message_key.dart';
+import 'package:fonkhana_license/core/localization/app_message_key_l10n.dart';
+import 'package:fonkhana_license/core/localization/app_message_key_mapper.dart';
 
 import 'failure.dart';
 

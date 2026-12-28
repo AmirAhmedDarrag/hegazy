@@ -1,7 +1,7 @@
-import 'package:hegazy_staff/core/di/injection.dart';
-import 'package:hegazy_staff/core/network/constants/http_headers_keys.dart';
-import 'package:hegazy_staff/core/network/constants/http_extras_keys.dart';
-import 'package:hegazy_staff/core/network/models/api_response.dart';
+import 'package:fonkhana_staff/core/di/injection.dart';
+import 'package:fonkhana_staff/core/network/constants/http_headers_keys.dart';
+import 'package:fonkhana_staff/core/network/constants/http_extras_keys.dart';
+import 'package:fonkhana_staff/core/network/models/api_response.dart';
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
 

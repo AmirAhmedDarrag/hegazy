@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hegazy_design/hegazy_design.dart';
+import 'package:fonkhana_design/fonkhana_design.dart';
 
 import '../../../../core/base/base_screen.dart';
 import '../../../../core/base/base_state.dart';
@@ -35,7 +35,7 @@ class PairScreen extends BaseScreen<EntryCubit, BaseState> {
           spacing: AppSpacing.lg,
           children: [
             Center(
-              child: HegazyMark(size: 96.radius, style: MarkStyle.staff),
+              child: FonkhanaMark(size: 96.radius, style: MarkStyle.staff),
             ),
             Text(
               l10n.pairTitle,

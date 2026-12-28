@@ -1,4 +1,4 @@
-import 'package:hegazy_license/l10n/app_localizations.dart';
+import 'package:fonkhana_license/l10n/app_localizations.dart';
 
 /// Global l10n — no context needed. Set at root from [AppSettingsCubit] state.
 class AppL10n {

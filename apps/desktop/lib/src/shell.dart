@@ -1,5 +1,5 @@
-import 'package:hegazy_data/hegazy_data.dart';
-import 'package:hegazy_design/hegazy_design.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
+import 'package:fonkhana_design/fonkhana_design.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'backup_page.dart';
@@ -10,7 +10,7 @@ import 'license_page.dart';
 import 'money_page.dart';
 import 'movements_page.dart';
 
-import 'package:hegazy_link/server.dart';
+import 'package:fonkhana_link/server.dart';
 
 import 'phone_host.dart';
 import 'products_page.dart';
@@ -66,7 +66,7 @@ class Shell extends StatefulWidget {
   });
 
   final SignedInUser user;
-  final HegazyDatabase db;
+  final FonkhanaDatabase db;
   final UserBook users;
   final VoidCallback onSignOut;
   final Backups? backups;
@@ -279,13 +279,13 @@ class _ShopName extends StatelessWidget {
             ),
           )
         else
-          const HegazyMark(size: 48),
+          const FonkhanaMark(size: 48),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                named ? shop.name : 'حجازي',
+                named ? shop.name : 'فونخانة',
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: (named ? type.titleMedium : type.headlineSmall)
@@ -296,7 +296,7 @@ class _ShopName extends StatelessWidget {
               ),
               if (named)
                 Text(
-                  'حجازي',
+                  'فونخانة',
                   style: type.bodySmall?.copyWith(color: Colors.white70),
                 ),
             ],

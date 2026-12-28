@@ -7,7 +7,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hegazy_design/hegazy_design.dart';
+import 'package:fonkhana_design/fonkhana_design.dart';
 
 const apps = '../../apps';
 
@@ -63,7 +63,7 @@ Future<Uint8List> draw(
     ..translate((pixels - side) / 2, (pixels - side) / 2)
     // Its own layer, so that the badge can cut into the phone.
     ..saveLayer(null, Paint());
-  HegazyMarkPainter(
+  FonkhanaMarkPainter(
     style,
     corner: corner,
     ground: ground,

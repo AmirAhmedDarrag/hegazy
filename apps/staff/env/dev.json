@@ -1,8 +1,8 @@
 {
   "ENV": "dev",
-  "BASE_URL": "https://hegazy.invalid",
-  "BASE_IMAGE_URL": "https://hegazy.invalid",
-  "APP_NAME": "Hegazy Dev",
+  "BASE_URL": "https://fonkhana.invalid",
+  "BASE_IMAGE_URL": "https://fonkhana.invalid",
+  "APP_NAME": "Fonkhana Dev",
   "MAPS_API_KEY": "",
   "ENABLE_CHUCKER": "true"
 }

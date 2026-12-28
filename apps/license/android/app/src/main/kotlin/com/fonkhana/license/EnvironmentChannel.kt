@@ -1,4 +1,4 @@
-package com.hegazy.staff
+package com.fonkhana.license
 
 import android.os.Build
 import io.flutter.embedding.engine.FlutterEngine

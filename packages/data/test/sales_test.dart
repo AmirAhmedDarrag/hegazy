@@ -1,5 +1,5 @@
 import 'package:drift/native.dart';
-import 'package:hegazy_data/hegazy_data.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
 import 'package:test/test.dart';
 
 import 'support.dart';
@@ -8,7 +8,7 @@ Matcher refusesStock(StockProblem problem) =>
     throwsA(isA<StockException>().having((e) => e.problem, 'problem', problem));
 
 void main() {
-  late HegazyDatabase db;
+  late FonkhanaDatabase db;
   late UserBook users;
   late Ledger ledger;
   late AccountBook book;
@@ -16,11 +16,11 @@ void main() {
   late SaleBook sales;
   late String admin, line, fawry, phone, cable, piece;
   var now = DateTime(2026, 12, 28, 12);
-  const drawer = HegazyDatabase.drawerId;
+  const drawer = FonkhanaDatabase.drawerId;
 
   setUp(() async {
     now = DateTime(2026, 12, 28, 12);
-    db = HegazyDatabase(NativeDatabase.memory());
+    db = FonkhanaDatabase(NativeDatabase.memory());
     users = UserBook(db, hasher: quickHasher);
     admin = await addAdmin(db);
     ledger = Ledger(db, userId: admin, clock: () => now);
@@ -116,10 +116,10 @@ void main() {
   test('each way of paying fills its own account', () async {
     final wallet = await sales.sell([cables(1)], accountId: line);
     await sales.sell([cables(1)], accountId: fawry);
-    await sales.sell([cables(1)], accountId: HegazyDatabase.instapayId);
+    await sales.sell([cables(1)], accountId: FonkhanaDatabase.instapayId);
     expect(await ledger.balance(line), p(90));
     expect(await ledger.balance(fawry), p(90));
-    expect(await ledger.balance(HegazyDatabase.instapayId), p(90));
+    expect(await ledger.balance(FonkhanaDatabase.instapayId), p(90));
     expect(await ledger.balance(drawer), 0);
     // Transfers' own profit does not count them.
     expect(await ledger.profit(from: DateTime(2020), to: DateTime(2100)), 0);
@@ -128,7 +128,7 @@ void main() {
     await sales.giveBack(wallet, {item: 1}, toSameAccount: true);
     expect(await ledger.balance(line), 0);
     final agent = await book.addAgent(name: 'لاشين');
-    for (final wrong in [agent, HegazyDatabase.creditId, 'x']) {
+    for (final wrong in [agent, FonkhanaDatabase.creditId, 'x']) {
       await expectLater(
         sales.sell([cables(1)], accountId: wrong),
         refuses(MoneyProblem.wrongAccount),

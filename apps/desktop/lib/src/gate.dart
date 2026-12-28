@@ -1,11 +1,11 @@
-import 'package:hegazy_data/hegazy_data.dart';
-import 'package:hegazy_design/hegazy_design.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
+import 'package:fonkhana_design/fonkhana_design.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'backup_page.dart';
 import 'license_page.dart';
 
-import 'package:hegazy_link/server.dart';
+import 'package:fonkhana_link/server.dart';
 
 import 'phone_host.dart';
 import 'reset_form.dart';
@@ -24,7 +24,7 @@ class Gate extends StatefulWidget {
     this.drive,
   });
 
-  final HegazyDatabase db;
+  final FonkhanaDatabase db;
   final UserBook users;
   final Backups? backups;
   final PhoneHost? host;
@@ -191,7 +191,7 @@ class _Welcome extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Center(child: HegazyMark(size: 72)),
+              const Center(child: FonkhanaMark(size: 72)),
               const SizedBox(height: 16),
               Text(
                 title,

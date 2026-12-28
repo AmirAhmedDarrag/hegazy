@@ -1,9 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hegazy_design/hegazy_design.dart';
-import 'package:hegazy_owner/app.dart';
-import 'package:hegazy_owner/core/di/injection.dart';
-import 'package:hegazy_owner/core/localization/localization_service.dart';
+import 'package:fonkhana_design/fonkhana_design.dart';
+import 'package:fonkhana_owner/app.dart';
+import 'package:fonkhana_owner/core/di/injection.dart';
+import 'package:fonkhana_owner/core/localization/localization_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -18,11 +18,11 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
 
     expect(tester.takeException(), isNull);
-    expect(find.byType(HegazyMark), findsOneWidget);
-    expect(find.text('حجازي المالك'), findsOneWidget);
+    expect(find.byType(FonkhanaMark), findsOneWidget);
+    expect(find.text('فونخانة المالك'), findsOneWidget);
     expect(find.text('متابعة المحل'), findsOneWidget);
     expect(
-      Directionality.of(tester.element(find.byType(HegazyMark))),
+      Directionality.of(tester.element(find.byType(FonkhanaMark))),
       TextDirection.rtl,
     );
     await tester.pumpWidget(const SizedBox());

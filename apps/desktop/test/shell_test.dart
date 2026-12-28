@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hegazy_data/hegazy_data.dart';
-import 'package:hegazy_design/hegazy_design.dart';
-import 'package:hegazy_desktop/src/shell.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
+import 'package:fonkhana_design/fonkhana_design.dart';
+import 'package:fonkhana_desktop/src/shell.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support.dart';

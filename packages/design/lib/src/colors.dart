@@ -1,11 +1,11 @@
 import 'package:flutter/widgets.dart';
 
-/// The Hegazy palette. Green is money coming in, red is money going out, and
+/// The Fonkhana palette. Green is money coming in, red is money going out, and
 /// neither is used for anything else.
 abstract final class HColors {
-  static const navy = Color(0xFF14235F);
-  static const action = Color(0xFF2A45B8);
-  static const accent = Color(0xFF2FBF71);
+  static const navy = Color(0xFF123A6B);
+  static const action = Color(0xFF1D5FAE);
+  static const accent = Color(0xFFF4CE9B);
 
   static const page = Color(0xFFF1F3F9);
   static const surface = Color(0xFFFFFFFF);

@@ -41,7 +41,7 @@ AppLoaders.threeArchedCircle(
 
 Typical pattern in a host app: wrap in a fixed `SizedBox` if the parent does not constrain size.
 
-### In the Hegazy Staff template (`lib/`)
+### In the Fonkhana Staff template (`lib/`)
 
 The shared **button-sized** loader wraps `AppLoaders.threeArchedCircle` with theme primary and `ScreenUtil` sizing — see `lib/core/widgets/loaders/app_loader.dart`:
 

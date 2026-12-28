@@ -1,4 +1,4 @@
-import 'package:hegazy_license/core/theme/extensions/context_extensions.dart';
+import 'package:fonkhana_license/core/theme/extensions/context_extensions.dart';
 import 'package:flutter/material.dart';
 
 import '../base/screen_options.dart';

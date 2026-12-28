@@ -84,13 +84,13 @@ class Ledger {
     : _users = UserBook(_db),
       _clock = clock ?? DateTime.now;
 
-  final HegazyDatabase _db;
+  final FonkhanaDatabase _db;
   final String userId;
   final UserBook _users;
   final DateTime Function() _clock;
 
-  static const _drawer = HegazyDatabase.drawerId;
-  static const _credit = HegazyDatabase.creditId;
+  static const _drawer = FonkhanaDatabase.drawerId;
+  static const _credit = FonkhanaDatabase.creditId;
 
   /// Operations ---------------------------------------------------------------
 

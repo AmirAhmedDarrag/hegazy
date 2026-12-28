@@ -1,4 +1,4 @@
-import 'package:hegazy_design/hegazy_design.dart';
+import 'package:fonkhana_design/fonkhana_design.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -38,7 +38,7 @@ class UnlockScreen extends BaseScreen<AccessCubit, BaseState> {
         child: Column(
           spacing: AppSpacing.xl,
           children: [
-            HegazyMark(size: 96.radius, style: MarkStyle.license),
+            FonkhanaMark(size: 96.radius, style: MarkStyle.license),
             Text(l10n.appTitle, style: context.textTheme.headlineSmall),
             AppTextField(
               hintText: l10n.password,

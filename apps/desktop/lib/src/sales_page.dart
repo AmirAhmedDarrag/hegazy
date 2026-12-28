@@ -1,5 +1,5 @@
-import 'package:hegazy_data/hegazy_data.dart';
-import 'package:hegazy_design/hegazy_design.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
+import 'package:fonkhana_design/fonkhana_design.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'customer_fields.dart';
@@ -262,7 +262,7 @@ class _NewSaleState extends State<_NewSale> {
     if (_busy) return;
     final wrong = _lines.where((l) => l.each == null).firstOrNull;
     final account = _pay == _Pay.cash
-        ? HegazyDatabase.drawerId
+        ? FonkhanaDatabase.drawerId
         : accounts.length == 1
         ? accounts.single.id
         : _account;

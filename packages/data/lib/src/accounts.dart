@@ -13,7 +13,7 @@ import 'users.dart';
 class AccountBook {
   AccountBook(this._db, {required this.userId}) : _users = UserBook(_db);
 
-  final HegazyDatabase _db;
+  final FonkhanaDatabase _db;
   final String userId;
   final UserBook _users;
 

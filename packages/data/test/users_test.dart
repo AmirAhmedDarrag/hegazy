@@ -1,11 +1,11 @@
 import 'package:drift/native.dart';
-import 'package:hegazy_data/hegazy_data.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
 import 'package:test/test.dart';
 
 import 'support.dart';
 
 void main() {
-  late HegazyDatabase db;
+  late FonkhanaDatabase db;
   late UserBook users;
   late String admin, staff, line, fawry, agent, customer;
   late Ledger owner, ledger;
@@ -13,7 +13,7 @@ void main() {
 
   setUp(() async {
     now = DateTime(2026, 12, 28, 12);
-    db = HegazyDatabase(NativeDatabase.memory());
+    db = FonkhanaDatabase(NativeDatabase.memory());
     users = UserBook(db, hasher: quickHasher, clock: () => now);
     admin = await addAdmin(db);
     staff = await users.add(
@@ -174,7 +174,7 @@ void main() {
     test('a new user can record every kind, under their name', () async {
       await ledger.walletIn(line, received: p(10), paidOut: p(9));
       await ledger.walletOut(
-        HegazyDatabase.instapayId,
+        FonkhanaDatabase.instapayId,
         sent: p(9),
         charged: p(10),
         customerId: customer,
@@ -199,8 +199,11 @@ void main() {
       ),
       (
         Permission.instapayRecord,
-        (l) =>
-            l.walletOut(HegazyDatabase.instapayId, sent: p(9), charged: p(10)),
+        (l) => l.walletOut(
+          FonkhanaDatabase.instapayId,
+          sent: p(9),
+          charged: p(10),
+        ),
       ),
       (
         Permission.machinesRecord,
@@ -230,9 +233,9 @@ void main() {
       (Permission.cashRecord, (l) => l.cashIn(p(1), note: 'x')),
       (Permission.cashRecord, (l) => l.cashOut(p(1), note: 'x')),
       (Permission.vodafoneView, (l) => l.balance(line)),
-      (Permission.instapayView, (l) => l.balance(HegazyDatabase.instapayId)),
+      (Permission.instapayView, (l) => l.balance(FonkhanaDatabase.instapayId)),
       (Permission.machinesView, (l) => l.balance(fawry)),
-      (Permission.cashView, (l) => l.balance(HegazyDatabase.drawerId)),
+      (Permission.cashView, (l) => l.balance(FonkhanaDatabase.drawerId)),
       (Permission.creditView, (l) => l.owedBy(customer)),
       (Permission.agentsView, (l) => l.owedToAgent(agent)),
       (Permission.movementsView, (l) => l.entriesOf('any')),
@@ -304,7 +307,7 @@ void main() {
       final book = AccountBook(db, userId: staff);
       final seen = {for (final a in await book.all()) a.id};
       expect(seen, isNot(contains(fawry)));
-      expect(seen, isNot(contains(HegazyDatabase.drawerId)));
+      expect(seen, isNot(contains(FonkhanaDatabase.drawerId)));
       expect(seen, contains(line));
       expect((await ledger.balances()).keys.toSet(), seen);
     });

@@ -7199,9 +7199,9 @@ class PhoneRequestsCompanion extends UpdateCompanion<PhoneRequest> {
   }
 }
 
-abstract class _$HegazyDatabase extends GeneratedDatabase {
-  _$HegazyDatabase(QueryExecutor e) : super(e);
-  $HegazyDatabaseManager get managers => $HegazyDatabaseManager(this);
+abstract class _$FonkhanaDatabase extends GeneratedDatabase {
+  _$FonkhanaDatabase(QueryExecutor e) : super(e);
+  $FonkhanaDatabaseManager get managers => $FonkhanaDatabaseManager(this);
   late final $UsersTable users = $UsersTable(this);
   late final $UserPermissionsTable userPermissions = $UserPermissionsTable(
     this,
@@ -7349,11 +7349,11 @@ typedef $$UsersTableUpdateCompanionBuilder = UsersCompanion Function({
 });
 
 final class $$UsersTableReferences
-    extends BaseReferences<_$HegazyDatabase, $UsersTable, User> {
+    extends BaseReferences<_$FonkhanaDatabase, $UsersTable, User> {
   $$UsersTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
   static MultiTypedResultKey<$UserPermissionsTable, List<UserPermission>>
-  _userPermissionsRefsTable(_$HegazyDatabase db) =>
+  _userPermissionsRefsTable(_$FonkhanaDatabase db) =>
       MultiTypedResultKey.fromTable(
         db.userPermissions,
         aliasName: 'users__id__user_permissions__user_id',
@@ -7374,7 +7374,7 @@ final class $$UsersTableReferences
   }
 
   static MultiTypedResultKey<$MoneyOperationsTable, List<MoneyOperation>>
-  _moneyOperationsRefsTable(_$HegazyDatabase db) =>
+  _moneyOperationsRefsTable(_$FonkhanaDatabase db) =>
       MultiTypedResultKey.fromTable(
         db.moneyOperations,
         aliasName: 'users__id__money_operations__user_id',
@@ -7395,7 +7395,7 @@ final class $$UsersTableReferences
   }
 
   static MultiTypedResultKey<$DayClosingsTable, List<DayClosing>>
-  _dayClosingsRefsTable(_$HegazyDatabase db) => MultiTypedResultKey.fromTable(
+  _dayClosingsRefsTable(_$FonkhanaDatabase db) => MultiTypedResultKey.fromTable(
     db.dayClosings,
     aliasName: 'users__id__day_closings__user_id',
   );
@@ -7413,7 +7413,7 @@ final class $$UsersTableReferences
   }
 
   static MultiTypedResultKey<$StockMovementsTable, List<StockMovement>>
-  _stockMovementsRefsTable(_$HegazyDatabase db) =>
+  _stockMovementsRefsTable(_$FonkhanaDatabase db) =>
       MultiTypedResultKey.fromTable(
         db.stockMovements,
         aliasName: 'users__id__stock_movements__user_id',
@@ -7432,10 +7432,11 @@ final class $$UsersTableReferences
   }
 
   static MultiTypedResultKey<$RepairEventsTable, List<RepairEventRow>>
-  _repairEventsRefsTable(_$HegazyDatabase db) => MultiTypedResultKey.fromTable(
-    db.repairEvents,
-    aliasName: 'users__id__repair_events__user_id',
-  );
+  _repairEventsRefsTable(_$FonkhanaDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.repairEvents,
+        aliasName: 'users__id__repair_events__user_id',
+      );
 
   $$RepairEventsTableProcessedTableManager get repairEventsRefs {
     final manager = $$RepairEventsTableTableManager(
@@ -7450,7 +7451,7 @@ final class $$UsersTableReferences
   }
 
   static MultiTypedResultKey<$PhonesTable, List<Phone>> _phonesRefsTable(
-    _$HegazyDatabase db,
+    _$FonkhanaDatabase db,
   ) => MultiTypedResultKey.fromTable(
     db.phones,
     aliasName: 'users__id__phones__user_id',
@@ -7470,7 +7471,7 @@ final class $$UsersTableReferences
 }
 
 class $$UsersTableFilterComposer
-    extends Composer<_$HegazyDatabase, $UsersTable> {
+    extends Composer<_$FonkhanaDatabase, $UsersTable> {
   $$UsersTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -7660,7 +7661,7 @@ class $$UsersTableFilterComposer
 }
 
 class $$UsersTableOrderingComposer
-    extends Composer<_$HegazyDatabase, $UsersTable> {
+    extends Composer<_$FonkhanaDatabase, $UsersTable> {
   $$UsersTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -7700,7 +7701,7 @@ class $$UsersTableOrderingComposer
 }
 
 class $$UsersTableAnnotationComposer
-    extends Composer<_$HegazyDatabase, $UsersTable> {
+    extends Composer<_$FonkhanaDatabase, $UsersTable> {
   $$UsersTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -7882,7 +7883,7 @@ class $$UsersTableAnnotationComposer
 class $$UsersTableTableManager
     extends
         RootTableManager<
-          _$HegazyDatabase,
+          _$FonkhanaDatabase,
           $UsersTable,
           User,
           $$UsersTableFilterComposer,
@@ -7901,7 +7902,7 @@ class $$UsersTableTableManager
             bool phonesRefs,
           })
         > {
-  $$UsersTableTableManager(_$HegazyDatabase db, $UsersTable table)
+  $$UsersTableTableManager(_$FonkhanaDatabase db, $UsersTable table)
     : super(
         TableManagerState(
           db: db,
@@ -8104,7 +8105,7 @@ class $$UsersTableTableManager
 
 typedef $$UsersTableProcessedTableManager =
     ProcessedTableManager<
-      _$HegazyDatabase,
+      _$FonkhanaDatabase,
       $UsersTable,
       User,
       $$UsersTableFilterComposer,
@@ -8139,7 +8140,7 @@ typedef $$UserPermissionsTableUpdateCompanionBuilder =
 final class $$UserPermissionsTableReferences
     extends
         BaseReferences<
-          _$HegazyDatabase,
+          _$FonkhanaDatabase,
           $UserPermissionsTable,
           UserPermission
         > {
@@ -8149,7 +8150,7 @@ final class $$UserPermissionsTableReferences
     super.$_typedResult,
   );
 
-  static $UsersTable _userIdTable(_$HegazyDatabase db) =>
+  static $UsersTable _userIdTable(_$FonkhanaDatabase db) =>
       db.users.createAlias('user_permissions__user_id__users__id');
 
   $$UsersTableProcessedTableManager get userId {
@@ -8168,7 +8169,7 @@ final class $$UserPermissionsTableReferences
 }
 
 class $$UserPermissionsTableFilterComposer
-    extends Composer<_$HegazyDatabase, $UserPermissionsTable> {
+    extends Composer<_$FonkhanaDatabase, $UserPermissionsTable> {
   $$UserPermissionsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -8207,7 +8208,7 @@ class $$UserPermissionsTableFilterComposer
 }
 
 class $$UserPermissionsTableOrderingComposer
-    extends Composer<_$HegazyDatabase, $UserPermissionsTable> {
+    extends Composer<_$FonkhanaDatabase, $UserPermissionsTable> {
   $$UserPermissionsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -8245,7 +8246,7 @@ class $$UserPermissionsTableOrderingComposer
 }
 
 class $$UserPermissionsTableAnnotationComposer
-    extends Composer<_$HegazyDatabase, $UserPermissionsTable> {
+    extends Composer<_$FonkhanaDatabase, $UserPermissionsTable> {
   $$UserPermissionsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -8286,7 +8287,7 @@ class $$UserPermissionsTableAnnotationComposer
 class $$UserPermissionsTableTableManager
     extends
         RootTableManager<
-          _$HegazyDatabase,
+          _$FonkhanaDatabase,
           $UserPermissionsTable,
           UserPermission,
           $$UserPermissionsTableFilterComposer,
@@ -8299,7 +8300,7 @@ class $$UserPermissionsTableTableManager
           PrefetchHooks Function({bool userId})
         > {
   $$UserPermissionsTableTableManager(
-    _$HegazyDatabase db,
+    _$FonkhanaDatabase db,
     $UserPermissionsTable table,
   ) : super(
         TableManagerState(
@@ -8384,7 +8385,7 @@ class $$UserPermissionsTableTableManager
 
 typedef $$UserPermissionsTableProcessedTableManager =
     ProcessedTableManager<
-      _$HegazyDatabase,
+      _$FonkhanaDatabase,
       $UserPermissionsTable,
       UserPermission,
       $$UserPermissionsTableFilterComposer,
@@ -8414,14 +8415,15 @@ typedef $$AccountsTableUpdateCompanionBuilder = AccountsCompanion Function({
 });
 
 final class $$AccountsTableReferences
-    extends BaseReferences<_$HegazyDatabase, $AccountsTable, Account> {
+    extends BaseReferences<_$FonkhanaDatabase, $AccountsTable, Account> {
   $$AccountsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
   static MultiTypedResultKey<$MoneyEntriesTable, List<MoneyEntry>>
-  _moneyEntriesRefsTable(_$HegazyDatabase db) => MultiTypedResultKey.fromTable(
-    db.moneyEntries,
-    aliasName: 'accounts__id__money_entries__account_id',
-  );
+  _moneyEntriesRefsTable(_$FonkhanaDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.moneyEntries,
+        aliasName: 'accounts__id__money_entries__account_id',
+      );
 
   $$MoneyEntriesTableProcessedTableManager get moneyEntriesRefs {
     final manager = $$MoneyEntriesTableTableManager(
@@ -8436,7 +8438,7 @@ final class $$AccountsTableReferences
   }
 
   static MultiTypedResultKey<$DayClosingLinesTable, List<DayClosingLine>>
-  _dayClosingLinesRefsTable(_$HegazyDatabase db) =>
+  _dayClosingLinesRefsTable(_$FonkhanaDatabase db) =>
       MultiTypedResultKey.fromTable(
         db.dayClosingLines,
         aliasName: 'accounts__id__day_closing_lines__account_id',
@@ -8458,7 +8460,7 @@ final class $$AccountsTableReferences
 }
 
 class $$AccountsTableFilterComposer
-    extends Composer<_$HegazyDatabase, $AccountsTable> {
+    extends Composer<_$FonkhanaDatabase, $AccountsTable> {
   $$AccountsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -8544,7 +8546,7 @@ class $$AccountsTableFilterComposer
 }
 
 class $$AccountsTableOrderingComposer
-    extends Composer<_$HegazyDatabase, $AccountsTable> {
+    extends Composer<_$FonkhanaDatabase, $AccountsTable> {
   $$AccountsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -8579,7 +8581,7 @@ class $$AccountsTableOrderingComposer
 }
 
 class $$AccountsTableAnnotationComposer
-    extends Composer<_$HegazyDatabase, $AccountsTable> {
+    extends Composer<_$FonkhanaDatabase, $AccountsTable> {
   $$AccountsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -8656,7 +8658,7 @@ class $$AccountsTableAnnotationComposer
 class $$AccountsTableTableManager
     extends
         RootTableManager<
-          _$HegazyDatabase,
+          _$FonkhanaDatabase,
           $AccountsTable,
           Account,
           $$AccountsTableFilterComposer,
@@ -8671,7 +8673,7 @@ class $$AccountsTableTableManager
             bool dayClosingLinesRefs,
           })
         > {
-  $$AccountsTableTableManager(_$HegazyDatabase db, $AccountsTable table)
+  $$AccountsTableTableManager(_$FonkhanaDatabase db, $AccountsTable table)
     : super(
         TableManagerState(
           db: db,
@@ -8783,7 +8785,7 @@ class $$AccountsTableTableManager
 
 typedef $$AccountsTableProcessedTableManager =
     ProcessedTableManager<
-      _$HegazyDatabase,
+      _$FonkhanaDatabase,
       $AccountsTable,
       Account,
       $$AccountsTableFilterComposer,
@@ -8809,14 +8811,15 @@ typedef $$CustomersTableUpdateCompanionBuilder = CustomersCompanion Function({
 });
 
 final class $$CustomersTableReferences
-    extends BaseReferences<_$HegazyDatabase, $CustomersTable, Customer> {
+    extends BaseReferences<_$FonkhanaDatabase, $CustomersTable, Customer> {
   $$CustomersTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
   static MultiTypedResultKey<$MoneyEntriesTable, List<MoneyEntry>>
-  _moneyEntriesRefsTable(_$HegazyDatabase db) => MultiTypedResultKey.fromTable(
-    db.moneyEntries,
-    aliasName: 'customers__id__money_entries__customer_id',
-  );
+  _moneyEntriesRefsTable(_$FonkhanaDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.moneyEntries,
+        aliasName: 'customers__id__money_entries__customer_id',
+      );
 
   $$MoneyEntriesTableProcessedTableManager get moneyEntriesRefs {
     final manager = $$MoneyEntriesTableTableManager(
@@ -8832,7 +8835,7 @@ final class $$CustomersTableReferences
 }
 
 class $$CustomersTableFilterComposer
-    extends Composer<_$HegazyDatabase, $CustomersTable> {
+    extends Composer<_$FonkhanaDatabase, $CustomersTable> {
   $$CustomersTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -8882,7 +8885,7 @@ class $$CustomersTableFilterComposer
 }
 
 class $$CustomersTableOrderingComposer
-    extends Composer<_$HegazyDatabase, $CustomersTable> {
+    extends Composer<_$FonkhanaDatabase, $CustomersTable> {
   $$CustomersTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -8907,7 +8910,7 @@ class $$CustomersTableOrderingComposer
 }
 
 class $$CustomersTableAnnotationComposer
-    extends Composer<_$HegazyDatabase, $CustomersTable> {
+    extends Composer<_$FonkhanaDatabase, $CustomersTable> {
   $$CustomersTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -8953,7 +8956,7 @@ class $$CustomersTableAnnotationComposer
 class $$CustomersTableTableManager
     extends
         RootTableManager<
-          _$HegazyDatabase,
+          _$FonkhanaDatabase,
           $CustomersTable,
           Customer,
           $$CustomersTableFilterComposer,
@@ -8965,7 +8968,7 @@ class $$CustomersTableTableManager
           Customer,
           PrefetchHooks Function({bool moneyEntriesRefs})
         > {
-  $$CustomersTableTableManager(_$HegazyDatabase db, $CustomersTable table)
+  $$CustomersTableTableManager(_$FonkhanaDatabase db, $CustomersTable table)
     : super(
         TableManagerState(
           db: db,
@@ -9045,7 +9048,7 @@ class $$CustomersTableTableManager
 
 typedef $$CustomersTableProcessedTableManager =
     ProcessedTableManager<
-      _$HegazyDatabase,
+      _$FonkhanaDatabase,
       $CustomersTable,
       Customer,
       $$CustomersTableFilterComposer,
@@ -9081,7 +9084,7 @@ typedef $$MoneyOperationsTableUpdateCompanionBuilder =
 final class $$MoneyOperationsTableReferences
     extends
         BaseReferences<
-          _$HegazyDatabase,
+          _$FonkhanaDatabase,
           $MoneyOperationsTable,
           MoneyOperation
         > {
@@ -9091,7 +9094,7 @@ final class $$MoneyOperationsTableReferences
     super.$_typedResult,
   );
 
-  static $UsersTable _userIdTable(_$HegazyDatabase db) =>
+  static $UsersTable _userIdTable(_$FonkhanaDatabase db) =>
       db.users.createAlias('money_operations__user_id__users__id');
 
   $$UsersTableProcessedTableManager get userId {
@@ -9108,7 +9111,7 @@ final class $$MoneyOperationsTableReferences
     );
   }
 
-  static $MoneyOperationsTable _cancelsTable(_$HegazyDatabase db) => db
+  static $MoneyOperationsTable _cancelsTable(_$FonkhanaDatabase db) => db
       .moneyOperations
       .createAlias('money_operations__cancels__money_operations__id');
 
@@ -9127,10 +9130,11 @@ final class $$MoneyOperationsTableReferences
   }
 
   static MultiTypedResultKey<$MoneyEntriesTable, List<MoneyEntry>>
-  _moneyEntriesRefsTable(_$HegazyDatabase db) => MultiTypedResultKey.fromTable(
-    db.moneyEntries,
-    aliasName: 'money_operations__id__money_entries__operation_id',
-  );
+  _moneyEntriesRefsTable(_$FonkhanaDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.moneyEntries,
+        aliasName: 'money_operations__id__money_entries__operation_id',
+      );
 
   $$MoneyEntriesTableProcessedTableManager get moneyEntriesRefs {
     final manager = $$MoneyEntriesTableTableManager(
@@ -9145,7 +9149,7 @@ final class $$MoneyOperationsTableReferences
   }
 
   static MultiTypedResultKey<$StockMovementsTable, List<StockMovement>>
-  _stockMovementsRefsTable(_$HegazyDatabase db) =>
+  _stockMovementsRefsTable(_$FonkhanaDatabase db) =>
       MultiTypedResultKey.fromTable(
         db.stockMovements,
         aliasName: 'money_operations__id__stock_movements__operation_id',
@@ -9164,7 +9168,7 @@ final class $$MoneyOperationsTableReferences
   }
 
   static MultiTypedResultKey<$SalesTable, List<SaleRow>> _salesRefsTable(
-    _$HegazyDatabase db,
+    _$FonkhanaDatabase db,
   ) => MultiTypedResultKey.fromTable(
     db.sales,
     aliasName: 'money_operations__id__sales__id',
@@ -9183,7 +9187,7 @@ final class $$MoneyOperationsTableReferences
   }
 
   static MultiTypedResultKey<$RepairPaymentsTable, List<RepairPayment>>
-  _repairPaymentsRefsTable(_$HegazyDatabase db) =>
+  _repairPaymentsRefsTable(_$FonkhanaDatabase db) =>
       MultiTypedResultKey.fromTable(
         db.repairPayments,
         aliasName: 'money_operations__id__repair_payments__operation_id',
@@ -9203,7 +9207,7 @@ final class $$MoneyOperationsTableReferences
 }
 
 class $$MoneyOperationsTableFilterComposer
-    extends Composer<_$HegazyDatabase, $MoneyOperationsTable> {
+    extends Composer<_$FonkhanaDatabase, $MoneyOperationsTable> {
   $$MoneyOperationsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -9380,7 +9384,7 @@ class $$MoneyOperationsTableFilterComposer
 }
 
 class $$MoneyOperationsTableOrderingComposer
-    extends Composer<_$HegazyDatabase, $MoneyOperationsTable> {
+    extends Composer<_$FonkhanaDatabase, $MoneyOperationsTable> {
   $$MoneyOperationsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -9456,7 +9460,7 @@ class $$MoneyOperationsTableOrderingComposer
 }
 
 class $$MoneyOperationsTableAnnotationComposer
-    extends Composer<_$HegazyDatabase, $MoneyOperationsTable> {
+    extends Composer<_$FonkhanaDatabase, $MoneyOperationsTable> {
   $$MoneyOperationsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -9626,7 +9630,7 @@ class $$MoneyOperationsTableAnnotationComposer
 class $$MoneyOperationsTableTableManager
     extends
         RootTableManager<
-          _$HegazyDatabase,
+          _$FonkhanaDatabase,
           $MoneyOperationsTable,
           MoneyOperation,
           $$MoneyOperationsTableFilterComposer,
@@ -9646,7 +9650,7 @@ class $$MoneyOperationsTableTableManager
           })
         > {
   $$MoneyOperationsTableTableManager(
-    _$HegazyDatabase db,
+    _$FonkhanaDatabase db,
     $MoneyOperationsTable table,
   ) : super(
         TableManagerState(
@@ -9852,7 +9856,7 @@ class $$MoneyOperationsTableTableManager
 
 typedef $$MoneyOperationsTableProcessedTableManager =
     ProcessedTableManager<
-      _$HegazyDatabase,
+      _$FonkhanaDatabase,
       $MoneyOperationsTable,
       MoneyOperation,
       $$MoneyOperationsTableFilterComposer,
@@ -9889,10 +9893,10 @@ typedef $$MoneyEntriesTableUpdateCompanionBuilder =
     });
 
 final class $$MoneyEntriesTableReferences
-    extends BaseReferences<_$HegazyDatabase, $MoneyEntriesTable, MoneyEntry> {
+    extends BaseReferences<_$FonkhanaDatabase, $MoneyEntriesTable, MoneyEntry> {
   $$MoneyEntriesTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $MoneyOperationsTable _operationIdTable(_$HegazyDatabase db) => db
+  static $MoneyOperationsTable _operationIdTable(_$FonkhanaDatabase db) => db
       .moneyOperations
       .createAlias('money_entries__operation_id__money_operations__id');
 
@@ -9910,7 +9914,7 @@ final class $$MoneyEntriesTableReferences
     );
   }
 
-  static $AccountsTable _accountIdTable(_$HegazyDatabase db) =>
+  static $AccountsTable _accountIdTable(_$FonkhanaDatabase db) =>
       db.accounts.createAlias('money_entries__account_id__accounts__id');
 
   $$AccountsTableProcessedTableManager get accountId {
@@ -9927,7 +9931,7 @@ final class $$MoneyEntriesTableReferences
     );
   }
 
-  static $CustomersTable _customerIdTable(_$HegazyDatabase db) =>
+  static $CustomersTable _customerIdTable(_$FonkhanaDatabase db) =>
       db.customers.createAlias('money_entries__customer_id__customers__id');
 
   $$CustomersTableProcessedTableManager? get customerId {
@@ -9946,7 +9950,7 @@ final class $$MoneyEntriesTableReferences
 }
 
 class $$MoneyEntriesTableFilterComposer
-    extends Composer<_$HegazyDatabase, $MoneyEntriesTable> {
+    extends Composer<_$FonkhanaDatabase, $MoneyEntriesTable> {
   $$MoneyEntriesTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -10035,7 +10039,7 @@ class $$MoneyEntriesTableFilterComposer
 }
 
 class $$MoneyEntriesTableOrderingComposer
-    extends Composer<_$HegazyDatabase, $MoneyEntriesTable> {
+    extends Composer<_$FonkhanaDatabase, $MoneyEntriesTable> {
   $$MoneyEntriesTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -10124,7 +10128,7 @@ class $$MoneyEntriesTableOrderingComposer
 }
 
 class $$MoneyEntriesTableAnnotationComposer
-    extends Composer<_$HegazyDatabase, $MoneyEntriesTable> {
+    extends Composer<_$FonkhanaDatabase, $MoneyEntriesTable> {
   $$MoneyEntriesTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -10211,7 +10215,7 @@ class $$MoneyEntriesTableAnnotationComposer
 class $$MoneyEntriesTableTableManager
     extends
         RootTableManager<
-          _$HegazyDatabase,
+          _$FonkhanaDatabase,
           $MoneyEntriesTable,
           MoneyEntry,
           $$MoneyEntriesTableFilterComposer,
@@ -10227,8 +10231,10 @@ class $$MoneyEntriesTableTableManager
             bool customerId,
           })
         > {
-  $$MoneyEntriesTableTableManager(_$HegazyDatabase db, $MoneyEntriesTable table)
-    : super(
+  $$MoneyEntriesTableTableManager(
+    _$FonkhanaDatabase db,
+    $MoneyEntriesTable table,
+  ) : super(
         TableManagerState(
           db: db,
           table: table,
@@ -10342,7 +10348,7 @@ class $$MoneyEntriesTableTableManager
 
 typedef $$MoneyEntriesTableProcessedTableManager =
     ProcessedTableManager<
-      _$HegazyDatabase,
+      _$FonkhanaDatabase,
       $MoneyEntriesTable,
       MoneyEntry,
       $$MoneyEntriesTableFilterComposer,
@@ -10376,10 +10382,10 @@ typedef $$DayClosingsTableUpdateCompanionBuilder =
     });
 
 final class $$DayClosingsTableReferences
-    extends BaseReferences<_$HegazyDatabase, $DayClosingsTable, DayClosing> {
+    extends BaseReferences<_$FonkhanaDatabase, $DayClosingsTable, DayClosing> {
   $$DayClosingsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $UsersTable _userIdTable(_$HegazyDatabase db) =>
+  static $UsersTable _userIdTable(_$FonkhanaDatabase db) =>
       db.users.createAlias('day_closings__user_id__users__id');
 
   $$UsersTableProcessedTableManager get userId {
@@ -10397,7 +10403,7 @@ final class $$DayClosingsTableReferences
   }
 
   static MultiTypedResultKey<$DayClosingLinesTable, List<DayClosingLine>>
-  _dayClosingLinesRefsTable(_$HegazyDatabase db) =>
+  _dayClosingLinesRefsTable(_$FonkhanaDatabase db) =>
       MultiTypedResultKey.fromTable(
         db.dayClosingLines,
         aliasName: 'day_closings__id__day_closing_lines__closing_id',
@@ -10419,7 +10425,7 @@ final class $$DayClosingsTableReferences
 }
 
 class $$DayClosingsTableFilterComposer
-    extends Composer<_$HegazyDatabase, $DayClosingsTable> {
+    extends Composer<_$FonkhanaDatabase, $DayClosingsTable> {
   $$DayClosingsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -10492,7 +10498,7 @@ class $$DayClosingsTableFilterComposer
 }
 
 class $$DayClosingsTableOrderingComposer
-    extends Composer<_$HegazyDatabase, $DayClosingsTable> {
+    extends Composer<_$FonkhanaDatabase, $DayClosingsTable> {
   $$DayClosingsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -10540,7 +10546,7 @@ class $$DayClosingsTableOrderingComposer
 }
 
 class $$DayClosingsTableAnnotationComposer
-    extends Composer<_$HegazyDatabase, $DayClosingsTable> {
+    extends Composer<_$FonkhanaDatabase, $DayClosingsTable> {
   $$DayClosingsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -10611,7 +10617,7 @@ class $$DayClosingsTableAnnotationComposer
 class $$DayClosingsTableTableManager
     extends
         RootTableManager<
-          _$HegazyDatabase,
+          _$FonkhanaDatabase,
           $DayClosingsTable,
           DayClosing,
           $$DayClosingsTableFilterComposer,
@@ -10623,7 +10629,7 @@ class $$DayClosingsTableTableManager
           DayClosing,
           PrefetchHooks Function({bool userId, bool dayClosingLinesRefs})
         > {
-  $$DayClosingsTableTableManager(_$HegazyDatabase db, $DayClosingsTable table)
+  $$DayClosingsTableTableManager(_$FonkhanaDatabase db, $DayClosingsTable table)
     : super(
         TableManagerState(
           db: db,
@@ -10739,7 +10745,7 @@ class $$DayClosingsTableTableManager
 
 typedef $$DayClosingsTableProcessedTableManager =
     ProcessedTableManager<
-      _$HegazyDatabase,
+      _$FonkhanaDatabase,
       $DayClosingsTable,
       DayClosing,
       $$DayClosingsTableFilterComposer,
@@ -10775,7 +10781,7 @@ typedef $$DayClosingLinesTableUpdateCompanionBuilder =
 final class $$DayClosingLinesTableReferences
     extends
         BaseReferences<
-          _$HegazyDatabase,
+          _$FonkhanaDatabase,
           $DayClosingLinesTable,
           DayClosingLine
         > {
@@ -10785,7 +10791,7 @@ final class $$DayClosingLinesTableReferences
     super.$_typedResult,
   );
 
-  static $DayClosingsTable _closingIdTable(_$HegazyDatabase db) => db
+  static $DayClosingsTable _closingIdTable(_$FonkhanaDatabase db) => db
       .dayClosings
       .createAlias('day_closing_lines__closing_id__day_closings__id');
 
@@ -10803,7 +10809,7 @@ final class $$DayClosingLinesTableReferences
     );
   }
 
-  static $AccountsTable _accountIdTable(_$HegazyDatabase db) =>
+  static $AccountsTable _accountIdTable(_$FonkhanaDatabase db) =>
       db.accounts.createAlias('day_closing_lines__account_id__accounts__id');
 
   $$AccountsTableProcessedTableManager get accountId {
@@ -10822,7 +10828,7 @@ final class $$DayClosingLinesTableReferences
 }
 
 class $$DayClosingLinesTableFilterComposer
-    extends Composer<_$HegazyDatabase, $DayClosingLinesTable> {
+    extends Composer<_$FonkhanaDatabase, $DayClosingLinesTable> {
   $$DayClosingLinesTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -10898,7 +10904,7 @@ class $$DayClosingLinesTableFilterComposer
 }
 
 class $$DayClosingLinesTableOrderingComposer
-    extends Composer<_$HegazyDatabase, $DayClosingLinesTable> {
+    extends Composer<_$FonkhanaDatabase, $DayClosingLinesTable> {
   $$DayClosingLinesTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -10974,7 +10980,7 @@ class $$DayClosingLinesTableOrderingComposer
 }
 
 class $$DayClosingLinesTableAnnotationComposer
-    extends Composer<_$HegazyDatabase, $DayClosingLinesTable> {
+    extends Composer<_$FonkhanaDatabase, $DayClosingLinesTable> {
   $$DayClosingLinesTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -11044,7 +11050,7 @@ class $$DayClosingLinesTableAnnotationComposer
 class $$DayClosingLinesTableTableManager
     extends
         RootTableManager<
-          _$HegazyDatabase,
+          _$FonkhanaDatabase,
           $DayClosingLinesTable,
           DayClosingLine,
           $$DayClosingLinesTableFilterComposer,
@@ -11057,7 +11063,7 @@ class $$DayClosingLinesTableTableManager
           PrefetchHooks Function({bool closingId, bool accountId})
         > {
   $$DayClosingLinesTableTableManager(
-    _$HegazyDatabase db,
+    _$FonkhanaDatabase db,
     $DayClosingLinesTable table,
   ) : super(
         TableManagerState(
@@ -11169,7 +11175,7 @@ class $$DayClosingLinesTableTableManager
 
 typedef $$DayClosingLinesTableProcessedTableManager =
     ProcessedTableManager<
-      _$HegazyDatabase,
+      _$FonkhanaDatabase,
       $DayClosingLinesTable,
       DayClosingLine,
       $$DayClosingLinesTableFilterComposer,
@@ -11205,14 +11211,15 @@ typedef $$ProductsTableUpdateCompanionBuilder = ProductsCompanion Function({
 });
 
 final class $$ProductsTableReferences
-    extends BaseReferences<_$HegazyDatabase, $ProductsTable, Product> {
+    extends BaseReferences<_$FonkhanaDatabase, $ProductsTable, Product> {
   $$ProductsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
   static MultiTypedResultKey<$ProductPiecesTable, List<ProductPiece>>
-  _productPiecesRefsTable(_$HegazyDatabase db) => MultiTypedResultKey.fromTable(
-    db.productPieces,
-    aliasName: 'products__id__product_pieces__product_id',
-  );
+  _productPiecesRefsTable(_$FonkhanaDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.productPieces,
+        aliasName: 'products__id__product_pieces__product_id',
+      );
 
   $$ProductPiecesTableProcessedTableManager get productPiecesRefs {
     final manager = $$ProductPiecesTableTableManager(
@@ -11227,7 +11234,7 @@ final class $$ProductsTableReferences
   }
 
   static MultiTypedResultKey<$StockMovementsTable, List<StockMovement>>
-  _stockMovementsRefsTable(_$HegazyDatabase db) =>
+  _stockMovementsRefsTable(_$FonkhanaDatabase db) =>
       MultiTypedResultKey.fromTable(
         db.stockMovements,
         aliasName: 'products__id__stock_movements__product_id',
@@ -11246,7 +11253,7 @@ final class $$ProductsTableReferences
   }
 
   static MultiTypedResultKey<$SaleItemsTable, List<SaleItem>>
-  _saleItemsRefsTable(_$HegazyDatabase db) => MultiTypedResultKey.fromTable(
+  _saleItemsRefsTable(_$FonkhanaDatabase db) => MultiTypedResultKey.fromTable(
     db.saleItems,
     aliasName: 'products__id__sale_items__product_id',
   );
@@ -11265,7 +11272,7 @@ final class $$ProductsTableReferences
 }
 
 class $$ProductsTableFilterComposer
-    extends Composer<_$HegazyDatabase, $ProductsTable> {
+    extends Composer<_$FonkhanaDatabase, $ProductsTable> {
   $$ProductsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -11391,7 +11398,7 @@ class $$ProductsTableFilterComposer
 }
 
 class $$ProductsTableOrderingComposer
-    extends Composer<_$HegazyDatabase, $ProductsTable> {
+    extends Composer<_$FonkhanaDatabase, $ProductsTable> {
   $$ProductsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -11441,7 +11448,7 @@ class $$ProductsTableOrderingComposer
 }
 
 class $$ProductsTableAnnotationComposer
-    extends Composer<_$HegazyDatabase, $ProductsTable> {
+    extends Composer<_$FonkhanaDatabase, $ProductsTable> {
   $$ProductsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -11552,7 +11559,7 @@ class $$ProductsTableAnnotationComposer
 class $$ProductsTableTableManager
     extends
         RootTableManager<
-          _$HegazyDatabase,
+          _$FonkhanaDatabase,
           $ProductsTable,
           Product,
           $$ProductsTableFilterComposer,
@@ -11568,7 +11575,7 @@ class $$ProductsTableTableManager
             bool saleItemsRefs,
           })
         > {
-  $$ProductsTableTableManager(_$HegazyDatabase db, $ProductsTable table)
+  $$ProductsTableTableManager(_$FonkhanaDatabase db, $ProductsTable table)
     : super(
         TableManagerState(
           db: db,
@@ -11717,7 +11724,7 @@ class $$ProductsTableTableManager
 
 typedef $$ProductsTableProcessedTableManager =
     ProcessedTableManager<
-      _$HegazyDatabase,
+      _$FonkhanaDatabase,
       $ProductsTable,
       Product,
       $$ProductsTableFilterComposer,
@@ -11752,14 +11759,14 @@ typedef $$ProductPiecesTableUpdateCompanionBuilder =
 
 final class $$ProductPiecesTableReferences
     extends
-        BaseReferences<_$HegazyDatabase, $ProductPiecesTable, ProductPiece> {
+        BaseReferences<_$FonkhanaDatabase, $ProductPiecesTable, ProductPiece> {
   $$ProductPiecesTableReferences(
     super.$_db,
     super.$_table,
     super.$_typedResult,
   );
 
-  static $ProductsTable _productIdTable(_$HegazyDatabase db) =>
+  static $ProductsTable _productIdTable(_$FonkhanaDatabase db) =>
       db.products.createAlias('product_pieces__product_id__products__id');
 
   $$ProductsTableProcessedTableManager get productId {
@@ -11777,7 +11784,7 @@ final class $$ProductPiecesTableReferences
   }
 
   static MultiTypedResultKey<$StockMovementsTable, List<StockMovement>>
-  _stockMovementsRefsTable(_$HegazyDatabase db) =>
+  _stockMovementsRefsTable(_$FonkhanaDatabase db) =>
       MultiTypedResultKey.fromTable(
         db.stockMovements,
         aliasName: 'product_pieces__id__stock_movements__piece_id',
@@ -11796,7 +11803,7 @@ final class $$ProductPiecesTableReferences
   }
 
   static MultiTypedResultKey<$SaleItemsTable, List<SaleItem>>
-  _saleItemsRefsTable(_$HegazyDatabase db) => MultiTypedResultKey.fromTable(
+  _saleItemsRefsTable(_$FonkhanaDatabase db) => MultiTypedResultKey.fromTable(
     db.saleItems,
     aliasName: 'product_pieces__id__sale_items__piece_id',
   );
@@ -11815,7 +11822,7 @@ final class $$ProductPiecesTableReferences
 }
 
 class $$ProductPiecesTableFilterComposer
-    extends Composer<_$HegazyDatabase, $ProductPiecesTable> {
+    extends Composer<_$FonkhanaDatabase, $ProductPiecesTable> {
   $$ProductPiecesTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -11913,7 +11920,7 @@ class $$ProductPiecesTableFilterComposer
 }
 
 class $$ProductPiecesTableOrderingComposer
-    extends Composer<_$HegazyDatabase, $ProductPiecesTable> {
+    extends Composer<_$FonkhanaDatabase, $ProductPiecesTable> {
   $$ProductPiecesTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -11961,7 +11968,7 @@ class $$ProductPiecesTableOrderingComposer
 }
 
 class $$ProductPiecesTableAnnotationComposer
-    extends Composer<_$HegazyDatabase, $ProductPiecesTable> {
+    extends Composer<_$FonkhanaDatabase, $ProductPiecesTable> {
   $$ProductPiecesTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -12055,7 +12062,7 @@ class $$ProductPiecesTableAnnotationComposer
 class $$ProductPiecesTableTableManager
     extends
         RootTableManager<
-          _$HegazyDatabase,
+          _$FonkhanaDatabase,
           $ProductPiecesTable,
           ProductPiece,
           $$ProductPiecesTableFilterComposer,
@@ -12072,7 +12079,7 @@ class $$ProductPiecesTableTableManager
           })
         > {
   $$ProductPiecesTableTableManager(
-    _$HegazyDatabase db,
+    _$FonkhanaDatabase db,
     $ProductPiecesTable table,
   ) : super(
         TableManagerState(
@@ -12214,7 +12221,7 @@ class $$ProductPiecesTableTableManager
 
 typedef $$ProductPiecesTableProcessedTableManager =
     ProcessedTableManager<
-      _$HegazyDatabase,
+      _$FonkhanaDatabase,
       $ProductPiecesTable,
       ProductPiece,
       $$ProductPiecesTableFilterComposer,
@@ -12261,14 +12268,18 @@ typedef $$StockMovementsTableUpdateCompanionBuilder =
 
 final class $$StockMovementsTableReferences
     extends
-        BaseReferences<_$HegazyDatabase, $StockMovementsTable, StockMovement> {
+        BaseReferences<
+          _$FonkhanaDatabase,
+          $StockMovementsTable,
+          StockMovement
+        > {
   $$StockMovementsTableReferences(
     super.$_db,
     super.$_table,
     super.$_typedResult,
   );
 
-  static $ProductsTable _productIdTable(_$HegazyDatabase db) =>
+  static $ProductsTable _productIdTable(_$FonkhanaDatabase db) =>
       db.products.createAlias('stock_movements__product_id__products__id');
 
   $$ProductsTableProcessedTableManager get productId {
@@ -12285,7 +12296,7 @@ final class $$StockMovementsTableReferences
     );
   }
 
-  static $ProductPiecesTable _pieceIdTable(_$HegazyDatabase db) => db
+  static $ProductPiecesTable _pieceIdTable(_$FonkhanaDatabase db) => db
       .productPieces
       .createAlias('stock_movements__piece_id__product_pieces__id');
 
@@ -12303,7 +12314,7 @@ final class $$StockMovementsTableReferences
     );
   }
 
-  static $MoneyOperationsTable _operationIdTable(_$HegazyDatabase db) => db
+  static $MoneyOperationsTable _operationIdTable(_$FonkhanaDatabase db) => db
       .moneyOperations
       .createAlias('stock_movements__operation_id__money_operations__id');
 
@@ -12321,7 +12332,7 @@ final class $$StockMovementsTableReferences
     );
   }
 
-  static $UsersTable _userIdTable(_$HegazyDatabase db) =>
+  static $UsersTable _userIdTable(_$FonkhanaDatabase db) =>
       db.users.createAlias('stock_movements__user_id__users__id');
 
   $$UsersTableProcessedTableManager get userId {
@@ -12340,7 +12351,7 @@ final class $$StockMovementsTableReferences
 }
 
 class $$StockMovementsTableFilterComposer
-    extends Composer<_$HegazyDatabase, $StockMovementsTable> {
+    extends Composer<_$FonkhanaDatabase, $StockMovementsTable> {
   $$StockMovementsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -12478,7 +12489,7 @@ class $$StockMovementsTableFilterComposer
 }
 
 class $$StockMovementsTableOrderingComposer
-    extends Composer<_$HegazyDatabase, $StockMovementsTable> {
+    extends Composer<_$FonkhanaDatabase, $StockMovementsTable> {
   $$StockMovementsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -12615,7 +12626,7 @@ class $$StockMovementsTableOrderingComposer
 }
 
 class $$StockMovementsTableAnnotationComposer
-    extends Composer<_$HegazyDatabase, $StockMovementsTable> {
+    extends Composer<_$FonkhanaDatabase, $StockMovementsTable> {
   $$StockMovementsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -12742,7 +12753,7 @@ class $$StockMovementsTableAnnotationComposer
 class $$StockMovementsTableTableManager
     extends
         RootTableManager<
-          _$HegazyDatabase,
+          _$FonkhanaDatabase,
           $StockMovementsTable,
           StockMovement,
           $$StockMovementsTableFilterComposer,
@@ -12760,7 +12771,7 @@ class $$StockMovementsTableTableManager
           })
         > {
   $$StockMovementsTableTableManager(
-    _$HegazyDatabase db,
+    _$FonkhanaDatabase db,
     $StockMovementsTable table,
   ) : super(
         TableManagerState(
@@ -12916,7 +12927,7 @@ class $$StockMovementsTableTableManager
 
 typedef $$StockMovementsTableProcessedTableManager =
     ProcessedTableManager<
-      _$HegazyDatabase,
+      _$FonkhanaDatabase,
       $StockMovementsTable,
       StockMovement,
       $$StockMovementsTableFilterComposer,
@@ -12947,10 +12958,10 @@ typedef $$SalesTableUpdateCompanionBuilder = SalesCompanion Function({
 });
 
 final class $$SalesTableReferences
-    extends BaseReferences<_$HegazyDatabase, $SalesTable, SaleRow> {
+    extends BaseReferences<_$FonkhanaDatabase, $SalesTable, SaleRow> {
   $$SalesTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $MoneyOperationsTable _idTable(_$HegazyDatabase db) =>
+  static $MoneyOperationsTable _idTable(_$FonkhanaDatabase db) =>
       db.moneyOperations.createAlias('sales__id__money_operations__id');
 
   $$MoneyOperationsTableProcessedTableManager get id {
@@ -12969,7 +12980,7 @@ final class $$SalesTableReferences
 }
 
 class $$SalesTableFilterComposer
-    extends Composer<_$HegazyDatabase, $SalesTable> {
+    extends Composer<_$FonkhanaDatabase, $SalesTable> {
   $$SalesTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -13007,7 +13018,7 @@ class $$SalesTableFilterComposer
 }
 
 class $$SalesTableOrderingComposer
-    extends Composer<_$HegazyDatabase, $SalesTable> {
+    extends Composer<_$FonkhanaDatabase, $SalesTable> {
   $$SalesTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -13045,7 +13056,7 @@ class $$SalesTableOrderingComposer
 }
 
 class $$SalesTableAnnotationComposer
-    extends Composer<_$HegazyDatabase, $SalesTable> {
+    extends Composer<_$FonkhanaDatabase, $SalesTable> {
   $$SalesTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -13083,7 +13094,7 @@ class $$SalesTableAnnotationComposer
 class $$SalesTableTableManager
     extends
         RootTableManager<
-          _$HegazyDatabase,
+          _$FonkhanaDatabase,
           $SalesTable,
           SaleRow,
           $$SalesTableFilterComposer,
@@ -13095,7 +13106,7 @@ class $$SalesTableTableManager
           SaleRow,
           PrefetchHooks Function({bool id})
         > {
-  $$SalesTableTableManager(_$HegazyDatabase db, $SalesTable table)
+  $$SalesTableTableManager(_$FonkhanaDatabase db, $SalesTable table)
     : super(
         TableManagerState(
           db: db,
@@ -13182,7 +13193,7 @@ class $$SalesTableTableManager
 
 typedef $$SalesTableProcessedTableManager =
     ProcessedTableManager<
-      _$HegazyDatabase,
+      _$FonkhanaDatabase,
       $SalesTable,
       SaleRow,
       $$SalesTableFilterComposer,
@@ -13218,10 +13229,10 @@ typedef $$SaleItemsTableUpdateCompanionBuilder = SaleItemsCompanion Function({
 });
 
 final class $$SaleItemsTableReferences
-    extends BaseReferences<_$HegazyDatabase, $SaleItemsTable, SaleItem> {
+    extends BaseReferences<_$FonkhanaDatabase, $SaleItemsTable, SaleItem> {
   $$SaleItemsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $ProductsTable _productIdTable(_$HegazyDatabase db) =>
+  static $ProductsTable _productIdTable(_$FonkhanaDatabase db) =>
       db.products.createAlias('sale_items__product_id__products__id');
 
   $$ProductsTableProcessedTableManager get productId {
@@ -13238,7 +13249,7 @@ final class $$SaleItemsTableReferences
     );
   }
 
-  static $ProductPiecesTable _pieceIdTable(_$HegazyDatabase db) =>
+  static $ProductPiecesTable _pieceIdTable(_$FonkhanaDatabase db) =>
       db.productPieces.createAlias('sale_items__piece_id__product_pieces__id');
 
   $$ProductPiecesTableProcessedTableManager? get pieceId {
@@ -13255,7 +13266,7 @@ final class $$SaleItemsTableReferences
     );
   }
 
-  static $SaleItemsTable _returnsItemTable(_$HegazyDatabase db) =>
+  static $SaleItemsTable _returnsItemTable(_$FonkhanaDatabase db) =>
       db.saleItems.createAlias('sale_items__returns_item__sale_items__id');
 
   $$SaleItemsTableProcessedTableManager? get returnsItem {
@@ -13274,7 +13285,7 @@ final class $$SaleItemsTableReferences
 }
 
 class $$SaleItemsTableFilterComposer
-    extends Composer<_$HegazyDatabase, $SaleItemsTable> {
+    extends Composer<_$FonkhanaDatabase, $SaleItemsTable> {
   $$SaleItemsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -13378,7 +13389,7 @@ class $$SaleItemsTableFilterComposer
 }
 
 class $$SaleItemsTableOrderingComposer
-    extends Composer<_$HegazyDatabase, $SaleItemsTable> {
+    extends Composer<_$FonkhanaDatabase, $SaleItemsTable> {
   $$SaleItemsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -13482,7 +13493,7 @@ class $$SaleItemsTableOrderingComposer
 }
 
 class $$SaleItemsTableAnnotationComposer
-    extends Composer<_$HegazyDatabase, $SaleItemsTable> {
+    extends Composer<_$FonkhanaDatabase, $SaleItemsTable> {
   $$SaleItemsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -13578,7 +13589,7 @@ class $$SaleItemsTableAnnotationComposer
 class $$SaleItemsTableTableManager
     extends
         RootTableManager<
-          _$HegazyDatabase,
+          _$FonkhanaDatabase,
           $SaleItemsTable,
           SaleItem,
           $$SaleItemsTableFilterComposer,
@@ -13594,7 +13605,7 @@ class $$SaleItemsTableTableManager
             bool returnsItem,
           })
         > {
-  $$SaleItemsTableTableManager(_$HegazyDatabase db, $SaleItemsTable table)
+  $$SaleItemsTableTableManager(_$FonkhanaDatabase db, $SaleItemsTable table)
     : super(
         TableManagerState(
           db: db,
@@ -13725,7 +13736,7 @@ class $$SaleItemsTableTableManager
 
 typedef $$SaleItemsTableProcessedTableManager =
     ProcessedTableManager<
-      _$HegazyDatabase,
+      _$FonkhanaDatabase,
       $SaleItemsTable,
       SaleItem,
       $$SaleItemsTableFilterComposer,
@@ -13761,11 +13772,11 @@ typedef $$RepairsTableUpdateCompanionBuilder = RepairsCompanion Function({
 });
 
 final class $$RepairsTableReferences
-    extends BaseReferences<_$HegazyDatabase, $RepairsTable, RepairRow> {
+    extends BaseReferences<_$FonkhanaDatabase, $RepairsTable, RepairRow> {
   $$RepairsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
   static MultiTypedResultKey<$RepairPaymentsTable, List<RepairPayment>>
-  _repairPaymentsRefsTable(_$HegazyDatabase db) =>
+  _repairPaymentsRefsTable(_$FonkhanaDatabase db) =>
       MultiTypedResultKey.fromTable(
         db.repairPayments,
         aliasName: 'repairs__id__repair_payments__repair_id',
@@ -13784,10 +13795,11 @@ final class $$RepairsTableReferences
   }
 
   static MultiTypedResultKey<$RepairEventsTable, List<RepairEventRow>>
-  _repairEventsRefsTable(_$HegazyDatabase db) => MultiTypedResultKey.fromTable(
-    db.repairEvents,
-    aliasName: 'repairs__id__repair_events__repair_id',
-  );
+  _repairEventsRefsTable(_$FonkhanaDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.repairEvents,
+        aliasName: 'repairs__id__repair_events__repair_id',
+      );
 
   $$RepairEventsTableProcessedTableManager get repairEventsRefs {
     final manager = $$RepairEventsTableTableManager(
@@ -13803,7 +13815,7 @@ final class $$RepairsTableReferences
 }
 
 class $$RepairsTableFilterComposer
-    extends Composer<_$HegazyDatabase, $RepairsTable> {
+    extends Composer<_$FonkhanaDatabase, $RepairsTable> {
   $$RepairsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -13904,7 +13916,7 @@ class $$RepairsTableFilterComposer
 }
 
 class $$RepairsTableOrderingComposer
-    extends Composer<_$HegazyDatabase, $RepairsTable> {
+    extends Composer<_$FonkhanaDatabase, $RepairsTable> {
   $$RepairsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -13954,7 +13966,7 @@ class $$RepairsTableOrderingComposer
 }
 
 class $$RepairsTableAnnotationComposer
-    extends Composer<_$HegazyDatabase, $RepairsTable> {
+    extends Composer<_$FonkhanaDatabase, $RepairsTable> {
   $$RepairsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -14040,7 +14052,7 @@ class $$RepairsTableAnnotationComposer
 class $$RepairsTableTableManager
     extends
         RootTableManager<
-          _$HegazyDatabase,
+          _$FonkhanaDatabase,
           $RepairsTable,
           RepairRow,
           $$RepairsTableFilterComposer,
@@ -14055,7 +14067,7 @@ class $$RepairsTableTableManager
             bool repairEventsRefs,
           })
         > {
-  $$RepairsTableTableManager(_$HegazyDatabase db, $RepairsTable table)
+  $$RepairsTableTableManager(_$FonkhanaDatabase db, $RepairsTable table)
     : super(
         TableManagerState(
           db: db,
@@ -14179,7 +14191,7 @@ class $$RepairsTableTableManager
 
 typedef $$RepairsTableProcessedTableManager =
     ProcessedTableManager<
-      _$HegazyDatabase,
+      _$FonkhanaDatabase,
       $RepairsTable,
       RepairRow,
       $$RepairsTableFilterComposer,
@@ -14206,14 +14218,18 @@ typedef $$RepairPaymentsTableUpdateCompanionBuilder =
 
 final class $$RepairPaymentsTableReferences
     extends
-        BaseReferences<_$HegazyDatabase, $RepairPaymentsTable, RepairPayment> {
+        BaseReferences<
+          _$FonkhanaDatabase,
+          $RepairPaymentsTable,
+          RepairPayment
+        > {
   $$RepairPaymentsTableReferences(
     super.$_db,
     super.$_table,
     super.$_typedResult,
   );
 
-  static $MoneyOperationsTable _operationIdTable(_$HegazyDatabase db) => db
+  static $MoneyOperationsTable _operationIdTable(_$FonkhanaDatabase db) => db
       .moneyOperations
       .createAlias('repair_payments__operation_id__money_operations__id');
 
@@ -14231,7 +14247,7 @@ final class $$RepairPaymentsTableReferences
     );
   }
 
-  static $RepairsTable _repairIdTable(_$HegazyDatabase db) =>
+  static $RepairsTable _repairIdTable(_$FonkhanaDatabase db) =>
       db.repairs.createAlias('repair_payments__repair_id__repairs__id');
 
   $$RepairsTableProcessedTableManager get repairId {
@@ -14250,7 +14266,7 @@ final class $$RepairPaymentsTableReferences
 }
 
 class $$RepairPaymentsTableFilterComposer
-    extends Composer<_$HegazyDatabase, $RepairPaymentsTable> {
+    extends Composer<_$FonkhanaDatabase, $RepairPaymentsTable> {
   $$RepairPaymentsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -14306,7 +14322,7 @@ class $$RepairPaymentsTableFilterComposer
 }
 
 class $$RepairPaymentsTableOrderingComposer
-    extends Composer<_$HegazyDatabase, $RepairPaymentsTable> {
+    extends Composer<_$FonkhanaDatabase, $RepairPaymentsTable> {
   $$RepairPaymentsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -14362,7 +14378,7 @@ class $$RepairPaymentsTableOrderingComposer
 }
 
 class $$RepairPaymentsTableAnnotationComposer
-    extends Composer<_$HegazyDatabase, $RepairPaymentsTable> {
+    extends Composer<_$FonkhanaDatabase, $RepairPaymentsTable> {
   $$RepairPaymentsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -14420,7 +14436,7 @@ class $$RepairPaymentsTableAnnotationComposer
 class $$RepairPaymentsTableTableManager
     extends
         RootTableManager<
-          _$HegazyDatabase,
+          _$FonkhanaDatabase,
           $RepairPaymentsTable,
           RepairPayment,
           $$RepairPaymentsTableFilterComposer,
@@ -14433,7 +14449,7 @@ class $$RepairPaymentsTableTableManager
           PrefetchHooks Function({bool operationId, bool repairId})
         > {
   $$RepairPaymentsTableTableManager(
-    _$HegazyDatabase db,
+    _$FonkhanaDatabase db,
     $RepairPaymentsTable table,
   ) : super(
         TableManagerState(
@@ -14529,7 +14545,7 @@ class $$RepairPaymentsTableTableManager
 
 typedef $$RepairPaymentsTableProcessedTableManager =
     ProcessedTableManager<
-      _$HegazyDatabase,
+      _$FonkhanaDatabase,
       $RepairPaymentsTable,
       RepairPayment,
       $$RepairPaymentsTableFilterComposer,
@@ -14562,10 +14578,10 @@ typedef $$RepairEventsTableUpdateCompanionBuilder =
 
 final class $$RepairEventsTableReferences
     extends
-        BaseReferences<_$HegazyDatabase, $RepairEventsTable, RepairEventRow> {
+        BaseReferences<_$FonkhanaDatabase, $RepairEventsTable, RepairEventRow> {
   $$RepairEventsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $RepairsTable _repairIdTable(_$HegazyDatabase db) =>
+  static $RepairsTable _repairIdTable(_$FonkhanaDatabase db) =>
       db.repairs.createAlias('repair_events__repair_id__repairs__id');
 
   $$RepairsTableProcessedTableManager get repairId {
@@ -14582,7 +14598,7 @@ final class $$RepairEventsTableReferences
     );
   }
 
-  static $UsersTable _userIdTable(_$HegazyDatabase db) =>
+  static $UsersTable _userIdTable(_$FonkhanaDatabase db) =>
       db.users.createAlias('repair_events__user_id__users__id');
 
   $$UsersTableProcessedTableManager get userId {
@@ -14601,7 +14617,7 @@ final class $$RepairEventsTableReferences
 }
 
 class $$RepairEventsTableFilterComposer
-    extends Composer<_$HegazyDatabase, $RepairEventsTable> {
+    extends Composer<_$FonkhanaDatabase, $RepairEventsTable> {
   $$RepairEventsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -14678,7 +14694,7 @@ class $$RepairEventsTableFilterComposer
 }
 
 class $$RepairEventsTableOrderingComposer
-    extends Composer<_$HegazyDatabase, $RepairEventsTable> {
+    extends Composer<_$FonkhanaDatabase, $RepairEventsTable> {
   $$RepairEventsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -14754,7 +14770,7 @@ class $$RepairEventsTableOrderingComposer
 }
 
 class $$RepairEventsTableAnnotationComposer
-    extends Composer<_$HegazyDatabase, $RepairEventsTable> {
+    extends Composer<_$FonkhanaDatabase, $RepairEventsTable> {
   $$RepairEventsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -14824,7 +14840,7 @@ class $$RepairEventsTableAnnotationComposer
 class $$RepairEventsTableTableManager
     extends
         RootTableManager<
-          _$HegazyDatabase,
+          _$FonkhanaDatabase,
           $RepairEventsTable,
           RepairEventRow,
           $$RepairEventsTableFilterComposer,
@@ -14836,8 +14852,10 @@ class $$RepairEventsTableTableManager
           RepairEventRow,
           PrefetchHooks Function({bool repairId, bool userId})
         > {
-  $$RepairEventsTableTableManager(_$HegazyDatabase db, $RepairEventsTable table)
-    : super(
+  $$RepairEventsTableTableManager(
+    _$FonkhanaDatabase db,
+    $RepairEventsTable table,
+  ) : super(
         TableManagerState(
           db: db,
           table: table,
@@ -14943,7 +14961,7 @@ class $$RepairEventsTableTableManager
 
 typedef $$RepairEventsTableProcessedTableManager =
     ProcessedTableManager<
-      _$HegazyDatabase,
+      _$FonkhanaDatabase,
       $RepairEventsTable,
       RepairEventRow,
       $$RepairEventsTableFilterComposer,
@@ -14967,7 +14985,7 @@ typedef $$SettingsTableUpdateCompanionBuilder = SettingsCompanion Function({
 });
 
 class $$SettingsTableFilterComposer
-    extends Composer<_$HegazyDatabase, $SettingsTable> {
+    extends Composer<_$FonkhanaDatabase, $SettingsTable> {
   $$SettingsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -14987,7 +15005,7 @@ class $$SettingsTableFilterComposer
 }
 
 class $$SettingsTableOrderingComposer
-    extends Composer<_$HegazyDatabase, $SettingsTable> {
+    extends Composer<_$FonkhanaDatabase, $SettingsTable> {
   $$SettingsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -15007,7 +15025,7 @@ class $$SettingsTableOrderingComposer
 }
 
 class $$SettingsTableAnnotationComposer
-    extends Composer<_$HegazyDatabase, $SettingsTable> {
+    extends Composer<_$FonkhanaDatabase, $SettingsTable> {
   $$SettingsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -15025,7 +15043,7 @@ class $$SettingsTableAnnotationComposer
 class $$SettingsTableTableManager
     extends
         RootTableManager<
-          _$HegazyDatabase,
+          _$FonkhanaDatabase,
           $SettingsTable,
           Setting,
           $$SettingsTableFilterComposer,
@@ -15033,11 +15051,14 @@ class $$SettingsTableTableManager
           $$SettingsTableAnnotationComposer,
           $$SettingsTableCreateCompanionBuilder,
           $$SettingsTableUpdateCompanionBuilder,
-          (Setting, BaseReferences<_$HegazyDatabase, $SettingsTable, Setting>),
+          (
+            Setting,
+            BaseReferences<_$FonkhanaDatabase, $SettingsTable, Setting>,
+          ),
           Setting,
           PrefetchHooks Function()
         > {
-  $$SettingsTableTableManager(_$HegazyDatabase db, $SettingsTable table)
+  $$SettingsTableTableManager(_$FonkhanaDatabase db, $SettingsTable table)
     : super(
         TableManagerState(
           db: db,
@@ -15067,7 +15088,7 @@ class $$SettingsTableTableManager
               .map(
                 (e) => (
                   e.readTable<$SettingsTable, Setting>(table),
-                  BaseReferences<_$HegazyDatabase, $SettingsTable, Setting>(
+                  BaseReferences<_$FonkhanaDatabase, $SettingsTable, Setting>(
                     db,
                     table,
                     e,
@@ -15082,7 +15103,7 @@ class $$SettingsTableTableManager
 
 typedef $$SettingsTableProcessedTableManager =
     ProcessedTableManager<
-      _$HegazyDatabase,
+      _$FonkhanaDatabase,
       $SettingsTable,
       Setting,
       $$SettingsTableFilterComposer,
@@ -15090,7 +15111,7 @@ typedef $$SettingsTableProcessedTableManager =
       $$SettingsTableAnnotationComposer,
       $$SettingsTableCreateCompanionBuilder,
       $$SettingsTableUpdateCompanionBuilder,
-      (Setting, BaseReferences<_$HegazyDatabase, $SettingsTable, Setting>),
+      (Setting, BaseReferences<_$FonkhanaDatabase, $SettingsTable, Setting>),
       Setting,
       PrefetchHooks Function()
     >;
@@ -15116,10 +15137,10 @@ typedef $$PhonesTableUpdateCompanionBuilder = PhonesCompanion Function({
 });
 
 final class $$PhonesTableReferences
-    extends BaseReferences<_$HegazyDatabase, $PhonesTable, Phone> {
+    extends BaseReferences<_$FonkhanaDatabase, $PhonesTable, Phone> {
   $$PhonesTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $UsersTable _userIdTable(_$HegazyDatabase db) =>
+  static $UsersTable _userIdTable(_$FonkhanaDatabase db) =>
       db.users.createAlias('phones__user_id__users__id');
 
   $$UsersTableProcessedTableManager? get userId {
@@ -15138,7 +15159,7 @@ final class $$PhonesTableReferences
 }
 
 class $$PhonesTableFilterComposer
-    extends Composer<_$HegazyDatabase, $PhonesTable> {
+    extends Composer<_$FonkhanaDatabase, $PhonesTable> {
   $$PhonesTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -15201,7 +15222,7 @@ class $$PhonesTableFilterComposer
 }
 
 class $$PhonesTableOrderingComposer
-    extends Composer<_$HegazyDatabase, $PhonesTable> {
+    extends Composer<_$FonkhanaDatabase, $PhonesTable> {
   $$PhonesTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -15264,7 +15285,7 @@ class $$PhonesTableOrderingComposer
 }
 
 class $$PhonesTableAnnotationComposer
-    extends Composer<_$HegazyDatabase, $PhonesTable> {
+    extends Composer<_$FonkhanaDatabase, $PhonesTable> {
   $$PhonesTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -15319,7 +15340,7 @@ class $$PhonesTableAnnotationComposer
 class $$PhonesTableTableManager
     extends
         RootTableManager<
-          _$HegazyDatabase,
+          _$FonkhanaDatabase,
           $PhonesTable,
           Phone,
           $$PhonesTableFilterComposer,
@@ -15331,7 +15352,7 @@ class $$PhonesTableTableManager
           Phone,
           PrefetchHooks Function({bool userId})
         > {
-  $$PhonesTableTableManager(_$HegazyDatabase db, $PhonesTable table)
+  $$PhonesTableTableManager(_$FonkhanaDatabase db, $PhonesTable table)
     : super(
         TableManagerState(
           db: db,
@@ -15436,7 +15457,7 @@ class $$PhonesTableTableManager
 
 typedef $$PhonesTableProcessedTableManager =
     ProcessedTableManager<
-      _$HegazyDatabase,
+      _$FonkhanaDatabase,
       $PhonesTable,
       Phone,
       $$PhonesTableFilterComposer,
@@ -15466,7 +15487,7 @@ typedef $$PhoneRequestsTableUpdateCompanionBuilder =
     });
 
 class $$PhoneRequestsTableFilterComposer
-    extends Composer<_$HegazyDatabase, $PhoneRequestsTable> {
+    extends Composer<_$FonkhanaDatabase, $PhoneRequestsTable> {
   $$PhoneRequestsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -15496,7 +15517,7 @@ class $$PhoneRequestsTableFilterComposer
 }
 
 class $$PhoneRequestsTableOrderingComposer
-    extends Composer<_$HegazyDatabase, $PhoneRequestsTable> {
+    extends Composer<_$FonkhanaDatabase, $PhoneRequestsTable> {
   $$PhoneRequestsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -15526,7 +15547,7 @@ class $$PhoneRequestsTableOrderingComposer
 }
 
 class $$PhoneRequestsTableAnnotationComposer
-    extends Composer<_$HegazyDatabase, $PhoneRequestsTable> {
+    extends Composer<_$FonkhanaDatabase, $PhoneRequestsTable> {
   $$PhoneRequestsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -15550,7 +15571,7 @@ class $$PhoneRequestsTableAnnotationComposer
 class $$PhoneRequestsTableTableManager
     extends
         RootTableManager<
-          _$HegazyDatabase,
+          _$FonkhanaDatabase,
           $PhoneRequestsTable,
           PhoneRequest,
           $$PhoneRequestsTableFilterComposer,
@@ -15560,13 +15581,17 @@ class $$PhoneRequestsTableTableManager
           $$PhoneRequestsTableUpdateCompanionBuilder,
           (
             PhoneRequest,
-            BaseReferences<_$HegazyDatabase, $PhoneRequestsTable, PhoneRequest>,
+            BaseReferences<
+              _$FonkhanaDatabase,
+              $PhoneRequestsTable,
+              PhoneRequest
+            >,
           ),
           PhoneRequest,
           PrefetchHooks Function()
         > {
   $$PhoneRequestsTableTableManager(
-    _$HegazyDatabase db,
+    _$FonkhanaDatabase db,
     $PhoneRequestsTable table,
   ) : super(
         TableManagerState(
@@ -15611,7 +15636,7 @@ class $$PhoneRequestsTableTableManager
                 (e) => (
                   e.readTable<$PhoneRequestsTable, PhoneRequest>(table),
                   BaseReferences<
-                    _$HegazyDatabase,
+                    _$FonkhanaDatabase,
                     $PhoneRequestsTable,
                     PhoneRequest
                   >(db, table, e),
@@ -15625,7 +15650,7 @@ class $$PhoneRequestsTableTableManager
 
 typedef $$PhoneRequestsTableProcessedTableManager =
     ProcessedTableManager<
-      _$HegazyDatabase,
+      _$FonkhanaDatabase,
       $PhoneRequestsTable,
       PhoneRequest,
       $$PhoneRequestsTableFilterComposer,
@@ -15635,15 +15660,15 @@ typedef $$PhoneRequestsTableProcessedTableManager =
       $$PhoneRequestsTableUpdateCompanionBuilder,
       (
         PhoneRequest,
-        BaseReferences<_$HegazyDatabase, $PhoneRequestsTable, PhoneRequest>,
+        BaseReferences<_$FonkhanaDatabase, $PhoneRequestsTable, PhoneRequest>,
       ),
       PhoneRequest,
       PrefetchHooks Function()
     >;
 
-class $HegazyDatabaseManager {
-  final _$HegazyDatabase _db;
-  $HegazyDatabaseManager(this._db);
+class $FonkhanaDatabaseManager {
+  final _$FonkhanaDatabase _db;
+  $FonkhanaDatabaseManager(this._db);
   $$UsersTableTableManager get users =>
       $$UsersTableTableManager(_db, _db.users);
   $$UserPermissionsTableTableManager get userPermissions =>

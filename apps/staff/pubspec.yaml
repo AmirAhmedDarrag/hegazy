@@ -1,5 +1,5 @@
-name: hegazy_staff
-description: Hegazy for the shop's staff, over the shop's own network.
+name: fonkhana_staff
+description: Fonkhana for the shop's staff, over the shop's own network.
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -12,14 +12,14 @@ dependencies:
   flutter_localizations:
     sdk: flutter
 
-  # Identity shared by every Hegazy app
-  hegazy_design:
+  # Identity shared by every Fonkhana app
+  fonkhana_design:
     path: ../../packages/design
 
   # The shop's records, and the connection to its computer
-  hegazy_data:
+  fonkhana_data:
     path: ../../packages/data
-  hegazy_link:
+  fonkhana_link:
     path: ../../packages/link
   mobile_scanner: ^7.4.2
 

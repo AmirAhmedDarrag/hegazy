@@ -182,7 +182,7 @@ class StockBook {
       _ledger = Ledger(_db, userId: userId, clock: clock),
       _clock = clock ?? DateTime.now;
 
-  final HegazyDatabase _db;
+  final FonkhanaDatabase _db;
   final String userId;
   final UserBook _users;
   final Ledger _ledger;
@@ -469,7 +469,7 @@ class StockBook {
   /// Before sold goods come in again. A phone may have been bought back since,
   /// and be in stock already; and the item may have been stopped.
   static Future<void> _comeBack(
-    HegazyDatabase db,
+    FonkhanaDatabase db,
     String productId,
     String? pieceId,
   ) async {
@@ -487,7 +487,7 @@ class StockBook {
   /// Takes back what moved with [operationId], for the cancellation [by].
   /// [Ledger.cancel] calls it in its own transaction.
   static Future<void> undo(
-    HegazyDatabase db,
+    FonkhanaDatabase db,
     String operationId, {
     required String by,
   }) async {
@@ -672,7 +672,7 @@ AND (?4 = '' OR instr(lower(p.name), ?4) OR (?5 <> '' AND (
   }
 
   static Future<int> _quantity(
-    HegazyDatabase db, {
+    FonkhanaDatabase db, {
     required String productId,
     String? pieceId,
   }) async =>
@@ -730,7 +730,7 @@ AND (?4 = '' OR instr(lower(p.name), ?4) OR (?5 <> '' AND (
 
   /// Who has [code], as a barcode or as the serial of a device in stock.
   static Future<({String productId, String? pieceId, String name})?> _holder(
-    HegazyDatabase db,
+    FonkhanaDatabase db,
     String code,
   ) async {
     if (code.isEmpty) return null;
@@ -755,7 +755,7 @@ AND (?4 = '' OR instr(lower(p.name), ?4) OR (?5 <> '' AND (
 
   /// One scan must never mean two things, so barcodes and serials share one
   /// space.
-  static Future<void> _free(HegazyDatabase db, String code) async {
+  static Future<void> _free(FonkhanaDatabase db, String code) async {
     if (await _holder(db, code) case final holder?) {
       throw StockException(
         StockProblem.codeTaken,

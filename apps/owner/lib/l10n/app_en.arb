@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "Hegazy Owner",
+  "appTitle": "Fonkhana Owner",
   "appSubtitle": "Shop overview",
   "loading": "Loading…",
   "retry": "Retry",
@@ -101,7 +101,7 @@
       }
     }
   },
-  "connectHint": "Be on the shop's Wi-Fi with Hegazy open on the computer. To follow from outside, the admin links Google Drive first.",
+  "connectHint": "Be on the shop's Wi-Fi with Fonkhana open on the computer. To follow from outside, the admin links Google Drive first.",
   "connectSearching": "Looking for the shop…",
   "creditAll": "Owed by all customers",
   "creditNoMatch": "No customer has this name or number.",
@@ -146,7 +146,7 @@
   "kindService": "Service",
   "kindWalletIn": "Transfer in",
   "kindWalletOut": "Transfer out",
-  "linkBadCode": "This is not an owner's pairing code from Hegazy.",
+  "linkBadCode": "This is not an owner's pairing code from Fonkhana.",
   "linkCancelled": "The admin cancelled this phone, and what it kept was erased.",
   "linkCodeExpired": "This code was used or has expired. Make a new QR on the computer.",
   "linkFailed": "Something went wrong. Try again.",

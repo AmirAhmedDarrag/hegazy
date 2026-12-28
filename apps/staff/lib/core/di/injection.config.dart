@@ -14,74 +14,76 @@ import 'package:app_dio_logger/app_dio_logger.dart' as _i349;
 import 'package:dio/dio.dart' as _i361;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart' as _i558;
 import 'package:get_it/get_it.dart' as _i174;
-import 'package:hegazy_data/hegazy_data.dart' as _i0;
-import 'package:hegazy_staff/core/auth/auth_event_bus.dart' as _i334;
-import 'package:hegazy_staff/core/auth/authentication_service.dart' as _i1055;
-import 'package:hegazy_staff/core/di/network_module.dart' as _i663;
-import 'package:hegazy_staff/core/di/storage_module.dart' as _i394;
-import 'package:hegazy_staff/core/localization/localization_service.dart'
+import 'package:fonkhana_data/fonkhana_data.dart' as _i0;
+import 'package:fonkhana_staff/core/auth/auth_event_bus.dart' as _i334;
+import 'package:fonkhana_staff/core/auth/authentication_service.dart' as _i1055;
+import 'package:fonkhana_staff/core/di/network_module.dart' as _i663;
+import 'package:fonkhana_staff/core/di/storage_module.dart' as _i394;
+import 'package:fonkhana_staff/core/localization/localization_service.dart'
     as _i529;
-import 'package:hegazy_staff/core/network/interceptors/auth_interceptor.dart'
+import 'package:fonkhana_staff/core/network/interceptors/auth_interceptor.dart'
     as _i399;
-import 'package:hegazy_staff/core/network/interceptors/error_interceptor.dart'
+import 'package:fonkhana_staff/core/network/interceptors/error_interceptor.dart'
     as _i872;
-import 'package:hegazy_staff/core/network/refresh_token_service.dart' as _i273;
-import 'package:hegazy_staff/core/overlays/overlay_manager.dart' as _i970;
-import 'package:hegazy_staff/core/overlays/toast_manager.dart' as _i260;
-import 'package:hegazy_staff/core/settings/app_settings_cubit.dart' as _i315;
-import 'package:hegazy_staff/core/storage/app_preferences_storage.dart'
+import 'package:fonkhana_staff/core/network/refresh_token_service.dart'
+    as _i273;
+import 'package:fonkhana_staff/core/overlays/overlay_manager.dart' as _i970;
+import 'package:fonkhana_staff/core/overlays/toast_manager.dart' as _i260;
+import 'package:fonkhana_staff/core/settings/app_settings_cubit.dart' as _i315;
+import 'package:fonkhana_staff/core/storage/app_preferences_storage.dart'
     as _i355;
-import 'package:hegazy_staff/core/storage/preferences_storage.dart' as _i295;
-import 'package:hegazy_staff/core/storage/secure_data_storage.dart' as _i123;
-import 'package:hegazy_staff/core/storage/secure_storage.dart' as _i356;
-import 'package:hegazy_staff/core/theme/theme_service.dart' as _i824;
-import 'package:hegazy_staff/features/credit/presentation/cubits/credit_cubit.dart'
+import 'package:fonkhana_staff/core/storage/preferences_storage.dart' as _i295;
+import 'package:fonkhana_staff/core/storage/secure_data_storage.dart' as _i123;
+import 'package:fonkhana_staff/core/storage/secure_storage.dart' as _i356;
+import 'package:fonkhana_staff/core/theme/theme_service.dart' as _i824;
+import 'package:fonkhana_staff/features/credit/presentation/cubits/credit_cubit.dart'
     as _i671;
-import 'package:hegazy_staff/features/credit/presentation/cubits/customer_cubit.dart'
+import 'package:fonkhana_staff/features/credit/presentation/cubits/customer_cubit.dart'
     as _i1002;
-import 'package:hegazy_staff/features/days/presentation/cubits/closed_day_cubit.dart'
+import 'package:fonkhana_staff/features/days/presentation/cubits/closed_day_cubit.dart'
     as _i383;
-import 'package:hegazy_staff/features/days/presentation/cubits/closing_cubit.dart'
+import 'package:fonkhana_staff/features/days/presentation/cubits/closing_cubit.dart'
     as _i351;
-import 'package:hegazy_staff/features/days/presentation/cubits/movements_cubit.dart'
+import 'package:fonkhana_staff/features/days/presentation/cubits/movements_cubit.dart'
     as _i1005;
-import 'package:hegazy_staff/features/days/presentation/cubits/reports_cubit.dart'
+import 'package:fonkhana_staff/features/days/presentation/cubits/reports_cubit.dart'
     as _i842;
-import 'package:hegazy_staff/features/money/domain/money_group.dart' as _i395;
-import 'package:hegazy_staff/features/money/presentation/cubits/account_cubit.dart'
+import 'package:fonkhana_staff/features/money/domain/money_group.dart' as _i395;
+import 'package:fonkhana_staff/features/money/presentation/cubits/account_cubit.dart'
     as _i542;
-import 'package:hegazy_staff/features/money/presentation/cubits/accounts_cubit.dart'
+import 'package:fonkhana_staff/features/money/presentation/cubits/accounts_cubit.dart'
     as _i661;
-import 'package:hegazy_staff/features/products/domain/product_form.dart'
+import 'package:fonkhana_staff/features/products/domain/product_form.dart'
     as _i165;
-import 'package:hegazy_staff/features/products/presentation/cubits/product_cubit.dart'
+import 'package:fonkhana_staff/features/products/presentation/cubits/product_cubit.dart'
     as _i829;
-import 'package:hegazy_staff/features/products/presentation/cubits/product_form_cubit.dart'
+import 'package:fonkhana_staff/features/products/presentation/cubits/product_form_cubit.dart'
     as _i675;
-import 'package:hegazy_staff/features/products/presentation/cubits/products_cubit.dart'
+import 'package:fonkhana_staff/features/products/presentation/cubits/products_cubit.dart'
     as _i46;
-import 'package:hegazy_staff/features/repairs/domain/repair_form.dart' as _i536;
-import 'package:hegazy_staff/features/repairs/presentation/cubits/repair_cubit.dart'
+import 'package:fonkhana_staff/features/repairs/domain/repair_form.dart'
+    as _i536;
+import 'package:fonkhana_staff/features/repairs/presentation/cubits/repair_cubit.dart'
     as _i1067;
-import 'package:hegazy_staff/features/repairs/presentation/cubits/repair_form_cubit.dart'
+import 'package:fonkhana_staff/features/repairs/presentation/cubits/repair_form_cubit.dart'
     as _i149;
-import 'package:hegazy_staff/features/repairs/presentation/cubits/repairs_cubit.dart'
+import 'package:fonkhana_staff/features/repairs/presentation/cubits/repairs_cubit.dart'
     as _i640;
-import 'package:hegazy_staff/features/sales/presentation/cubits/sale_cubit.dart'
+import 'package:fonkhana_staff/features/sales/presentation/cubits/sale_cubit.dart'
     as _i338;
-import 'package:hegazy_staff/features/sales/presentation/cubits/sales_cubit.dart'
+import 'package:fonkhana_staff/features/sales/presentation/cubits/sales_cubit.dart'
     as _i403;
-import 'package:hegazy_staff/features/sales/presentation/cubits/sell_cubit.dart'
+import 'package:fonkhana_staff/features/sales/presentation/cubits/sell_cubit.dart'
     as _i1011;
-import 'package:hegazy_staff/features/session/presentation/cubits/entry_cubit.dart'
+import 'package:fonkhana_staff/features/session/presentation/cubits/entry_cubit.dart'
     as _i891;
-import 'package:hegazy_staff/features/session/presentation/cubits/session_cubit.dart'
+import 'package:fonkhana_staff/features/session/presentation/cubits/session_cubit.dart'
     as _i654;
-import 'package:hegazy_staff/features/shop/data/shop_repository_impl.dart'
+import 'package:fonkhana_staff/features/shop/data/shop_repository_impl.dart'
     as _i755;
-import 'package:hegazy_staff/features/shop/domain/shop_repository.dart'
+import 'package:fonkhana_staff/features/shop/domain/shop_repository.dart'
     as _i492;
-import 'package:hegazy_staff/features/splash/splash_cubit.dart' as _i849;
+import 'package:fonkhana_staff/features/splash/splash_cubit.dart' as _i849;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:shared_preferences/shared_preferences.dart' as _i460;
 

@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:hegazy_link/server.dart';
+import 'package:fonkhana_link/server.dart';
 
 /// Google, as far as the program knows it: signing in, and files.
 class FakeGoogle {

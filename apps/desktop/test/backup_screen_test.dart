@@ -1,16 +1,16 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hegazy_data/hegazy_data.dart';
-import 'package:hegazy_desktop/src/backup_page.dart';
-import 'package:hegazy_desktop/src/shell.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
+import 'package:fonkhana_desktop/src/backup_page.dart';
+import 'package:fonkhana_desktop/src/shell.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support.dart';
 
 void main() {
   late Directory folder;
-  setUp(() => folder = Directory.systemTemp.createTempSync('hegazy_screen'));
+  setUp(() => folder = Directory.systemTemp.createTempSync('fonkhana_screen'));
   tearDown(() async {
     // Windows lets go of a closed file a moment later.
     for (var left = 50; ; left--) {
@@ -38,11 +38,11 @@ void main() {
     choosePlace = (name) async => usb;
     await start(
       tester,
-      file: File('${folder.path}/hegazy.db'),
+      file: File('${folder.path}/fonkhana.db'),
       before: () async {
         admin = (await users.createAdmin(
           username: 'admin',
-          name: 'حجازي الكبير',
+          name: 'الحاج سامي',
           password: 'secret1',
         )).id;
         await Ledger(db, userId: admin).cashIn(10000, note: 'قبل');
@@ -67,7 +67,7 @@ void main() {
     File(photo).writeAsStringSync('no database');
     chooseBackup = () async => photo;
     await press(tester, find.text('رجّع نسخة من ملف'));
-    await settleUntil(tester, find.textContaining('مش نسخة من برنامج حجازي'));
+    await settleUntil(tester, find.textContaining('مش نسخة من برنامج فونخانة'));
 
     chooseBackup = () async => usb;
     await press(tester, find.text('رجّع نسخة من ملف'));
@@ -93,7 +93,7 @@ void main() {
     final usb = '${folder.path}/usb.db';
     await tester.runAsync(() async {
       final old = File('${folder.path}/old.db');
-      final db = HegazyDatabase.open(old);
+      final db = FonkhanaDatabase.open(old);
       final id = (await UserBook(
         db,
         hasher: const PasswordHasher(memoryKiB: 8, iterations: 1),
@@ -102,7 +102,7 @@ void main() {
       await db.close();
     });
     chooseBackup = () async => usb;
-    await start(tester, file: File('${folder.path}/hegazy.db'));
+    await start(tester, file: File('${folder.path}/fonkhana.db'));
     expect(find.text('أول مرة: اعمل حساب الأدمن'), findsOneWidget);
     await press(tester, find.text('عندي نسخة احتياطية، رجّعها'));
     await settleUntil(tester, button('رجّع النسخة'));

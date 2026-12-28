@@ -98,7 +98,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In ar, this message translates to:
-  /// **'تفعيل حجازي'**
+  /// **'تفعيل فونخانة'**
   String get appTitle;
 
   /// No description provided for @appSubtitle.
@@ -608,7 +608,7 @@ abstract class AppLocalizations {
   /// No description provided for @licenseBadKeyFile.
   ///
   /// In ar, this message translates to:
-  /// **'ده مش ملف مفتاح حجازي، أو ناقص'**
+  /// **'ده مش ملف مفتاح فونخانة، أو ناقص'**
   String get licenseBadKeyFile;
 
   /// No description provided for @licenseKeyExists.

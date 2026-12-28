@@ -6,40 +6,45 @@ import 'colors.dart';
 /// that they can be told apart on one phone and in the stores.
 enum MarkStyle {
   /// The shop's program on the computer: the plain mark.
-  shop(HColors.navy, HColors.surface, HColors.accent),
+  shop(HColors.navy, HColors.accent, HColors.surface),
 
   /// Money in and out.
-  staff(HColors.navy, HColors.surface, HColors.accent),
+  staff(HColors.navy, HColors.accent, HColors.surface),
 
   /// A chart to look at.
-  owner(HColors.surface, HColors.navy, HColors.moneyIn),
+  owner(HColors.accent, HColors.navy, HColors.navy),
 
   /// A key.
-  license(HColors.moneyIn, HColors.surface, HColors.surface);
+  license(Color(0xFF7A3B12), HColors.accent, HColors.surface);
 
-  const MarkStyle(this.ground, this.phone, this.letter);
-  final Color ground, phone, letter;
+  const MarkStyle(this.ground, this.door, this.phone);
+  final Color ground, door, phone;
 }
 
-/// The mark: the letter ح inside a phone. The same drawing as brand/1-haa.svg.
-class HegazyMark extends StatelessWidget {
-  const HegazyMark({super.key, this.size = 48, this.style = MarkStyle.shop});
+/// The mark: the door of a house with a phone in it. The same drawing as
+/// brand/fonkhana.svg.
+class FonkhanaMark extends StatelessWidget {
+  const FonkhanaMark({super.key, this.size = 48, this.style = MarkStyle.shop});
 
   final double size;
   final MarkStyle style;
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: 'حجازي',
+    label: 'فونخانة',
     child: CustomPaint(
       size: Size.square(size),
-      painter: HegazyMarkPainter(style),
+      painter: FonkhanaMarkPainter(style),
     ),
   );
 }
 
-class HegazyMarkPainter extends CustomPainter {
-  const HegazyMarkPainter(this.style, {this.corner = 116, this.ground = true});
+class FonkhanaMarkPainter extends CustomPainter {
+  const FonkhanaMarkPainter(
+    this.style, {
+    this.corner = 116,
+    this.ground = true,
+  });
 
   final MarkStyle style;
 
@@ -58,25 +63,33 @@ class HegazyMarkPainter extends CustomPainter {
       );
     }
     final line = Paint()
-      ..color = style.phone
+      ..color = style.door
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round
-      ..strokeWidth = 24;
-    canvas.drawRRect(
-      RRect.fromLTRBR(126, 64, 386, 448, const Radius.circular(52)),
-      line,
-    );
-    canvas.drawPath(
-      Path()
-        ..moveTo(190, 190)
-        ..cubicTo(226, 158, 276, 164, 330, 188)
-        ..cubicTo(246, 198, 188, 244, 188, 302)
-        ..cubicTo(188, 362, 254, 382, 330, 352),
-      line
-        ..color = style.letter
-        ..strokeWidth = 34,
-    );
+      ..strokeWidth = 32;
+    canvas
+      ..drawPath(
+        Path()
+          ..moveTo(92, 424)
+          ..lineTo(92, 250)
+          ..cubicTo(92, 150, 176, 118, 256, 72)
+          ..cubicTo(336, 118, 420, 150, 420, 250)
+          ..lineTo(420, 424),
+        line,
+      )
+      ..drawRRect(
+        RRect.fromLTRBR(176, 218, 336, 440, const Radius.circular(30)),
+        Paint()..color = style.phone,
+      )
+      // The phone's button is a hole, for icons without a ground too.
+      ..drawLine(
+        const Offset(232, 400),
+        const Offset(280, 400),
+        line
+          ..color = style.ground
+          ..strokeWidth = 18,
+      );
     if (style != MarkStyle.shop) _badge(canvas);
   }
 
@@ -143,7 +156,7 @@ class HegazyMarkPainter extends CustomPainter {
             ..strokeWidth = 20,
         );
       case MarkStyle.license:
-        line.color = HColors.moneyIn;
+        line.color = style.ground;
         canvas
           ..rotate(-.785)
           ..drawCircle(const Offset(-28, 0), 22, line)
@@ -161,6 +174,6 @@ class HegazyMarkPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(HegazyMarkPainter old) =>
+  bool shouldRepaint(FonkhanaMarkPainter old) =>
       style != old.style || corner != old.corner || ground != old.ground;
 }

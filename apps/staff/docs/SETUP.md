@@ -86,7 +86,7 @@ dart run build_runner clean
 make gen
 ```
 
-- **Android:** flavor names must be `development` / `production` (see `Makefile` and Gradle). Always pass `--flavor` (`make run-dev`, or the **Hegazy Staff (main-dev)** launch config). A run without a flavor makes Gradle emit `app-development-debug.apk` / `app-production-debug.apk`, and Flutter then reports that it could not find an `.apk`.
+- **Android:** flavor names must be `development` / `production` (see `Makefile` and Gradle). Always pass `--flavor` (`make run-dev`, or the **Fonkhana Staff (main-dev)** launch config). A run without a flavor makes Gradle emit `app-development-debug.apk` / `app-production-debug.apk`, and Flutter then reports that it could not find an `.apk`.
 - **iOS:** use the same schemes (`development` / `production`). Scheme **Pre-actions** run `./scripts/ios_env_xcconfig.sh` before Build / Run / Archive; you can still run `make ios-config` manually after editing `env/*.json`.
 
 ## 8. Branch sync: `dev` ↔ `arch-mason`
@@ -127,7 +127,7 @@ This repo maintains four branches:
    ```
 3. Mirror touched shared paths into brick copies (merging `dev` does **not** update `bricks/`):
    ```bash
-   BRICK='bricks/beetleware_arch/__brick__/hegazy_staff'
+   BRICK='bricks/beetleware_arch/__brick__/fonkhana_staff'
 
    # Example: after lib/ or app_* changes
    rsync -a lib/ "$BRICK/lib/"
@@ -139,7 +139,7 @@ This repo maintains four branches:
    rsync -a .claude/ "$BRICK/.claude/"
    rsync -a .cursor/ bricks/modules/cursor_rules/__brick__/.cursor/
    rsync -a .claude/ bricks/modules/claude_rules/__brick__/.claude/
-   # In brick copies only, replace "Beetleware" with Hegazy Staff
+   # In brick copies only, replace "Beetleware" with Fonkhana Staff
    ```
    Rule of thumb:
    - `lib/**` → main brick `lib/**`
@@ -192,4 +192,4 @@ If you edit root `lib/`, `app_*/`, docs, or rules on `arch-mason`:
 | --- | --- |
 | Merge `dev` → `arch-mason` conflicts in shared files | Fix in favor of `dev` (source of truth for the runnable app), then mirror to bricks |
 | Theme/colors differ again | Prefer `dev` token semantics unless intentionally changing Mason prompt defaults |
-| Mason brick template uses Mustache (`#2A45B8`) | Do **not** copy Mustache versions back to `dev` root `lib/` — only sync the non-templated runnable app on `dev` |
+| Mason brick template uses Mustache (`#1D5FAE`) | Do **not** copy Mustache versions back to `dev` root `lib/` — only sync the non-templated runnable app on `dev` |

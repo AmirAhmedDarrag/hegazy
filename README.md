@@ -1,4 +1,4 @@
-# Hegazy · حجازي
+# Fonkhana · فونخانة
 
 Management of a mobile phone shop. The plan and its steps are in [PLAN.md](PLAN.md).
 
@@ -10,7 +10,8 @@ Management of a mobile phone shop. The plan and its steps are in [PLAN.md](PLAN.
 | `apps/license` | Issues licences. Never given to customers |
 | `packages/data` | The database and every money rule. No Flutter |
 | `packages/design` | Colours, logo and font shared by all of them |
-| `brand` | The logo (idea 1 was chosen), its icons, and the store icons |
+| `brand` | The logo, its icons, and the store icons |
+| `docs` | The user guide, in Arabic |
 
 `apps/desktop`, `packages/data` and `packages/design` are one pub workspace. Each phone application stands alone: it was generated from the `beetleware_arch` mason brick and brings its own path packages.
 
@@ -40,7 +41,10 @@ Windows is built by GitHub, since a Mac cannot: `.github/workflows/windows.yml` 
 ```bash
 gh workflow run windows.yml
 ```
-The installer and the portable copy are kept in a draft release. The shop's data is in `%APPDATA%\com.hegazy\Hegazy`, and uninstalling keeps it.
+The installer and the portable copy are kept in a draft release. The shop's data is in `%APPDATA%\com.fonkhana\Fonkhana`, and uninstalling keeps it.
+
+## Names kept from before
+The program was called Hegazy until version 0.2.0. Licences and the marks a computer is known by still begin with `HGZ` or `hegazy`: changing them would refuse the licences already issued.
 
 ## Icons
 Every icon is drawn from `packages/design/lib/src/mark.dart`:

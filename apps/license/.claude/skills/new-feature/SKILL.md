@@ -1,5 +1,5 @@
 ---
-description: Create a new Clean Architecture feature module following Hegazy License conventions
+description: Create a new Clean Architecture feature module following Fonkhana License conventions
 allowed_tools: [Read, Write, Edit, Bash, Glob, Grep]
 ---
 

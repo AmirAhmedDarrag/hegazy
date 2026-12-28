@@ -12,7 +12,7 @@ import '../../core/theme/extensions/context_extensions.dart';
 import '../../core/theme/tokens/semantic_colors.dart';
 import '../../core/utils/screen_extensions.dart';
 import '../../core/widgets/loaders/app_loader.dart';
-import 'package:hegazy_design/hegazy_design.dart';
+import 'package:fonkhana_design/fonkhana_design.dart';
 import 'splash_cubit.dart';
 
 /// Splash screen — first screen shown on app launch.
@@ -52,7 +52,7 @@ class SplashScreen extends BaseScreen<SplashCubit, BaseState> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 spacing: 24.height,
                 children: [
-                  HegazyMark(size: 112.radius, style: MarkStyle.license),
+                  FonkhanaMark(size: 112.radius, style: MarkStyle.license),
                   Text(
                     l10n.appTitle,
                     style: context.textStyles.displayLargePrimary.copyWith(

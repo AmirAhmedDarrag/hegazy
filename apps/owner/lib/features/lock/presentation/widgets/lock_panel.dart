@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hegazy_design/hegazy_design.dart';
+import 'package:fonkhana_design/fonkhana_design.dart';
 
 import '../../../../core/localization/app_l10n.dart';
 import '../../../../core/theme/extensions/context_extensions.dart';
@@ -35,7 +35,7 @@ class LockPanel extends StatelessWidget {
               child: Column(
                 spacing: AppSpacing.lg,
                 children: [
-                  HegazyMark(size: 72.radius, style: MarkStyle.owner),
+                  FonkhanaMark(size: 72.radius, style: MarkStyle.owner),
                   if (state.step == LockStep.forgot)
                     ..._forgot(context, cubit)
                   else

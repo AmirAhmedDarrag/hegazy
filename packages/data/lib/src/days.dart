@@ -74,7 +74,7 @@ class DayBook {
       _ledger = Ledger(_db, userId: userId, clock: clock),
       _clock = clock ?? DateTime.now;
 
-  final HegazyDatabase _db;
+  final FonkhanaDatabase _db;
   final String userId;
   final UserBook _users;
   final Ledger _ledger;

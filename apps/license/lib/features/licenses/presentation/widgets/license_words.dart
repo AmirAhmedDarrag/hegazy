@@ -1,4 +1,4 @@
-import 'package:hegazy_license_format/hegazy_license_format.dart';
+import 'package:fonkhana_license_format/fonkhana_license_format.dart';
 
 import '../../../../core/localization/app_l10n.dart';
 

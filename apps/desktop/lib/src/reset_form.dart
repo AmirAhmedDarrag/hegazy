@@ -1,5 +1,5 @@
-import 'package:hegazy_data/hegazy_data.dart';
-import 'package:hegazy_license_format/hegazy_license_format.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
+import 'package:fonkhana_license_format/fonkhana_license_format.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'license_page.dart';

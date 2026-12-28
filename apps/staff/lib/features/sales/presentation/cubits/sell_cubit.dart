@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:hegazy_data/hegazy_data.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/base/base_state.dart';
@@ -80,7 +80,7 @@ class SellCubit extends ShopCubit with CustomerChoice {
   ];
 
   String? get account => payBy == PayBy.cash
-      ? HegazyDatabase.drawerId
+      ? FonkhanaDatabase.drawerId
       : accounts.length == 1
       ? accounts.single.id
       : _account;

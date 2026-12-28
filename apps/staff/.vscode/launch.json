@@ -2,7 +2,7 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Hegazy Staff (main-dev)",
+      "name": "Fonkhana Staff (main-dev)",
       "request": "launch",
       "type": "dart",
       "program": "lib/main.dart",
@@ -13,7 +13,7 @@
       ]
     },
     {
-      "name": "Hegazy Staff (main-prod)",
+      "name": "Fonkhana Staff (main-prod)",
       "request": "launch",
       "type": "dart",
       "program": "lib/main.dart",

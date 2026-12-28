@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:hegazy_data/hegazy_data.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
 
 /// The shop's settings, for whatever prints.
 class ShopScope extends InheritedNotifier<ValueNotifier<ShopSettings>> {

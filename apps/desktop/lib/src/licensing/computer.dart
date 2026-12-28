@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:hegazy_license_format/hegazy_license_format.dart';
+import 'package:fonkhana_license_format/fonkhana_license_format.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
@@ -45,9 +45,9 @@ Future<List<KeptPlace>> keptPlaces(Directory data) async => [
   filePlace(File(p.join(data.path, 'license.dat'))),
   if (Platform.isWindows)
     (
-      read: () async => readUserValue(r'Software\Hegazy', 'License'),
+      read: () async => readUserValue(r'Software\Fonkhana', 'License'),
       write: (text) async =>
-          writeUserValue(r'Software\Hegazy', 'License', text),
+          writeUserValue(r'Software\Fonkhana', 'License', text),
     )
   else
     filePlace(

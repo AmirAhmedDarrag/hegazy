@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:hegazy_data/hegazy_data.dart';
-import 'package:hegazy_design/hegazy_design.dart';
-import 'package:hegazy_link/server.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
+import 'package:fonkhana_design/fonkhana_design.dart';
+import 'package:fonkhana_link/server.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -20,8 +20,8 @@ import 'src/shop_scope.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final folder = await getApplicationSupportDirectory();
-  final file = File(p.join(folder.path, 'hegazy.db'));
-  final db = HegazyDatabase.open(file);
+  final file = File(p.join(folder.path, 'fonkhana.db'));
+  final db = FonkhanaDatabase.open(file);
   final licensing = Licensing(
     places: await keptPlaces(folder),
     keys: trustedKeys(),
@@ -31,12 +31,12 @@ Future<void> main() async {
   );
   await licensing.check();
   runApp(
-    HegazyApp(db: db, users: UserBook(db), file: file, licensing: licensing),
+    FonkhanaApp(db: db, users: UserBook(db), file: file, licensing: licensing),
   );
 }
 
-class HegazyApp extends StatefulWidget {
-  const HegazyApp({
+class FonkhanaApp extends StatefulWidget {
+  const FonkhanaApp({
     super.key,
     required this.db,
     required this.users,
@@ -45,7 +45,7 @@ class HegazyApp extends StatefulWidget {
     this.google = googleClient,
   });
 
-  final HegazyDatabase db;
+  final FonkhanaDatabase db;
   final UserBook users;
 
   /// Where [db] is kept. Null for one in memory, which has nothing to copy.
@@ -58,10 +58,10 @@ class HegazyApp extends StatefulWidget {
   final DriveClient google;
 
   @override
-  State<HegazyApp> createState() => _HegazyAppState();
+  State<FonkhanaApp> createState() => _FonkhanaAppState();
 }
 
-class _HegazyAppState extends State<HegazyApp> {
+class _FonkhanaAppState extends State<FonkhanaApp> {
   final _navigator = GlobalKey<NavigatorState>();
   final _messenger = GlobalKey<ScaffoldMessengerState>();
   late var _db = widget.db;
@@ -89,7 +89,7 @@ class _HegazyAppState extends State<HegazyApp> {
     ),
   };
 
-  Backups? _booksOf(HegazyDatabase db) => switch (widget.file) {
+  Backups? _booksOf(FonkhanaDatabase db) => switch (widget.file) {
     null => null,
     final file => Backups(BackupBook(db, file), _restore),
   };
@@ -205,7 +205,7 @@ class _HegazyAppState extends State<HegazyApp> {
   );
 
   Widget _app(ShopColor color) => MaterialApp(
-    title: 'حجازي',
+    title: 'فونخانة',
     debugShowCheckedModeBanner: false,
     navigatorKey: _navigator,
     scaffoldMessengerKey: _messenger,
@@ -213,7 +213,7 @@ class _HegazyAppState extends State<HegazyApp> {
       notifier: _shop,
       child: LicenseScope(notifier: widget.licensing, child: child!),
     ),
-    theme: hegazyTheme(color),
+    theme: fonkhanaTheme(color),
     locale: const Locale('ar'),
     supportedLocales: const [Locale('ar')],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,

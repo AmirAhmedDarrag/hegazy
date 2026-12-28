@@ -2,16 +2,16 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hegazy_data/hegazy_data.dart';
-import 'package:hegazy_desktop/src/printer.dart';
-import 'package:hegazy_desktop/src/shell.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
+import 'package:fonkhana_desktop/src/printer.dart';
+import 'package:fonkhana_desktop/src/shell.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support.dart';
 
 void main() {
   const search = 'باركود، اسم، أو تليفون';
-  const drawer = HegazyDatabase.drawerId;
+  const drawer = FonkhanaDatabase.drawerId;
   Finder chip(String label) => find.widgetWithText(ChoiceChip, label);
   Finder button(String label) => find.widgetWithText(FilledButton, label);
 
@@ -21,7 +21,7 @@ void main() {
       before: () async {
         admin = (await users.createAdmin(
           username: 'admin',
-          name: 'حجازي الكبير',
+          name: 'الحاج سامي',
           password: 'secret1',
         )).id;
         await RepairBook(db, userId: admin).receive(
@@ -90,7 +90,7 @@ void main() {
       }
       expect(printed, contains(name));
       await picture(tester, file);
-      final keep = Platform.environment['HEGAZY_PICTURES'];
+      final keep = Platform.environment['FONKHANA_PICTURES'];
       if (keep != null) {
         File('$keep/$file.pdf').writeAsBytesSync(printed[name]!);
       }

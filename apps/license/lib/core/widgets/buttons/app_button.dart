@@ -1,7 +1,7 @@
 import 'dart:async';
-import 'package:hegazy_license/core/utils/haptic_feedback_utils.dart';
-import 'package:hegazy_license/core/utils/screen_extensions.dart';
-import 'package:hegazy_license/core/utils/sound_manager.dart';
+import 'package:fonkhana_license/core/utils/haptic_feedback_utils.dart';
+import 'package:fonkhana_license/core/utils/screen_extensions.dart';
+import 'package:fonkhana_license/core/utils/sound_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 

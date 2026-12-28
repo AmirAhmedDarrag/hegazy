@@ -41,7 +41,7 @@ class EnvConfig {
 
   static const String appName = String.fromEnvironment(
     'APP_NAME',
-    defaultValue: 'Hegazy Staff',
+    defaultValue: 'Fonkhana Staff',
   );
 
   /// Google Maps API Key.

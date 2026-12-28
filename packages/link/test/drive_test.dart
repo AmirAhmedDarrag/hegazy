@@ -3,10 +3,10 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:hegazy_data/hegazy_data.dart';
-import 'package:hegazy_link/hegazy_link.dart';
-import 'package:hegazy_link/server.dart';
-import 'package:hegazy_link/src/sealed.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
+import 'package:fonkhana_link/fonkhana_link.dart';
+import 'package:fonkhana_link/server.dart';
+import 'package:fonkhana_link/src/sealed.dart';
 import 'package:test/test.dart';
 
 import 'fake_google.dart';
@@ -33,7 +33,7 @@ Future<void> until(FutureOr<bool> Function() what) async {
 
 void main() {
   late Directory folder, phone;
-  late HegazyDatabase db;
+  late FonkhanaDatabase db;
   late UserBook users;
   late String admin;
   late FakeGoogle google;
@@ -59,10 +59,10 @@ void main() {
 
   setUp(() async {
     now = DateTime(2026, 12, 28, 12);
-    folder = await Directory.systemTemp.createTemp('hegazy');
+    folder = await Directory.systemTemp.createTemp('fonkhana');
     phone = await Directory('${folder.path}/phone').create();
-    final file = File('${folder.path}/hegazy.db');
-    db = HegazyDatabase.open(file);
+    final file = File('${folder.path}/fonkhana.db');
+    db = FonkhanaDatabase.open(file);
     users = UserBook(
       db,
       hasher: const PasswordHasher(memoryKiB: 8, iterations: 1),
@@ -252,7 +252,7 @@ void main() {
     // With it: the shop, but no password and no phone.
     final key = keeper.remote!['key']! as String;
     expect(await Sealed.open(sealed, to, key), isTrue);
-    final copy = HegazyDatabase.open(to);
+    final copy = FonkhanaDatabase.open(to);
     expect((await copy.select(copy.users).get()).single.passwordHash, '');
     expect(await copy.select(copy.phones).get(), isEmpty);
     await copy.close();
@@ -400,8 +400,8 @@ void main() {
     final old = (await keeper.backups()).single;
     // The new computer: another admin first, then the same account.
     final other = await Directory('${folder.path}/other').create();
-    final file = File('${other.path}/hegazy.db');
-    final fresh = HegazyDatabase.open(file);
+    final file = File('${other.path}/fonkhana.db');
+    final fresh = FonkhanaDatabase.open(file);
     await UserBook(
       fresh,
       hasher: const PasswordHasher(memoryKiB: 8, iterations: 1),
@@ -445,7 +445,7 @@ void main() {
     expect(keeper.remote, isNull);
     expect(await keeper.backups(), hasLength(greaterThanOrEqualTo(3)));
     expect(
-      google.files.values.where((f) => f['name'] == 'hegazy-watch.hgz'),
+      google.files.values.where((f) => f['name'] == 'fonkhana-watch.fnk'),
       hasLength(1),
     );
     google.noSharing = false;

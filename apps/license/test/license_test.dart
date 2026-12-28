@@ -2,12 +2,12 @@ import 'dart:convert';
 
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hegazy_license/core/domain/failure.dart';
-import 'package:hegazy_license/core/storage/secure_data_storage.dart';
-import 'package:hegazy_license/features/licenses/data/license_repository_impl.dart';
-import 'package:hegazy_license/features/licenses/data/signing_key.dart';
-import 'package:hegazy_license/features/licenses/domain/customer.dart';
-import 'package:hegazy_license_format/hegazy_license_format.dart';
+import 'package:fonkhana_license/core/domain/failure.dart';
+import 'package:fonkhana_license/core/storage/secure_data_storage.dart';
+import 'package:fonkhana_license/features/licenses/data/license_repository_impl.dart';
+import 'package:fonkhana_license/features/licenses/data/signing_key.dart';
+import 'package:fonkhana_license/features/licenses/domain/customer.dart';
+import 'package:fonkhana_license_format/fonkhana_license_format.dart';
 
 class _Storage implements SecureDataStorage {
   String? key;

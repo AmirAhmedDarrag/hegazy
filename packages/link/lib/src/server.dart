@@ -4,7 +4,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart';
-import 'package:hegazy_data/hegazy_data.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
 
 import 'calls.dart';
 import 'certificate.dart';
@@ -35,7 +35,7 @@ class PhoneServer {
   }) : _phones = PhoneBook(_db, clock: clock),
        _clock = clock ?? DateTime.now;
 
-  final HegazyDatabase _db;
+  final FonkhanaDatabase _db;
 
   /// The program's own, so wrong passwords count together wherever they are
   /// typed.

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hegazy_data/hegazy_data.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
 
 import '../../../../core/base/screen_options.dart';
 import '../../../../core/di/injection.dart';
@@ -51,7 +51,7 @@ class HomeScreen extends ShopScreen<HomeCubit> {
       l10n.sectionCash,
       Icons.payments_outlined,
       Routes.account,
-      (id: HegazyDatabase.drawerId, name: l10n.sectionCash),
+      (id: FonkhanaDatabase.drawerId, name: l10n.sectionCash),
     ),
     (l10n.sectionCredit, Icons.schedule_outlined, Routes.credit, null),
     (l10n.sectionProducts, Icons.inventory_2_outlined, Routes.products, null),

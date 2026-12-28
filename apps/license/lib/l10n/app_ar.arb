@@ -1,6 +1,6 @@
 {
   "@@locale": "ar",
-  "appTitle": "تفعيل حجازي",
+  "appTitle": "تفعيل فونخانة",
   "appSubtitle": "تفعيل البرنامج",
   "loading": "جاري التحميل…",
   "retry": "إعادة المحاولة",
@@ -120,7 +120,7 @@
   "licenseForever": "من غير نهاية",
   "licenseEnded": "خلصت",
   "licenseWrongPassword": "كلمة السر غلط",
-  "licenseBadKeyFile": "ده مش ملف مفتاح حجازي، أو ناقص",
+  "licenseBadKeyFile": "ده مش ملف مفتاح فونخانة، أو ناقص",
   "licenseKeyExists": "المفتاح موجود على الموبايل ده بالفعل",
   "licenseBadDeviceCode": "كود الجهاز فيه غلطة. انسخه كله تاني",
   "licenseBadEnd": "اختار يوم لسه ما جاش",

@@ -1,4 +1,4 @@
-import 'package:hegazy_license_format/hegazy_license_format.dart';
+import 'package:fonkhana_license_format/fonkhana_license_format.dart';
 
 /// A license given to a customer, with the code that was sent.
 class IssuedLicense {

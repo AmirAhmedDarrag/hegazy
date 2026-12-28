@@ -1,10 +1,10 @@
-import 'package:hegazy_data/hegazy_data.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'accounts_page.dart';
 import 'backup_page.dart';
 
-import 'package:hegazy_link/server.dart';
+import 'package:fonkhana_link/server.dart';
 
 import 'drive_page.dart';
 import 'license_page.dart';

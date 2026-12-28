@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Hegazy License';
+  String get appTitle => 'Fonkhana License';
 
   @override
   String get appSubtitle => 'Program activation';
@@ -301,7 +301,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get licenseBadKeyFile =>
-      'Not a Hegazy key file, or part of it is missing';
+      'Not a Fonkhana key file, or part of it is missing';
 
   @override
   String get licenseKeyExists => 'The key is already on this phone';

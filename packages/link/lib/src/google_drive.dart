@@ -153,9 +153,9 @@ class GoogleDrive {
       if (ours) {
         request.response.write(
           '<!doctype html><html dir="rtl" lang="ar"><meta charset="utf-8">'
-          '<title>حجازي</title><body style="font:22px sans-serif;'
+          '<title>فونخانة</title><body style="font:22px sans-serif;'
           'text-align:center;padding-top:20vh">'
-          '${code != null ? 'تمام. ارجع لبرنامج حجازي.' : 'الربط ما تمش. ارجع لبرنامج حجازي وجرّب تاني.'}'
+          '${code != null ? 'تمام. ارجع لبرنامج فونخانة.' : 'الربط ما تمش. ارجع لبرنامج فونخانة وجرّب تاني.'}'
           '</body></html>',
         );
       }

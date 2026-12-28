@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
-import 'package:hegazy_design/hegazy_design.dart';
-import 'package:hegazy_license_format/hegazy_license_format.dart';
+import 'package:fonkhana_design/fonkhana_design.dart';
+import 'package:fonkhana_license_format/fonkhana_license_format.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'licensing/licensing.dart';
@@ -74,7 +74,7 @@ class ActivationPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 16,
               children: [
-                const Center(child: HegazyMark(size: 72)),
+                const Center(child: FonkhanaMark(size: 72)),
                 Text(
                   'تفعيل البرنامج',
                   textAlign: TextAlign.center,

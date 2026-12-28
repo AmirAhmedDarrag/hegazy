@@ -1,5 +1,5 @@
-name: hegazy_design
-description: Hegazy identity, colours, theme and shared widgets.
+name: fonkhana_design
+description: Fonkhana identity, colours, theme and shared widgets.
 publish_to: none
 resolution: workspace
 environment:

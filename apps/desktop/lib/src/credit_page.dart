@@ -1,5 +1,5 @@
-import 'package:hegazy_data/hegazy_data.dart';
-import 'package:hegazy_design/hegazy_design.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
+import 'package:fonkhana_design/fonkhana_design.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'customer_fields.dart';
@@ -136,7 +136,7 @@ class _CreditPageState extends State<CreditPage> {
                           const Text('مسموح لك بالمشاهدة بس.'),
                         LatestOperations(
                           key: ValueKey('latest ${chosen.id}'),
-                          accountId: HegazyDatabase.creditId,
+                          accountId: FonkhanaDatabase.creditId,
                           customerId: chosen.id,
                           user: widget.user,
                           ledger: widget.ledger,
@@ -316,7 +316,7 @@ class _OldDebtDialogState extends State<_OldDebtDialog> {
     try {
       await widget.ledger.onCredit(
         (id) => widget.ledger.opening(
-          HegazyDatabase.creditId,
+          FonkhanaDatabase.creditId,
           amount,
           customerId: id,
         ),

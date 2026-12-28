@@ -1,4 +1,4 @@
-# Hegazy License
+# Fonkhana License
 
 Flutter **Clean Architecture** template: feature-first `lib/features`, shared `lib/core`, **Cubit** state, **Dio** networking, **GoRouter** navigation, **GetIt + Injectable** DI, and a token-based **design system**.
 
@@ -40,9 +40,9 @@ Use a Flutter SDK compatible with `environment.sdk` in [`pubspec.yaml`](pubspec.
 
 - **Android** — In `android/app/build.gradle.kts`, set `namespace` and `applicationId` to your id (e.g. `com.company.app`). Move `MainActivity.kt` from `android/app/src/main/kotlin/com/beetleware/bw/` to the matching folder, update its `package` line, and keep `AndroidManifest.xml` pointing at `.MainActivity`.
 - **iOS** — In Xcode, set **Bundle Identifier** to the same id. After changing env JSON, run `make ios-config` (see [Makefile](Makefile)).
-- **Flutter package name** — Change `name:` in root [`pubspec.yaml`](pubspec.yaml) and replace imports `package:hegazy_license/...` across `lib/` (or keep the name and only change native ids—consistent naming is recommended).
+- **Flutter package name** — Change `name:` in root [`pubspec.yaml`](pubspec.yaml) and replace imports `package:fonkhana_license/...` across `lib/` (or keep the name and only change native ids—consistent naming is recommended).
 
-Search/replace example for native folders: `com.hegazy.license` → your application id.
+Search/replace example for native folders: `com.fonkhana.license` → your application id.
 
 ### 3. Environment (`env/*.json`)
 

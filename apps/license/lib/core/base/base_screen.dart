@@ -1,4 +1,4 @@
-import 'package:hegazy_license/core/domain/failure_user_message.dart';
+import 'package:fonkhana_license/core/domain/failure_user_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

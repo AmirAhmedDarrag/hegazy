@@ -1,7 +1,7 @@
-/// Font family names shipped by the hegazy_design package.
+/// Font family names shipped by the fonkhana_design package.
 class AppFonts {
   AppFonts._();
 
-  static const latin = 'packages/hegazy_design/IBMPlexSansArabic';
-  static const arabic = 'packages/hegazy_design/IBMPlexSansArabic';
+  static const latin = 'packages/fonkhana_design/IBMPlexSansArabic';
+  static const arabic = 'packages/fonkhana_design/IBMPlexSansArabic';
 }

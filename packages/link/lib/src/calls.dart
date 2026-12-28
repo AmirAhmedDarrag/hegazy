@@ -1,11 +1,11 @@
-import 'package:hegazy_data/hegazy_data.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
 
 import 'codec.dart';
 
 /// The shop as one user of a phone works with it. Each book checks what the
 /// user may do, exactly as for the screens of the computer.
 class Books {
-  Books(HegazyDatabase db, String userId)
+  Books(FonkhanaDatabase db, String userId)
     : ledger = Ledger(db, userId: userId),
       accounts = AccountBook(db, userId: userId),
       sales = SaleBook(db, userId: userId),
@@ -188,7 +188,7 @@ final writes = <String, Future<Object?> Function(Books, Json)>{
       (customer) => customer == null
           ? b.sales.sell(
               lines,
-              accountId: a['account'] as String? ?? HegazyDatabase.drawerId,
+              accountId: a['account'] as String? ?? FonkhanaDatabase.drawerId,
             )
           : b.sales.sell(lines, customerId: customer),
     );

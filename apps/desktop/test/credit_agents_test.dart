@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hegazy_data/hegazy_data.dart';
-import 'package:hegazy_desktop/src/shell.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
+import 'package:fonkhana_desktop/src/shell.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support.dart';
 
 void main() {
-  const drawer = HegazyDatabase.drawerId, credit = HegazyDatabase.creditId;
+  const drawer = FonkhanaDatabase.drawerId, credit = FonkhanaDatabase.creditId;
 
   testWidgets('a transfer on credit, collected in parts', (tester) async {
     await openAccounts(tester);

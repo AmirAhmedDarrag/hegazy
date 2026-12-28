@@ -1,4 +1,4 @@
-import 'package:hegazy_data/hegazy_data.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/localization/app_l10n.dart';
@@ -12,7 +12,7 @@ class CustomerCubit extends ShopCubit {
     follow('customers', (s) => s.watchCustomers(), (all) => _all = all);
     follow(
       'latest',
-      (s) => s.watchLatest(HegazyDatabase.creditId, customer: _opened.id),
+      (s) => s.watchLatest(FonkhanaDatabase.creditId, customer: _opened.id),
       (all) => latest = all,
     );
   }

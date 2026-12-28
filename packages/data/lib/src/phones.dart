@@ -20,7 +20,7 @@ class PhoneBook {
   PhoneBook(this._db, {DateTime Function()? clock})
     : _clock = clock ?? DateTime.now;
 
-  final HegazyDatabase _db;
+  final FonkhanaDatabase _db;
   final DateTime Function() _clock;
 
   /// How long an answer is kept for a phone that did not get it.

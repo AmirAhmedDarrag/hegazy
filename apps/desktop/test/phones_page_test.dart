@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hegazy_desktop/src/phones_page.dart';
-import 'package:hegazy_desktop/src/qr.dart';
-import 'package:hegazy_link/server.dart';
+import 'package:fonkhana_desktop/src/phones_page.dart';
+import 'package:fonkhana_desktop/src/qr.dart';
+import 'package:fonkhana_link/server.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 

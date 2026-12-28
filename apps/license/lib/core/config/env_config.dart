@@ -41,7 +41,7 @@ class EnvConfig {
 
   static const String appName = String.fromEnvironment(
     'APP_NAME',
-    defaultValue: 'Hegazy License',
+    defaultValue: 'Fonkhana License',
   );
 
   /// Google Maps API Key.

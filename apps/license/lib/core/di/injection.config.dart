@@ -14,40 +14,44 @@ import 'package:app_dio_logger/app_dio_logger.dart' as _i349;
 import 'package:dio/dio.dart' as _i361;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart' as _i558;
 import 'package:get_it/get_it.dart' as _i174;
-import 'package:hegazy_license/core/auth/auth_event_bus.dart' as _i607;
-import 'package:hegazy_license/core/auth/authentication_service.dart' as _i1020;
-import 'package:hegazy_license/core/di/network_module.dart' as _i45;
-import 'package:hegazy_license/core/di/storage_module.dart' as _i907;
-import 'package:hegazy_license/core/localization/localization_service.dart'
+import 'package:fonkhana_license/core/auth/auth_event_bus.dart' as _i607;
+import 'package:fonkhana_license/core/auth/authentication_service.dart'
+    as _i1020;
+import 'package:fonkhana_license/core/di/network_module.dart' as _i45;
+import 'package:fonkhana_license/core/di/storage_module.dart' as _i907;
+import 'package:fonkhana_license/core/localization/localization_service.dart'
     as _i739;
-import 'package:hegazy_license/core/network/interceptors/auth_interceptor.dart'
+import 'package:fonkhana_license/core/network/interceptors/auth_interceptor.dart'
     as _i375;
-import 'package:hegazy_license/core/network/interceptors/error_interceptor.dart'
+import 'package:fonkhana_license/core/network/interceptors/error_interceptor.dart'
     as _i130;
-import 'package:hegazy_license/core/network/refresh_token_service.dart'
+import 'package:fonkhana_license/core/network/refresh_token_service.dart'
     as _i659;
-import 'package:hegazy_license/core/overlays/overlay_manager.dart' as _i968;
-import 'package:hegazy_license/core/overlays/toast_manager.dart' as _i547;
-import 'package:hegazy_license/core/settings/app_settings_cubit.dart' as _i356;
-import 'package:hegazy_license/core/storage/app_preferences_storage.dart'
+import 'package:fonkhana_license/core/overlays/overlay_manager.dart' as _i968;
+import 'package:fonkhana_license/core/overlays/toast_manager.dart' as _i547;
+import 'package:fonkhana_license/core/settings/app_settings_cubit.dart'
+    as _i356;
+import 'package:fonkhana_license/core/storage/app_preferences_storage.dart'
     as _i713;
-import 'package:hegazy_license/core/storage/preferences_storage.dart' as _i865;
-import 'package:hegazy_license/core/storage/secure_data_storage.dart' as _i289;
-import 'package:hegazy_license/core/storage/secure_storage.dart' as _i189;
-import 'package:hegazy_license/core/theme/theme_service.dart' as _i605;
-import 'package:hegazy_license/features/licenses/data/license_repository_impl.dart'
+import 'package:fonkhana_license/core/storage/preferences_storage.dart'
+    as _i865;
+import 'package:fonkhana_license/core/storage/secure_data_storage.dart'
+    as _i289;
+import 'package:fonkhana_license/core/storage/secure_storage.dart' as _i189;
+import 'package:fonkhana_license/core/theme/theme_service.dart' as _i605;
+import 'package:fonkhana_license/features/licenses/data/license_repository_impl.dart'
     as _i355;
-import 'package:hegazy_license/features/licenses/domain/license_repository.dart'
+import 'package:fonkhana_license/features/licenses/domain/license_repository.dart'
     as _i228;
-import 'package:hegazy_license/features/licenses/presentation/cubits/access_cubit.dart'
+import 'package:fonkhana_license/features/licenses/presentation/cubits/access_cubit.dart'
     as _i911;
-import 'package:hegazy_license/features/licenses/presentation/cubits/customers_cubit.dart'
+import 'package:fonkhana_license/features/licenses/presentation/cubits/customers_cubit.dart'
     as _i188;
-import 'package:hegazy_license/features/licenses/presentation/cubits/issue_cubit.dart'
+import 'package:fonkhana_license/features/licenses/presentation/cubits/issue_cubit.dart'
     as _i217;
-import 'package:hegazy_license/features/licenses/presentation/cubits/reset_cubit.dart'
+import 'package:fonkhana_license/features/licenses/presentation/cubits/reset_cubit.dart'
     as _i382;
-import 'package:hegazy_license/features/splash/splash_cubit.dart' as _i727;
+import 'package:fonkhana_license/features/splash/splash_cubit.dart' as _i727;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:shared_preferences/shared_preferences.dart' as _i460;
 

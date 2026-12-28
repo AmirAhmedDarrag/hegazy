@@ -336,10 +336,10 @@ class PhoneRequests extends Table {
     PhoneRequests,
   ],
 )
-class HegazyDatabase extends _$HegazyDatabase {
-  HegazyDatabase(super.executor);
+class FonkhanaDatabase extends _$FonkhanaDatabase {
+  FonkhanaDatabase(super.executor);
 
-  HegazyDatabase.open(File file)
+  FonkhanaDatabase.open(File file)
     : super(
         // On its own isolate: a long report must not hold the screen.
         onItsOwn

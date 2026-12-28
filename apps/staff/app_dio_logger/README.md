@@ -50,7 +50,7 @@ dio.interceptors.add(
 | `logRequestHeaders` / `logResponseHeaders` | Toggle header dumps |
 | `log` | Custom sink per line (defaults to `print`) |
 
-### In the Hegazy Staff template (`lib/`)
+### In the Fonkhana Staff template (`lib/`)
 
 Wiring is **injectable**: `NetworkModule` registers a lazy singleton and injects it into the main `Dio` factory — `lib/core/di/network_module.dart`:
 

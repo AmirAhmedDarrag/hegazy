@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'colors.dart';
 import 'shop_color.dart';
 
-ThemeData hegazyTheme([ShopColor color = ShopColor.blue]) {
-  const family = 'packages/hegazy_design/IBMPlexSansArabic';
+ThemeData fonkhanaTheme([ShopColor color = ShopColor.blue]) {
+  const family = 'packages/fonkhana_design/IBMPlexSansArabic';
   final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(10));
   const button = Size(64, 46);
   return ThemeData(

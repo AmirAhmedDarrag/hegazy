@@ -1,5 +1,5 @@
 ---
-description: Create a new Clean Architecture feature module following Hegazy Owner conventions
+description: Create a new Clean Architecture feature module following Fonkhana Owner conventions
 allowed_tools: [Read, Write, Edit, Bash, Glob, Grep]
 ---
 

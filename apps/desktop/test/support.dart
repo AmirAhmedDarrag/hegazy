@@ -3,16 +3,16 @@ import 'dart:io';
 import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hegazy_data/hegazy_data.dart';
-import 'package:hegazy_desktop/main.dart';
-import 'package:hegazy_desktop/src/licensing/licensing.dart';
-import 'package:hegazy_desktop/src/shell.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
+import 'package:fonkhana_desktop/main.dart';
+import 'package:fonkhana_desktop/src/licensing/licensing.dart';
+import 'package:fonkhana_desktop/src/shell.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Set to a folder to keep pictures of the screens.
-final _pictures = Platform.environment['HEGAZY_PICTURES'];
+final _pictures = Platform.environment['FONKHANA_PICTURES'];
 
-late HegazyDatabase db;
+late FonkhanaDatabase db;
 late UserBook users;
 
 /// The database and the password hash work outside the test's fake time.
@@ -46,10 +46,10 @@ Future<void> start(
   addTearDown(tester.view.reset);
   // The test font is wider than any real one, and would not fit.
   await tester.runAsync(_loadFonts);
-  HegazyDatabase.onItsOwn = false;
+  FonkhanaDatabase.onItsOwn = false;
   db = file == null
-      ? HegazyDatabase(NativeDatabase.memory())
-      : HegazyDatabase.open(file);
+      ? FonkhanaDatabase(NativeDatabase.memory())
+      : FonkhanaDatabase.open(file);
   users = UserBook(
     db,
     hasher: const PasswordHasher(memoryKiB: 8, iterations: 1),
@@ -61,7 +61,7 @@ Future<void> start(
   });
   if (before != null) await tester.runAsync(before);
   await tester.pumpWidget(
-    HegazyApp(db: db, users: users, file: file, licensing: licensing),
+    FonkhanaApp(db: db, users: users, file: file, licensing: licensing),
   );
   await settle(tester);
 }
@@ -84,7 +84,7 @@ Future<void> picture(WidgetTester tester, String name) async {
 }
 
 Future<void> makeAdmin(WidgetTester tester) async {
-  await type(tester, 'الاسم', 'حجازي الكبير');
+  await type(tester, 'الاسم', 'الحاج سامي');
   await type(tester, 'اسم المستخدم', 'admin');
   await type(tester, 'كلمة السر', 'secret1');
   await press(tester, find.text('ابدأ'));
@@ -165,7 +165,7 @@ Future<String> idOf(WidgetTester tester, String name) async => (await real(
 Future<void> _loadFonts() async {
   Future<ByteData> read(String path) async =>
       ByteData.sublistView(await File(path).readAsBytes());
-  final text = FontLoader('packages/hegazy_design/IBMPlexSansArabic');
+  final text = FontLoader('packages/fonkhana_design/IBMPlexSansArabic');
   for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
     text.addFont(
       read('../../packages/design/assets/fonts/IBMPlexSansArabic-$weight.ttf'),

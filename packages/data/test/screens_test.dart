@@ -1,19 +1,19 @@
 import 'package:drift/native.dart';
-import 'package:hegazy_data/hegazy_data.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
 import 'package:test/test.dart';
 
 import 'support.dart';
 
 /// What the screens read.
 void main() {
-  late HegazyDatabase db;
+  late FonkhanaDatabase db;
   late UserBook users;
   late Ledger ledger;
   late AccountBook book;
   late String admin, line, fawry;
 
   setUp(() async {
-    db = HegazyDatabase(NativeDatabase.memory());
+    db = FonkhanaDatabase(NativeDatabase.memory());
     users = UserBook(db, hasher: quickHasher);
     admin = await addAdmin(db);
     ledger = Ledger(db, userId: admin);
@@ -125,7 +125,7 @@ void main() {
     expect(all, hasLength(2));
 
     final first = await ledger.latest(
-      HegazyDatabase.creditId,
+      FonkhanaDatabase.creditId,
       customerId: all.first.id,
     );
     expect(first, hasLength(2));
@@ -160,7 +160,7 @@ void main() {
       refuses(MoneyProblem.duplicateName),
     );
     await expectLater(
-      book.edit(HegazyDatabase.drawerId, name: 'x'),
+      book.edit(FonkhanaDatabase.drawerId, name: 'x'),
       refuses(MoneyProblem.notFound),
     );
     final staff = await users.add(

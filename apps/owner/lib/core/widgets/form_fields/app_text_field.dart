@@ -1,4 +1,4 @@
-import 'package:hegazy_owner/core/utils/screen_extensions.dart';
+import 'package:fonkhana_owner/core/utils/screen_extensions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';

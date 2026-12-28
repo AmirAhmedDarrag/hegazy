@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hegazy_license_format/hegazy_license_format.dart';
+import 'package:fonkhana_license_format/fonkhana_license_format.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../../../core/base/screen_options.dart';

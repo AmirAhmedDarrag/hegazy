@@ -108,7 +108,7 @@ class RepairBook {
       _ledger = Ledger(_db, userId: userId, clock: clock),
       _clock = clock ?? DateTime.now;
 
-  final HegazyDatabase _db;
+  final FonkhanaDatabase _db;
   final String userId;
   final UserBook _users;
   final Ledger _ledger;
@@ -257,7 +257,7 @@ class RepairBook {
 
   /// Refuses undoing a payment of a finished repair, or one that was given
   /// back since. [Ledger.cancel] calls it in its own transaction.
-  static Future<void> mayUndo(HegazyDatabase db, String operationId) async {
+  static Future<void> mayUndo(FonkhanaDatabase db, String operationId) async {
     final row = await db
         .customSelect(
           'SELECT r.status, $_paid AS paid, (SELECT sum(amount) '

@@ -1,13 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hegazy_data/hegazy_data.dart';
-import 'package:hegazy_desktop/src/shell.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
+import 'package:fonkhana_desktop/src/shell.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support.dart';
 
 void main() {
   const search = 'باركود، سيريال، أو اسم';
-  const drawer = HegazyDatabase.drawerId;
+  const drawer = FonkhanaDatabase.drawerId;
   Finder chip(String label) => find.widgetWithText(ChoiceChip, label);
 
   Future<void> open(WidgetTester tester) async {
@@ -16,7 +16,7 @@ void main() {
       before: () async {
         admin = (await users.createAdmin(
           username: 'admin',
-          name: 'حجازي الكبير',
+          name: 'الحاج سامي',
           password: 'secret1',
         )).id;
         await Ledger(db, userId: admin).opening(drawer, 5000000);
@@ -150,7 +150,7 @@ void main() {
       before: () async {
         admin = (await users.createAdmin(
           username: 'admin',
-          name: 'حجازي الكبير',
+          name: 'الحاج سامي',
           password: 'secret1',
         )).id;
         await StockBook(db, userId: admin).add(

@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:hegazy_license_format/hegazy_license_format.dart';
+import 'package:fonkhana_license_format/fonkhana_license_format.dart';
 
 /// Reads the firmware identifiers used for the device fingerprint out of the
 /// raw SMBIOS table returned by Windows `GetSystemFirmwareTable('RSMB')`.

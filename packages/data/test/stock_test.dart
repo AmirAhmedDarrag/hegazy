@@ -1,5 +1,5 @@
 import 'package:drift/native.dart';
-import 'package:hegazy_data/hegazy_data.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
 import 'package:test/test.dart';
 
 import 'support.dart';
@@ -11,16 +11,16 @@ Matcher refusesStock(StockProblem problem, {String? item}) => throwsA(
 );
 
 void main() {
-  late HegazyDatabase db;
+  late FonkhanaDatabase db;
   late UserBook users;
   late Ledger ledger;
   late StockBook stock;
   late String admin;
-  const drawer = HegazyDatabase.drawerId;
+  const drawer = FonkhanaDatabase.drawerId;
   const device = ProductSection.device, accessory = ProductSection.accessory;
 
   setUp(() async {
-    db = HegazyDatabase(NativeDatabase.memory());
+    db = FonkhanaDatabase(NativeDatabase.memory());
     users = UserBook(db, hasher: quickHasher);
     admin = await addAdmin(db);
     ledger = Ledger(db, userId: admin);

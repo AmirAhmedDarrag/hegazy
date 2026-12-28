@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:hegazy_data/hegazy_data.dart';
-import 'package:hegazy_link/server.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
+import 'package:fonkhana_link/server.dart';
 
 /// Keeps the program reachable by the shop's phones while it is open.
 class PhoneHost extends ChangeNotifier {
@@ -32,7 +32,7 @@ class PhoneHost extends ChangeNotifier {
   Future<void> _then(Future<void> Function() work) =>
       _work = _work.then((_) => work());
 
-  Future<void> start(HegazyDatabase db, UserBook users) => _then(() async {
+  Future<void> start(FonkhanaDatabase db, UserBook users) => _then(() async {
     try {
       final certificate = await ServerCertificate.keptIn(_kept);
       final server = PhoneServer(

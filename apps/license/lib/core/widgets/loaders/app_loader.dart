@@ -1,4 +1,4 @@
-import 'package:hegazy_license/core/utils/screen_extensions.dart';
+import 'package:fonkhana_license/core/utils/screen_extensions.dart';
 import 'package:flutter/material.dart';
 import 'package:app_loaders/app_loaders.dart';
 

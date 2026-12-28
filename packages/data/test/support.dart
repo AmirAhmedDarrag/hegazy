@@ -1,4 +1,4 @@
-import 'package:hegazy_data/hegazy_data.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
 import 'package:test/test.dart';
 
 /// Pounds to piasters.
@@ -17,7 +17,7 @@ Matcher denies(Permission? permission) => throwsA(
 /// The real hash is slow on purpose; tests that sign in often use this.
 const quickHasher = PasswordHasher(memoryKiB: 8, iterations: 1);
 
-Future<String> addAdmin(HegazyDatabase db) async => (await UserBook(
+Future<String> addAdmin(FonkhanaDatabase db) async => (await UserBook(
   db,
   hasher: quickHasher,
 ).createAdmin(username: 'admin', name: 'الأدمن', password: 'secret1')).id;

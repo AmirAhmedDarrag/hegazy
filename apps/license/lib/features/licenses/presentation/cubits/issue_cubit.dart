@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:hegazy_license_format/hegazy_license_format.dart';
+import 'package:fonkhana_license_format/fonkhana_license_format.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/base/base_cubit.dart';

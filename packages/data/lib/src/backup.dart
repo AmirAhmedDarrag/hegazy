@@ -54,7 +54,7 @@ class BackupBook {
     : _users = UserBook(_db),
       _clock = clock ?? DateTime.now;
 
-  final HegazyDatabase _db;
+  final FonkhanaDatabase _db;
   final File _file;
   final UserBook _users;
   final DateTime Function() _clock;
@@ -62,7 +62,7 @@ class BackupBook {
   /// How many days, and how many copies from before a restore, are kept.
   static const daysKept = 30, restoresKept = 5;
 
-  static final _daily = RegExp(r'^hegazy-\d{4}-\d\d-\d\d\.db$');
+  static final _daily = RegExp(r'^fonkhana-\d{4}-\d\d-\d\d\.db$');
   static final _before = RegExp(r'^before-restore-[\d-]+\.db$');
 
   Directory get _folder => Directory(p.join(_file.parent.path, 'backups'));
@@ -97,7 +97,7 @@ class BackupBook {
     if (await _users.needsAdmin()) return;
     final changes = this.changes();
     final now = _clock();
-    final today = File(p.join(_folder.path, 'hegazy-${_date(now)}.db'));
+    final today = File(p.join(_folder.path, 'fonkhana-${_date(now)}.db'));
     if (changes == _seen && await today.exists()) return;
     await _copyInto(today);
     _seen = changes;
@@ -163,7 +163,7 @@ class BackupBook {
     try {
       await _checkFile(staged);
       // An older copy is brought up here, so a failure harms only the copy.
-      final copy = HegazyDatabase.open(staged);
+      final copy = FonkhanaDatabase.open(staged);
       try {
         final broken = await copy
             .customSelect('PRAGMA foreign_key_check')
@@ -206,7 +206,7 @@ class BackupBook {
   /// Puts [backup] in place of the shop's file, after keeping a copy of what
   /// is there. This database is closed; the one returned is the shop's from
   /// now on. When [restored] is false it is the old one, untouched.
-  Future<({HegazyDatabase db, bool restored})> restore(
+  Future<({FonkhanaDatabase db, bool restored})> restore(
     CheckedBackup backup, {
     required String? by,
   }) async {
@@ -240,7 +240,7 @@ class BackupBook {
     } on FileSystemException {
       // The old file is still in its place.
     }
-    return (db: HegazyDatabase.open(_file), restored: restored);
+    return (db: FonkhanaDatabase.open(_file), restored: restored);
   }
 
   /// Parts --------------------------------------------------------------------
@@ -294,7 +294,7 @@ class BackupBook {
   /// cancelled does not come back with it. Everyone signs in again.
   Future<void> _keepPhones(File staged) async {
     final phones = await _db.select(_db.phones).get();
-    final copy = HegazyDatabase.open(staged);
+    final copy = FonkhanaDatabase.open(staged);
     try {
       await copy.transaction(() async {
         await copy.delete(copy.phones).go();
@@ -311,7 +311,7 @@ class BackupBook {
   }
 
   /// Moves everything from the log into the file itself.
-  Future<void> _settle(HegazyDatabase db) =>
+  Future<void> _settle(FonkhanaDatabase db) =>
       db.customSelect('PRAGMA wal_checkpoint(TRUNCATE)').get();
 
   Future<void> _drop(RegExp names, int keep) async {

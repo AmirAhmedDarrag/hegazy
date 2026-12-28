@@ -1,9 +1,9 @@
 import 'package:file_selector/file_selector.dart';
-import 'package:hegazy_data/hegazy_data.dart';
-import 'package:hegazy_design/hegazy_design.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
+import 'package:fonkhana_design/fonkhana_design.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:hegazy_link/server.dart';
+import 'package:fonkhana_link/server.dart';
 
 import 'day_picker.dart';
 import 'drive_page.dart';
@@ -23,7 +23,7 @@ class Backups {
 
 const _files = [
   XTypeGroup(
-    label: 'نسخة حجازي',
+    label: 'نسخة فونخانة',
     extensions: ['db'],
     // Without it macOS shows the file but does not let it be chosen.
     uniformTypeIdentifiers: ['public.data'],
@@ -185,7 +185,7 @@ class _BackupPageState extends State<BackupPage> {
   Future<void> _save() async {
     final now = DateTime.now();
     final path = await choosePlace(
-      'hegazy-${now.year}-${'${now.month}'.padLeft(2, '0')}-'
+      'fonkhana-${now.year}-${'${now.month}'.padLeft(2, '0')}-'
       '${'${now.day}'.padLeft(2, '0')}.db',
     );
     if (path == null) return;

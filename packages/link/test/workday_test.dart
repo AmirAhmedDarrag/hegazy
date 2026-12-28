@@ -2,16 +2,16 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:hegazy_data/hegazy_data.dart';
-import 'package:hegazy_link/hegazy_link.dart';
-import 'package:hegazy_link/server.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
+import 'package:fonkhana_link/fonkhana_link.dart';
+import 'package:fonkhana_link/server.dart';
 import 'package:test/test.dart';
 
 import 'fake_google.dart';
 import 'link_test.dart' show MemoryStore, Wire;
 
-const drawer = HegazyDatabase.drawerId;
-const instapay = HegazyDatabase.instapayId;
+const drawer = FonkhanaDatabase.drawerId;
+const instapay = FonkhanaDatabase.instapayId;
 
 /// What the shop should hold, worked out apart from the program.
 class Expected {
@@ -48,7 +48,7 @@ abstract class Worker {
 
 class AtComputer extends Worker {
   AtComputer(this.db, this.user) : super('الكمبيوتر');
-  final HegazyDatabase db;
+  final FonkhanaDatabase db;
   final String user;
   late final ledger = Ledger(db, userId: user);
 
@@ -247,10 +247,10 @@ void main() {
     'a whole day from the computer and two phones, on a bad network, closes '
     'without a difference, and the owner sees it in the shop and away',
     () async {
-      final folder = await Directory.systemTemp.createTemp('hegazy');
+      final folder = await Directory.systemTemp.createTemp('fonkhana');
       final kept = await Directory('${folder.path}/owner').create();
-      final file = File('${folder.path}/hegazy.db');
-      final db = HegazyDatabase.open(file);
+      final file = File('${folder.path}/fonkhana.db');
+      final db = FonkhanaDatabase.open(file);
       final users = UserBook(
         db,
         hasher: const PasswordHasher(memoryKiB: 8, iterations: 1),
@@ -426,10 +426,10 @@ void main() {
               );
               expected.move({
                 line: -n,
-                HegazyDatabase.creditId: n + fee,
+                FonkhanaDatabase.creditId: n + fee,
               }, earned: fee);
               await who.collect(debtor, n);
-              expected.move({drawer: n, HegazyDatabase.creditId: -n});
+              expected.move({drawer: n, FonkhanaDatabase.creditId: -n});
             case 4 || 5:
               await who.money(
                 OperationKind.machineService,

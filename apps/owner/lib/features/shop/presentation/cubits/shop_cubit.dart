@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
-import 'package:hegazy_link/hegazy_link.dart';
+import 'package:fonkhana_link/fonkhana_link.dart';
 
 import '../../../../core/base/base_cubit.dart';
 import '../../../../core/base/base_state.dart';

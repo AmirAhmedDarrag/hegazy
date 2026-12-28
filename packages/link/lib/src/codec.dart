@@ -1,4 +1,4 @@
-import 'package:hegazy_data/hegazy_data.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
 
 /// The shop's records as JSON. Amounts stay whole piasters and times are
 /// milliseconds since 1970.

@@ -1,4 +1,4 @@
-name: hegazy_link
+name: fonkhana_link
 description: How phones work with the shop's computer over its own network.
 publish_to: none
 resolution: workspace
@@ -8,7 +8,7 @@ dependencies:
   basic_utils: ^5.8.2
   crypto: ^3.0.7
   cryptography: any
-  hegazy_data:
+  fonkhana_data:
     path: ../data
   path: any
   sqlite3: any

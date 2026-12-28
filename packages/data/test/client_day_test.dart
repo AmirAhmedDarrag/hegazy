@@ -1,5 +1,5 @@
 import 'package:drift/native.dart';
-import 'package:hegazy_data/hegazy_data.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
 import 'package:test/test.dart';
 
 import 'client_day.dart';
@@ -7,7 +7,7 @@ import 'support.dart';
 
 void main() {
   test('28 December ends as the sheet does, and closes', () async {
-    final db = HegazyDatabase(NativeDatabase.memory());
+    final db = FonkhanaDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     final admin = await addAdmin(db);
     DateTime clock() => DateTime(2026, 12, 28, 23);

@@ -2,7 +2,7 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Hegazy License (main-dev)",
+      "name": "Fonkhana License (main-dev)",
       "request": "launch",
       "type": "dart",
       "program": "lib/main.dart",
@@ -13,7 +13,7 @@
       ]
     },
     {
-      "name": "Hegazy License (main-prod)",
+      "name": "Fonkhana License (main-prod)",
       "request": "launch",
       "type": "dart",
       "program": "lib/main.dart",

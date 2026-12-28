@@ -1,5 +1,5 @@
-name: hegazy_owner
-description: Hegazy for the shop's owner, to follow it from anywhere.
+name: fonkhana_owner
+description: Fonkhana for the shop's owner, to follow it from anywhere.
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -12,14 +12,14 @@ dependencies:
   flutter_localizations:
     sdk: flutter
 
-  # Identity shared by every Hegazy app
-  hegazy_design:
+  # Identity shared by every Fonkhana app
+  fonkhana_design:
     path: ../../packages/design
 
   # The shop's records, and where they come from
-  hegazy_data:
+  fonkhana_data:
     path: ../../packages/data
-  hegazy_link:
+  fonkhana_link:
     path: ../../packages/link
   mobile_scanner: ^7.4.2
   path: ^1.9.0

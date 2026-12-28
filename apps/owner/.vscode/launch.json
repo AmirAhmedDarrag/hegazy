@@ -2,7 +2,7 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Hegazy Owner (main-dev)",
+      "name": "Fonkhana Owner (main-dev)",
       "request": "launch",
       "type": "dart",
       "program": "lib/main.dart",
@@ -13,7 +13,7 @@
       ]
     },
     {
-      "name": "Hegazy Owner (main-prod)",
+      "name": "Fonkhana Owner (main-prod)",
       "request": "launch",
       "type": "dart",
       "program": "lib/main.dart",

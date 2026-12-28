@@ -1,4 +1,4 @@
-# Hegazy License Claude Code Rules
+# Fonkhana License Claude Code Rules
 
 This file is always-on guidance for Claude Code in this repository.
 Read `README.md` and `docs/ARCHITECTURE.md` before implementing non-trivial changes.

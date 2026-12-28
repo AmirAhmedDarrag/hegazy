@@ -29,5 +29,5 @@ jobs:
       - name: Section separators (features)
         run: dart run tool/check_section_separators.dart
 
-      - name: Hegazy Staff custom rules
+      - name: Fonkhana Staff custom rules
         run: dart run beetleware_lints

@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "Hegazy",
+  "appTitle": "Fonkhana",
   "appSubtitle": "Staff app",
   "loading": "Loading…",
   "retry": "Retry",
@@ -116,7 +116,7 @@
       }
     }
   },
-  "connectHint": "Make sure this phone is on the shop's Wi-Fi and Hegazy is open on the computer.",
+  "connectHint": "Make sure this phone is on the shop's Wi-Fi and Fonkhana is open on the computer.",
   "connectLost": "The shop's computer is not connected. Nothing is recorded until it is back.",
   "connectSearching": "Looking for the shop's computer…",
   "creditAfter": "Left after collecting",
@@ -177,7 +177,7 @@
   "kindService": "Service",
   "kindWalletIn": "Transfer in",
   "kindWalletOut": "Transfer out",
-  "linkBadCode": "This is not a pairing code from Hegazy.",
+  "linkBadCode": "This is not a pairing code from Fonkhana.",
   "linkCancelled": "The admin unpaired this phone. What it recorded is safe on the computer.",
   "linkCodeExpired": "This code was used or has expired. Make a new QR on the computer.",
   "linkFailed": "Something went wrong, and nothing was recorded. Try again.",

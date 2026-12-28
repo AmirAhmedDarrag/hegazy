@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:hegazy_data/hegazy_data.dart';
-import 'package:hegazy_design/hegazy_design.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
+import 'package:fonkhana_design/fonkhana_design.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'customer_fields.dart';
@@ -545,7 +545,7 @@ class _RecordFormState extends State<_RecordForm> {
     final first = parsePounds(_first.text);
     final second = _form.second == null ? first : parsePounds(_second.text);
     if (first == null || second == null) return const SizedBox();
-    final drawer = widget.balances[HegazyDatabase.drawerId];
+    final drawer = widget.balances[FonkhanaDatabase.drawerId];
     final own = widget.balances[widget.account.id]! + _form.accountSign * first;
     final isAgent = widget.account.kind == AccountKind.agent;
     final machine = _form == _Form.agentTopUp

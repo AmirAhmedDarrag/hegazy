@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hegazy_data/hegazy_data.dart';
-import 'package:hegazy_desktop/src/shell.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
+import 'package:fonkhana_desktop/src/shell.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../packages/data/test/client_day.dart';
@@ -15,7 +15,7 @@ void main() {
       before: () async {
         admin = (await users.createAdmin(
           username: 'admin',
-          name: 'حجازي الكبير',
+          name: 'الحاج سامي',
           password: 'secret1',
         )).id;
         accounts = await recordClientDay(db, admin);
@@ -68,7 +68,7 @@ void main() {
     await press(tester, find.text('قفل اليوم'));
     await press(tester, find.widgetWithText(FilledButton, 'قفل'));
     // The closed day is shown, and cannot be typed in.
-    expect(find.textContaining('قفله حجازي الكبير'), findsOneWidget);
+    expect(find.textContaining('قفله الحاج سامي'), findsOneWidget);
     expect(count(drawer), findsNothing);
     expect(find.text('ما اتعدّش'), findsNWidgets(6));
     await picture(tester, '13-closed');

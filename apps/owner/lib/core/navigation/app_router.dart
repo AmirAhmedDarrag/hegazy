@@ -1,11 +1,11 @@
-import 'package:hegazy_owner/features/splash/splash.dart';
+import 'package:fonkhana_owner/features/splash/splash.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../di/injection.dart';
 import '../utils/app_context.dart';
-import 'package:hegazy_data/hegazy_data.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
 import '../base/base_cubit.dart';
 import '../base/base_state.dart';
 import '../../features/home/presentation/cubits/home_cubit.dart';

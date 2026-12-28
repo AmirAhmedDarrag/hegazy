@@ -1,5 +1,5 @@
-import 'package:hegazy_data/hegazy_data.dart';
-import 'package:hegazy_link/server.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
+import 'package:fonkhana_link/server.dart';
 
 /// What the person is told when something they asked for was refused.
 String wordsFor(Object error) => switch (error) {
@@ -76,7 +76,7 @@ String wordsFor(Object error) => switch (error) {
     BackupProblem.notSaved =>
       'النسخة ما اتحفظتش. اتأكد إن المكان موصّل وفيه مساحة',
     BackupProblem.unreadable => 'الملف ما اتقراش. اتأكد إنه موجود وموصّل',
-    BackupProblem.notABackup => 'الملف ده مش نسخة من برنامج حجازي',
+    BackupProblem.notABackup => 'الملف ده مش نسخة من برنامج فونخانة',
     BackupProblem.damaged => 'النسخة دي تالفة. جرّب نسخة تانية',
     BackupProblem.newer =>
       'النسخة دي من إصدار أحدث. حدّث البرنامج الأول وبعدها رجّعها',

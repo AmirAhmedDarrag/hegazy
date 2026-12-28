@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hegazy_link/hegazy_link.dart';
+import 'package:fonkhana_link/fonkhana_link.dart';
 
 import '../../../../core/localization/app_l10n.dart';
 import '../../../../core/theme/extensions/context_extensions.dart';

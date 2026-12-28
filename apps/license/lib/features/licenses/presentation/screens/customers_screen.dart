@@ -108,7 +108,7 @@ class CustomersScreen extends BaseScreen<CustomersCubit, BaseState> {
         files: [
           XFile.fromData(utf8.encode(state.text), mimeType: 'application/json'),
         ],
-        fileNameOverrides: ['hegazy-license-backup.json'],
+        fileNameOverrides: ['fonkhana-license-backup.json'],
         sharePositionOrigin: box.localToGlobal(Offset.zero) & box.size,
       ),
     );

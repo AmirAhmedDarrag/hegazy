@@ -1,6 +1,6 @@
-# Claude Code Guide for Hegazy License
+# Claude Code Guide for Fonkhana License
 
-This guide explains how to use Claude Code in this repository so generated code matches Hegazy License standards.
+This guide explains how to use Claude Code in this repository so generated code matches Fonkhana License standards.
 
 ## What is configured
 
@@ -28,7 +28,7 @@ The project includes a `.claude/` setup with:
 ## How to use subagents
 
 ### 1) `@code-reviewer`
-Use when you want strict review against Hegazy License rules.
+Use when you want strict review against Fonkhana License rules.
 
 Example prompt:
 ```text
@@ -42,7 +42,7 @@ Use when you want a full feature skeleton.
 Example prompt:
 ```text
 Use @feature-scaffolder to create a new "orders" feature under lib/features/orders.
-Include data/domain/presentation layers, cubit/state/screen, and follow Hegazy License section markers.
+Include data/domain/presentation layers, cubit/state/screen, and follow Fonkhana License section markers.
 ```
 
 ## How to use skills
@@ -53,7 +53,7 @@ Use for app id / bundle id renaming.
 Example prompt:
 ```text
 Run /rename-package:
-old package: com.hegazy.license
+old package: com.fonkhana.license
 new package: com.example.shop
 also rename Dart package in pubspec: no
 ```
@@ -81,7 +81,7 @@ Create full scaffold and wire basic cubit + screen + repository contracts.
 
 ### Add feature safely
 ```text
-Implement <feature-name> in Hegazy License architecture.
+Implement <feature-name> in Fonkhana License architecture.
 Must follow .claude/CLAUDE.md rules exactly.
 Use BaseCubit runRequest for requests, AppNavigation only, and responsive sizing extensions.
 After changes, run analysis and report changed files.
@@ -121,7 +121,7 @@ Keep left fold as (_) {} unless custom handling is required.
 
 ### UI implementation with design system only
 ```text
-Build <screen/widget> using Hegazy License design system only.
+Build <screen/widget> using Fonkhana License design system only.
 Do not use inline TextStyle; use context.textTheme/context.textStyles.
 Use context.colorScheme/context.appColors for colors.
 All spacing and sizing must be responsive via screen extensions.
@@ -147,7 +147,7 @@ Return findings by severity and mark whether safe to merge.
 ```text
 Use @feature-scaffolder to scaffold feature "<feature-name>".
 Create data/domain/presentation layers and starter cubit/state/screen files.
-Apply Hegazy License section markers and naming conventions.
+Apply Fonkhana License section markers and naming conventions.
 Then list created files and remaining business TODOs.
 ```
 

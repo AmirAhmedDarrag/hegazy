@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hegazy_data/hegazy_data.dart';
-import 'package:hegazy_owner/core/di/injection.dart';
-import 'package:hegazy_owner/features/lock/presentation/cubits/lock_cubit.dart';
-import 'package:hegazy_owner/features/lock/presentation/widgets/lock_panel.dart';
-import 'package:hegazy_owner/features/shop/domain/shop_repository.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
+import 'package:fonkhana_owner/core/di/injection.dart';
+import 'package:fonkhana_owner/features/lock/presentation/cubits/lock_cubit.dart';
+import 'package:fonkhana_owner/features/lock/presentation/widgets/lock_panel.dart';
+import 'package:fonkhana_owner/features/shop/domain/shop_repository.dart';
 
 import 'support.dart';
 

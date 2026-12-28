@@ -5,18 +5,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hegazy_data/hegazy_data.dart';
-import 'package:hegazy_link/server.dart';
-import 'package:hegazy_staff/app.dart';
-import 'package:hegazy_staff/core/di/injection.dart';
-import 'package:hegazy_staff/core/localization/localization_service.dart';
-import 'package:hegazy_staff/core/navigation/app_router.dart';
+import 'package:fonkhana_data/fonkhana_data.dart';
+import 'package:fonkhana_link/server.dart';
+import 'package:fonkhana_staff/app.dart';
+import 'package:fonkhana_staff/core/di/injection.dart';
+import 'package:fonkhana_staff/core/localization/localization_service.dart';
+import 'package:fonkhana_staff/core/navigation/app_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Set to a folder to keep pictures of the screens.
-final _pictures = Platform.environment['HEGAZY_PICTURES'];
+final _pictures = Platform.environment['FONKHANA_PICTURES'];
 
-late HegazyDatabase db;
+late FonkhanaDatabase db;
 late PhoneServer server;
 late String admin;
 late String staff;
@@ -59,7 +59,7 @@ Future<void> start(
   SharedPreferences.setMockInitialValues({});
   await tester.runAsync(() async {
     await _loadFonts();
-    db = HegazyDatabase(NativeDatabase.memory());
+    db = FonkhanaDatabase(NativeDatabase.memory());
     final users = UserBook(
       db,
       hasher: const PasswordHasher(memoryKiB: 8, iterations: 1),
@@ -155,7 +155,7 @@ Future<void> picture(WidgetTester tester, String name) async {
 Future<void> _loadFonts() async {
   Future<ByteData> read(String path) async =>
       ByteData.sublistView(await File(path).readAsBytes());
-  final text = FontLoader('packages/hegazy_design/IBMPlexSansArabic');
+  final text = FontLoader('packages/fonkhana_design/IBMPlexSansArabic');
   for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
     text.addFont(
       read('../../packages/design/assets/fonts/IBMPlexSansArabic-$weight.ttf'),

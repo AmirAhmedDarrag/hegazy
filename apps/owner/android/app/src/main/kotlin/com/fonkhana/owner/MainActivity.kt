@@ -1,4 +1,4 @@
-package com.hegazy.owner
+package com.fonkhana.owner
 
 import android.net.ConnectivityManager
 import android.net.Network
