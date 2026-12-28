@@ -7,11 +7,14 @@ import 'package:hegazy_link/server.dart';
 
 /// Keeps the program reachable by the shop's phones while it is open.
 class PhoneHost extends ChangeNotifier {
-  PhoneHost(this._kept, {required this.isOpen});
+  PhoneHost(this._kept, {required this.isOpen, this.remote});
 
   /// The computer's certificate, and where phones last found it.
   final File _kept;
   final bool Function() isOpen;
+
+  /// Where the owner's phone finds the shop from outside.
+  final Map<String, Object?>? Function()? remote;
 
   PhoneServer? _server;
   Future<void> _work = Future.value();
@@ -37,6 +40,7 @@ class PhoneHost extends ChangeNotifier {
         users: users,
         certificate: certificate,
         isOpen: isOpen,
+        remote: remote,
       );
       await server.start();
       if (certificate.port != server.port) {
@@ -57,6 +61,8 @@ class PhoneHost extends ChangeNotifier {
     if (!_gone) notifyListeners();
     await server?.stop();
   });
+
+  void remoteChanged() => _server?.remoteChanged();
 
   void licenseChanged() => _server?.licenseChanged();
 

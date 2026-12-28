@@ -11,7 +11,7 @@ typedef Owes = ({String? id, String name, String? phone});
 class RemoteShop {
   RemoteShop(this._link);
 
-  final ShopLink _link;
+  final ShopSource _link;
 
   Stream<List<T>> _list<T>(
     String name,

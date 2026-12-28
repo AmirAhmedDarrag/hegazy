@@ -59,15 +59,34 @@ class LinkState {
 /// What became of an operation whose answer was lost with the connection.
 typedef Settled = ({String what, bool recorded});
 
+/// Where a screen's records come from.
+abstract interface class ShopSource {
+  /// Now, and again after every change.
+  Stream<Object?> follow(String name, [Json args]);
+  Future<Object?> read(String name, [Json args]);
+  Future<Object?> record(String name, Json args, {required String what});
+}
+
 /// The phone's connection to the shop's computer. It finds it again by itself,
 /// and trusts only the certificate that was in the pairing code.
-class ShopLink {
-  ShopLink(this._store, {this.answerWait = const Duration(seconds: 20)});
+class ShopLink implements ShopSource {
+  ShopLink(
+    this._store, {
+    this.answerWait = const Duration(seconds: 20),
+    this.owner = false,
+    this.onRemote,
+  });
 
   final LinkStore _store;
 
   /// How long an answer may take before the connection is given up.
   final Duration answerWait;
+
+  /// Whether this is the shop owner's phone.
+  final bool owner;
+
+  /// Hears where the shop is found from outside, on the owner's phone.
+  final void Function(Json? remote)? onRemote;
 
   static const _pairingKey = 'link.pairing', _pendingKey = 'link.pending';
 
@@ -114,6 +133,7 @@ class ShopLink {
 
   /// Uses [code] to become one of the computer's phones.
   Future<void> pair(PairingCode code, {required String name}) async {
+    if (code.owner != owner) throw const FormatException('for another app');
     // An iPhone refuses the first tries while it asks the person whether the
     // app may use the network.
     var line = await _reach(code.hosts, code.port, code.fingerprint);
@@ -237,6 +257,7 @@ class ShopLink {
     }
     await _settle(line);
     _line = line;
+    if (hello.containsKey('remote')) onRemote?.call(hello['remote'] as Json?);
     _become(
       LinkState(
         LinkStage.online,
@@ -256,6 +277,8 @@ class ShopLink {
     switch (event['event']) {
       case 'user':
         _become(_state._of(userFromJson(event['user']! as Json)));
+      case 'remote':
+        onRemote?.call(event['remote'] as Json?);
       case 'signedOut':
         _become(_state._of(null));
       case 'locked':
@@ -357,6 +380,7 @@ class ShopLink {
   }
 
   /// Asks something that changes nothing.
+  @override
   Future<Object?> read(String name, [Json args = const {}]) => _ask(name, args);
 
   Future<Object?> _ask(String name, Json args) async {
@@ -371,6 +395,7 @@ class ShopLink {
 
   /// What the computer shows now, and again whenever it changes. It goes on by
   /// itself after the connection was lost; meanwhile nothing comes.
+  @override
   Stream<Object?> follow(String name, [Json args = const {}]) {
     final n = _next++;
     late final StreamController<Object?> out;
@@ -404,6 +429,7 @@ class ShopLink {
   /// [LinkProblem.offline] or [LinkProblem.notRecorded] when it certainly has
   /// not, and [LinkProblem.unsure] when that is not known yet: then [settled]
   /// tells later.
+  @override
   Future<Object?> record(String name, Json args, {required String what}) {
     final done = _recording.then((_) => _record(name, args, what));
     _recording = done.then<void>((_) {}, onError: (_) {});

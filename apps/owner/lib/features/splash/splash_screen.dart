@@ -11,6 +11,8 @@ import '../../core/theme/tokens/semantic_colors.dart';
 import '../../core/utils/screen_extensions.dart';
 import '../../core/widgets/loaders/app_loader.dart';
 import 'package:hegazy_design/hegazy_design.dart';
+import '../lock/presentation/cubits/lock_cubit.dart';
+import '../session/presentation/cubits/session_cubit.dart';
 import 'splash_cubit.dart';
 
 /// Splash screen — first screen shown on app launch.
@@ -35,7 +37,8 @@ class SplashScreen extends BaseScreen<SplashCubit, BaseState> {
     return BlocListener<SplashCubit, BaseState>(
       listenWhen: (previous, current) => current is LoadedState,
       listener: (context, state) {
-        // The first screen of the app opens from here.
+        context.read<SessionCubit>().start();
+        context.read<LockCubit>().start();
       },
       child: BlocBuilder<SplashCubit, BaseState>(
         builder: (context, state) {

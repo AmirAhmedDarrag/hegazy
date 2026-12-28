@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:path/path.dart' as p;
@@ -94,9 +95,7 @@ class BackupBook {
   /// change, and drops the oldest.
   Future<void> keepToday() async {
     if (await _users.needsAdmin()) return;
-    final changes =
-        (await _db.customSelect('SELECT total_changes() AS n').getSingle())
-            .read<int>('n');
+    final changes = await this.changes();
     final now = _clock();
     final today = File(p.join(_folder.path, 'hegazy-${_date(now)}.db'));
     if (changes == _seen && await today.exists()) return;
@@ -104,6 +103,34 @@ class BackupBook {
     _seen = changes;
     await _drop(_daily, daysKept);
   }
+
+  /// Changes whenever something was written since the program opened.
+  Future<int> changes() async =>
+      (await _db.customSelect('SELECT total_changes() AS n').getSingle())
+          .read<int>('n');
+
+  /// A copy to leave the computer, at [to]. One [forWatching] can show the
+  /// shop but holds nothing to sign in or to connect with.
+  Future<void> copyTo(File to, {required bool forWatching}) async {
+    await _copyInto(to);
+    if (!forWatching) return;
+    final path = to.path;
+    await Isolate.run(() {
+      final db = sqlite3.open(path);
+      try {
+        db
+          ..execute("UPDATE users SET password_hash = ''")
+          ..execute('DELETE FROM phone_requests')
+          ..execute('DELETE FROM phones')
+          // What was erased is still in the file until it is written anew.
+          ..execute('VACUUM');
+      } finally {
+        db.close();
+      }
+    });
+  }
+
+  Future<bool> hasAdmin() async => !await _users.needsAdmin();
 
   /// Newest first.
   Future<List<KeptBackup>> kept({required String by}) async {

@@ -62,10 +62,15 @@ jobs:
 
       - name: Build
         working-directory: apps/desktop
+        env:
+          GOOGLE_JSON: ${{ secrets.GOOGLE_JSON }}
         run: |
           flutter pub get --enforce-lockfile
           if ($LASTEXITCODE) { exit 1 }
-          flutter build windows --release
+          # Without the secret the program works, only not with Google Drive.
+          $google = "$env:RUNNER_TEMP\google.json"
+          Set-Content $google ($env:GOOGLE_JSON ? $env:GOOGLE_JSON : '{}')
+          flutter build windows --release --dart-define-from-file=$google
           if ($LASTEXITCODE) { exit 1 }
           Get-ChildItem build/windows/x64/runner/Release -Recurse -File | Format-Table Name, Length
 

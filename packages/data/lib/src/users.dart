@@ -114,6 +114,19 @@ class UserBook {
     );
   }
 
+  /// The shop's owner on their own phone: the admin's sight, without the
+  /// admin's hand. The books still ask for a user, so it carries the admin's id.
+  Future<SignedInUser> viewer() async {
+    final admin = await _admin();
+    return SignedInUser(
+      id: admin.id,
+      username: admin.username,
+      name: admin.name,
+      isAdmin: false,
+      permissions: Permission.viewing,
+    );
+  }
+
   /// [current], again after every change; null once they are stopped.
   Stream<SignedInUser?> watch(String userId) =>
       _db.changesOf({_db.users, _db.userPermissions}).asyncMap((_) async {

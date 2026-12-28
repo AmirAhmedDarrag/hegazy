@@ -1,4 +1,5 @@
 import 'package:hegazy_data/hegazy_data.dart';
+import 'package:hegazy_link/server.dart';
 
 /// What the person is told when something they asked for was refused.
 String wordsFor(Object error) => switch (error) {
@@ -66,6 +67,7 @@ String wordsFor(Object error) => switch (error) {
     RepairProblem.closed => 'الجهاز ده خرج من المحل خلاص',
     RepairProblem.changed => 'المتبقي اتغيّر. راجعه وجرّب تاني',
   },
+  DriveException(:final problem) => wordsForDrive(problem),
   BackupException(:final problem) => switch (problem) {
     BackupProblem.notSaved =>
       'النسخة ما اتحفظتش. اتأكد إن المكان موصّل وفيه مساحة',
@@ -124,4 +126,15 @@ String wordsForRepair(RepairEvent event) => switch (event) {
   RepairEvent.delivered => 'اتسلّم للعميل',
   RepairEvent.unrepaired => 'رجع من غير إصلاح',
   RepairEvent.reopened => 'اتفتح تاني',
+};
+
+String wordsForDrive(DriveProblem problem) => switch (problem) {
+  DriveProblem.notSetUp => 'النسخة دي من البرنامج لسه مش متجهزة لـGoogle Drive',
+  DriveProblem.offline => 'مفيش إنترنت على الكمبيوتر',
+  DriveProblem.refused =>
+    'الربط ما تمش. جرّب تاني، ووافق على صلاحية الملفات في صفحة Google',
+  DriveProblem.signedOut => 'Google لغى الربط. اربط الحساب تاني',
+  DriveProblem.full => 'المساحة على Google Drive خلصت',
+  DriveProblem.failed => 'Google Drive رفض الطلب. هنجرّب تاني لوحدنا',
+  DriveProblem.wrongCode => 'رمز الاسترجاع غلط. راجعه حرف حرف',
 };

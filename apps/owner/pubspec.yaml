@@ -1,5 +1,5 @@
 name: hegazy_owner
-description: Hegazy Owner mobile application.
+description: Hegazy for the shop's owner, to follow it from anywhere.
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -15,6 +15,15 @@ dependencies:
   # Identity shared by every Hegazy app
   hegazy_design:
     path: ../../packages/design
+
+  # The shop's records, and where they come from
+  hegazy_data:
+    path: ../../packages/data
+  hegazy_link:
+    path: ../../packages/link
+  mobile_scanner: ^7.4.2
+  path: ^1.9.0
+  path_provider: ^2.1.5
 
   # UI
   cupertino_icons: ^1.0.9
@@ -83,6 +92,7 @@ dev_dependencies:
     path: beetleware_lints
   flutter_test:
     sdk: flutter
+  drift: ^2.36.0
   build_runner: ^2.13.1
   injectable_generator: ^2.12.1
   very_good_analysis: ^7.0.0

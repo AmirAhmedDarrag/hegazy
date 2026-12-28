@@ -30,6 +30,7 @@ class PhoneServer {
     required this.users,
     required this.certificate,
     required this.isOpen,
+    this.remote,
     DateTime Function()? clock,
   }) : _phones = PhoneBook(_db, clock: clock),
        _clock = clock ?? DateTime.now;
@@ -43,6 +44,9 @@ class PhoneServer {
 
   /// Whether the program has a licence now.
   final bool Function() isOpen;
+
+  /// Where the owner's phone finds the shop from outside; null when nowhere.
+  final Json? Function()? remote;
   final PhoneBook _phones;
   final DateTime Function() _clock;
 
@@ -54,7 +58,7 @@ class PhoneServer {
   HttpServer? _http;
   StreamSubscription<void>? _changes;
   final _connections = <_Connection>{};
-  ({String token, DateTime until, void Function() used})? _pairing;
+  ({String token, DateTime until, bool owner, void Function() used})? _pairing;
 
   /// What is being recorded now, by request, whichever connection asked.
   final _running = <String, Future<void>>{};
@@ -106,15 +110,27 @@ class PhoneServer {
     }
   }
 
+  /// Tells the owner's phones where the shop is found from outside now.
+  void remoteChanged() {
+    for (final c in [..._connections]) {
+      if (c._owner) c._send({'event': 'remote', 'remote': remote?.call()});
+    }
+  }
+
   /// The phones connected now.
   Set<String> get connected => {for (final c in _connections) ?c.phoneId};
 
   /// A code for one phone. A new one ends the one before it.
-  PairingCode offer(List<String> hosts, {required void Function() onPaired}) {
+  PairingCode offer(
+    List<String> hosts, {
+    required void Function() onPaired,
+    bool owner = false,
+  }) {
     final token = _random();
     _pairing = (
       token: token,
       until: _clock().add(PairingCode.lifetime),
+      owner: owner,
       used: onPaired,
     );
     return PairingCode(
@@ -122,6 +138,7 @@ class PhoneServer {
       port: port,
       fingerprint: certificate.fingerprint,
       token: token,
+      owner: owner,
     );
   }
 
@@ -172,6 +189,7 @@ class PhoneServer {
     final id = await _phones.add(
       name: name.length > 60 ? name.substring(0, 60) : name,
       secretHash: secretHash(secret),
+      owner: open.owner,
     );
     open.used();
     return (id: id, secret: secret);
@@ -200,6 +218,9 @@ class _Connection {
   Books? _books;
   var _closed = false;
   var _open = true;
+
+  /// The shop owner's phone: always in, and only looks.
+  var _owner = false;
 
   Future<void> close() async {
     _gone();
@@ -302,6 +323,8 @@ class _Connection {
     switch (name) {
       case 'ping':
         return null;
+      case 'signIn' || 'signOut' when _owner:
+        throw const AccessDenied(null);
       case 'signIn':
         if (!_server.isOpen()) throw const LinkException(LinkProblem.locked);
         final user = await _server.users.signIn(
@@ -329,6 +352,7 @@ class _Connection {
     }
     final books = _mustBeIn();
     if (reads[name] case final read?) return read(books, args);
+    if (_owner) throw const AccessDenied(null);
     final write = writes[name];
     if (write == null || request == null) {
       throw const LinkException(LinkProblem.failed);
@@ -369,7 +393,10 @@ class _Connection {
     phoneId = phone.id;
     _late.cancel();
     _open = _server.isOpen();
-    if (phone.userId case final id? when _user == null) {
+    _owner = phone.owner;
+    if (_owner) {
+      _enter(await _server.users.viewer());
+    } else if (phone.userId case final id? when _user == null) {
       try {
         _enter(await _server.users.current(id));
       } on NotSignedIn {
@@ -382,6 +409,7 @@ class _Connection {
       'shop': shop.name,
       'locked': !_open,
       if (_user case final user?) 'user': userToJson(user),
+      if (_owner) 'remote': _server.remote?.call(),
     };
   }
 
@@ -408,7 +436,7 @@ class _Connection {
       _send({'event': 'cancelled'});
       return close();
     }
-    if (user == null || !identical(user, _user)) return;
+    if (_owner || user == null || !identical(user, _user)) return;
     try {
       if (phone.userId != user.id) throw const NotSignedIn();
       final now = await _server.users.current(user.id);

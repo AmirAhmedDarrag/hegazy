@@ -3,13 +3,17 @@ import 'package:material_ui/material_ui.dart';
 
 import 'accounts_page.dart';
 import 'backup_page.dart';
+
+import 'package:hegazy_link/server.dart';
+
+import 'drive_page.dart';
 import 'license_page.dart';
 import 'phone_host.dart';
 import 'phones_page.dart';
 import 'printing_page.dart';
 import 'users_page.dart';
 
-enum _Part { users, accounts, printing, phones, backups, license }
+enum _Part { users, accounts, printing, phones, owner, backups, license }
 
 /// The admin's settings, one part at a time.
 class SettingsPage extends StatefulWidget {
@@ -23,6 +27,7 @@ class SettingsPage extends StatefulWidget {
     required this.phones,
     this.backups,
     this.host,
+    this.drive,
   });
 
   final UserBook users;
@@ -33,6 +38,7 @@ class SettingsPage extends StatefulWidget {
   final PhoneBook phones;
   final Backups? backups;
   final PhoneHost? host;
+  final DriveKeeper? drive;
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -63,6 +69,11 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           if (widget.host != null)
             const ButtonSegment(value: _Part.phones, label: Text('الموبايلات')),
+          if (widget.host != null && widget.drive != null)
+            const ButtonSegment(
+              value: _Part.owner,
+              label: Text('صاحب المحل وDrive'),
+            ),
           if (widget.backups != null)
             const ButtonSegment(
               value: _Part.backups,
@@ -90,11 +101,18 @@ class _SettingsPageState extends State<SettingsPage> {
             phones: widget.phones,
             admin: widget.admin,
           ),
+          _Part.owner => OwnerPage(
+            host: widget.host!,
+            drive: widget.drive!,
+            phones: widget.phones,
+            admin: widget.admin,
+          ),
           _Part.license => LicenseSettings(
             licensing: LicenseScope.of(context)!,
           ),
           _Part.backups => BackupPage(
             backups: widget.backups!,
+            drive: widget.drive,
             admin: widget.admin,
           ),
         },

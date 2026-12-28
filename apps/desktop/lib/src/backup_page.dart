@@ -3,7 +3,10 @@ import 'package:hegazy_data/hegazy_data.dart';
 import 'package:hegazy_design/hegazy_design.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:hegazy_link/server.dart';
+
 import 'day_picker.dart';
+import 'drive_page.dart';
 import 'form_dialog.dart';
 import 'money_page.dart';
 import 'words.dart';
@@ -88,9 +91,10 @@ Future<void> _restore(
 
 /// For a new program, before it has an admin.
 class RestoreButton extends StatefulWidget {
-  const RestoreButton({super.key, required this.backups});
+  const RestoreButton({super.key, required this.backups, this.drive});
 
   final Backups backups;
+  final DriveKeeper? drive;
 
   @override
   State<RestoreButton> createState() => _RestoreButtonState();
@@ -100,13 +104,13 @@ class _RestoreButtonState extends State<RestoreButton> {
   String? _problem;
   var _busy = false;
 
-  Future<void> _choose() async {
+  Future<void> _choose(Future<String?> Function() from) async {
     setState(() {
       _busy = true;
       _problem = null;
     });
     try {
-      final path = await chooseBackup();
+      final path = await from();
       if (path != null && mounted) {
         await _restore(context, widget.backups, path, null);
       }
@@ -121,18 +125,31 @@ class _RestoreButtonState extends State<RestoreButton> {
     spacing: 8,
     children: [
       TextButton(
-        onPressed: _busy ? null : _choose,
+        onPressed: _busy ? null : () => _choose(chooseBackup),
         child: const Text('عندي نسخة احتياطية، رجّعها'),
       ),
+      if (widget.drive case final drive? when drive.client.isSetUp)
+        TextButton(
+          onPressed: _busy
+              ? null
+              : () => _choose(() => bringFromDrive(context, drive)),
+          child: const Text('رجّع نسخة من Google Drive'),
+        ),
       if (_problem case final problem?) ProblemText(problem),
     ],
   );
 }
 
 class BackupPage extends StatefulWidget {
-  const BackupPage({super.key, required this.backups, required this.admin});
+  const BackupPage({
+    super.key,
+    required this.backups,
+    required this.admin,
+    this.drive,
+  });
 
   final Backups backups;
+  final DriveKeeper? drive;
   final SignedInUser admin;
 
   @override
@@ -196,8 +213,9 @@ class _BackupPageState extends State<BackupPage> {
               'الملف فيه كل بيانات المحل، فاحفظه في مكان أمين. '
               'لو الكمبيوتر حصل له حاجة، النسخة دي ترجّع كل حاجة.',
             ),
-            Row(
+            Wrap(
               spacing: 12,
+              runSpacing: 8,
               children: [
                 FilledButton.icon(
                   onPressed: _busy ? null : () => _do(_save),
@@ -209,6 +227,17 @@ class _BackupPageState extends State<BackupPage> {
                   icon: const Icon(Icons.restore),
                   label: const Text('رجّع نسخة من ملف'),
                 ),
+                if (widget.drive case final drive? when drive.client.isSetUp)
+                  OutlinedButton.icon(
+                    onPressed: _busy
+                        ? null
+                        : () => _do(() async {
+                            final path = await bringFromDrive(context, drive);
+                            if (path != null) await _take(path);
+                          }),
+                    icon: const Icon(Icons.cloud_download_outlined),
+                    label: const Text('رجّع نسخة من Google Drive'),
+                  ),
               ],
             ),
             if (_problem case final problem?) ProblemText(problem),

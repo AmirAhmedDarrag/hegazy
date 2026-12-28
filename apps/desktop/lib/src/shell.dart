@@ -9,6 +9,9 @@ import 'home_page.dart';
 import 'license_page.dart';
 import 'money_page.dart';
 import 'movements_page.dart';
+
+import 'package:hegazy_link/server.dart';
+
 import 'phone_host.dart';
 import 'products_page.dart';
 import 'repairs_page.dart';
@@ -58,6 +61,7 @@ class Shell extends StatefulWidget {
     required this.onSignOut,
     this.backups,
     this.host,
+    this.drive,
   });
 
   final SignedInUser user;
@@ -66,6 +70,7 @@ class Shell extends StatefulWidget {
   final VoidCallback onSignOut;
   final Backups? backups;
   final PhoneHost? host;
+  final DriveKeeper? drive;
 
   @override
   State<Shell> createState() => _ShellState();
@@ -214,6 +219,7 @@ class _ShellState extends State<Shell> {
                         phones: _phones,
                         backups: widget.backups,
                         host: widget.host,
+                        drive: widget.drive,
                       ),
                       Section.reports => ReportsPage(reports: _reports),
                       Section.home => HomePage(

@@ -205,4 +205,18 @@ void main() {
     await expectLater(book().restore(checked, by: staff), denies(null));
     expect(File(at('x.db')).existsSync(), isFalse);
   });
+
+  test('phones paired before the owner had an app stay the staff\'s', () async {
+    final old = File('${Directory.systemTemp.createTempSync('v7').path}/v7.db');
+    var now = HegazyDatabase.open(old);
+    await PhoneBook(now).add(name: 'قديم', secretHash: 'x');
+    await now.customStatement('ALTER TABLE phones DROP COLUMN owner');
+    await now.customStatement('PRAGMA user_version = 7');
+    await now.close();
+    now = HegazyDatabase.open(old);
+    expect((await now.select(now.phones).get()).single.owner, isFalse);
+    expect(await PhoneBook(now).hasOwner(), isFalse);
+    await now.close();
+    old.parent.deleteSync(recursive: true);
+  });
 }

@@ -3,11 +3,13 @@ import 'dart:io';
 
 import 'package:hegazy_data/hegazy_data.dart';
 import 'package:hegazy_design/hegazy_design.dart';
+import 'package:hegazy_link/server.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import 'src/backup_page.dart';
+import 'src/drive_page.dart';
 import 'src/gate.dart';
 import 'src/license_page.dart';
 import 'src/licensing/computer.dart';
@@ -40,6 +42,7 @@ class HegazyApp extends StatefulWidget {
     required this.users,
     this.file,
     this.licensing,
+    this.google = googleClient,
   });
 
   final HegazyDatabase db;
@@ -50,6 +53,9 @@ class HegazyApp extends StatefulWidget {
 
   /// Null opens the program without a licence, for the tests of its sections.
   final Licensing? licensing;
+
+  /// The program as Google knows it.
+  final DriveClient google;
 
   @override
   State<HegazyApp> createState() => _HegazyAppState();
@@ -66,11 +72,20 @@ class _HegazyAppState extends State<HegazyApp> {
   StreamSubscription<ShopSettings>? _shopChanges;
   late var _open = widget.licensing?.status.isOpen ?? true;
   var _restoring = false;
-  late final _phones = switch (widget.file) {
+  late final PhoneHost? _phones = switch (widget.file) {
     null => null,
     final file => PhoneHost(
       File(p.join(file.parent.path, 'phones.json')),
       isOpen: () => widget.licensing?.status.isOpen ?? true,
+      remote: () => _drive?.remote,
+    ),
+  };
+  late final DriveKeeper? _drive = switch (widget.file) {
+    null => null,
+    final file => DriveKeeper(
+      File(p.join(file.parent.path, 'drive.json')),
+      client: widget.google,
+      onRemote: () => _phones?.remoteChanged(),
     ),
   };
 
@@ -92,6 +107,7 @@ class _HegazyAppState extends State<HegazyApp> {
     }
     if (widget.file == null) return;
     unawaited(_phones?.start(_db, _users));
+    _startDrive();
     _keepToday();
     _hourly = Timer.periodic(const Duration(hours: 1), (_) => _keepToday());
   }
@@ -105,13 +121,21 @@ class _HegazyAppState extends State<HegazyApp> {
     widget.licensing?.removeListener(_licenseChanged);
     final db = _db;
     final phones = _phones;
+    final drive = _drive;
     unawaited(() async {
+      await drive?.close();
       await phones?.stop();
       // What a restore opened is this widget's to close.
       if (!identical(db, widget.db)) await db.close();
     }());
     phones?.dispose();
     super.dispose();
+  }
+
+  void _startDrive() {
+    if (_backups case final backups?) {
+      unawaited(_drive?.start(backups.book, PhoneBook(_db)));
+    }
   }
 
   void _followShop() => _shopChanges = ShopBook(_db).watch().listen(
@@ -144,6 +168,7 @@ class _HegazyAppState extends State<HegazyApp> {
     final book = _backups!.book;
     setState(() => _restoring = true);
     await _shopChanges?.cancel();
+    await _drive?.stop();
     await _phones?.stop();
     await WidgetsBinding.instance.endOfFrame;
     var restored = false;
@@ -158,6 +183,7 @@ class _HegazyAppState extends State<HegazyApp> {
     }
     if (!mounted) return;
     unawaited(_phones?.start(_db, _users));
+    _startDrive();
     _followShop();
     setState(() => _restoring = false);
     _messenger.currentState?.showSnackBar(
@@ -196,6 +222,7 @@ class _HegazyAppState extends State<HegazyApp> {
             users: _users,
             backups: _backups,
             host: _phones,
+            drive: _drive,
           ),
   );
 }

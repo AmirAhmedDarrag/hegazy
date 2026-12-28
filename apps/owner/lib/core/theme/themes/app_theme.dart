@@ -29,6 +29,7 @@ class AppTheme {
     surface: ColorPrimitives.white,
     onSurface: ColorPrimitives.gray900,
     outline: ColorPrimitives.gray200,
+    outlineVariant: ColorPrimitives.gray200,
   );
 
   static ColorScheme get _darkColorScheme => const ColorScheme.dark(
@@ -47,6 +48,7 @@ class AppTheme {
     surface: ColorPrimitives.surfaceDark,
     onSurface: ColorPrimitives.textOnDark,
     outline: ColorPrimitives.gray700,
+    outlineVariant: ColorPrimitives.gray700,
   );
 
   static ThemeData light(Locale locale) => _buildTheme(

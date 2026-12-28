@@ -6,7 +6,6 @@ plugins {
     id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
-    id("kotlin-kapt")
 }
 
 // Load keystore properties
@@ -31,19 +30,12 @@ android {
         isCoreLibraryDesugaringEnabled = true
     }
 
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_17.toString()
-    }
-
     defaultConfig {
         applicationId = "com.hegazy.owner"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-
-        // Build config for environment detection
-        buildConfigField("String", "FLAVOR", "\"development\"")
     }
 
     signingConfigs {
@@ -94,13 +86,17 @@ android {
 //            applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
             signingConfig = signingConfigs.getByName("development")
-            buildConfigField("String", "FLAVOR", "\"development\"")
         }
         create("production") {
             dimension = "environment"
             signingConfig = signingConfigs.getByName("production")
-            buildConfigField("String", "FLAVOR", "\"production\"")
         }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
 }
 

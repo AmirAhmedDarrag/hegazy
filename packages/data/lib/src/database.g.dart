@@ -6376,6 +6376,19 @@ class $PhonesTable extends Phones with TableInfo<$PhonesTable, Phone> {
       'REFERENCES users (id)',
     ),
   );
+  static const VerificationMeta _ownerMeta = const VerificationMeta('owner');
+  @override
+  late final GeneratedColumn<bool> owner = GeneratedColumn<bool>(
+    'owner',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("owner" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _pairedAtMeta = const VerificationMeta(
     'pairedAt',
   );
@@ -6402,6 +6415,7 @@ class $PhonesTable extends Phones with TableInfo<$PhonesTable, Phone> {
     name,
     secretHash,
     userId,
+    owner,
     pairedAt,
     seenAt,
   ];
@@ -6442,6 +6456,12 @@ class $PhonesTable extends Phones with TableInfo<$PhonesTable, Phone> {
       context.handle(
         _userIdMeta,
         userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    }
+    if (data.containsKey('owner')) {
+      context.handle(
+        _ownerMeta,
+        owner.isAcceptableOrUnknown(data['owner']!, _ownerMeta),
       );
     }
     if (data.containsKey('paired_at')) {
@@ -6485,6 +6505,10 @@ class $PhonesTable extends Phones with TableInfo<$PhonesTable, Phone> {
         DriftSqlType.string,
         data['${effectivePrefix}user_id'],
       ),
+      owner: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}owner'],
+      )!,
       pairedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}paired_at'],
@@ -6513,6 +6537,9 @@ class Phone extends DataClass implements Insertable<Phone> {
 
   /// Who is signed in on it.
   final String? userId;
+
+  /// The shop owner's: it sees everything and records nothing.
+  final bool owner;
   final int pairedAt;
   final int seenAt;
   const Phone({
@@ -6520,6 +6547,7 @@ class Phone extends DataClass implements Insertable<Phone> {
     required this.name,
     required this.secretHash,
     this.userId,
+    required this.owner,
     required this.pairedAt,
     required this.seenAt,
   });
@@ -6532,6 +6560,7 @@ class Phone extends DataClass implements Insertable<Phone> {
     if (!nullToAbsent || userId != null) {
       map['user_id'] = Variable<String>(userId);
     }
+    map['owner'] = Variable<bool>(owner);
     map['paired_at'] = Variable<int>(pairedAt);
     map['seen_at'] = Variable<int>(seenAt);
     return map;
@@ -6545,6 +6574,7 @@ class Phone extends DataClass implements Insertable<Phone> {
       userId: userId == null && nullToAbsent
           ? const Value.absent()
           : Value(userId),
+      owner: Value(owner),
       pairedAt: Value(pairedAt),
       seenAt: Value(seenAt),
     );
@@ -6560,6 +6590,7 @@ class Phone extends DataClass implements Insertable<Phone> {
       name: serializer.fromJson<String>(json['name']),
       secretHash: serializer.fromJson<String>(json['secretHash']),
       userId: serializer.fromJson<String?>(json['userId']),
+      owner: serializer.fromJson<bool>(json['owner']),
       pairedAt: serializer.fromJson<int>(json['pairedAt']),
       seenAt: serializer.fromJson<int>(json['seenAt']),
     );
@@ -6572,6 +6603,7 @@ class Phone extends DataClass implements Insertable<Phone> {
       'name': serializer.toJson<String>(name),
       'secretHash': serializer.toJson<String>(secretHash),
       'userId': serializer.toJson<String?>(userId),
+      'owner': serializer.toJson<bool>(owner),
       'pairedAt': serializer.toJson<int>(pairedAt),
       'seenAt': serializer.toJson<int>(seenAt),
     };
@@ -6582,6 +6614,7 @@ class Phone extends DataClass implements Insertable<Phone> {
     String? name,
     String? secretHash,
     Value<String?> userId = const Value.absent(),
+    bool? owner,
     int? pairedAt,
     int? seenAt,
   }) => Phone(
@@ -6589,6 +6622,7 @@ class Phone extends DataClass implements Insertable<Phone> {
     name: name ?? this.name,
     secretHash: secretHash ?? this.secretHash,
     userId: userId.present ? userId.value : this.userId,
+    owner: owner ?? this.owner,
     pairedAt: pairedAt ?? this.pairedAt,
     seenAt: seenAt ?? this.seenAt,
   );
@@ -6600,6 +6634,7 @@ class Phone extends DataClass implements Insertable<Phone> {
           ? data.secretHash.value
           : this.secretHash,
       userId: data.userId.present ? data.userId.value : this.userId,
+      owner: data.owner.present ? data.owner.value : this.owner,
       pairedAt: data.pairedAt.present ? data.pairedAt.value : this.pairedAt,
       seenAt: data.seenAt.present ? data.seenAt.value : this.seenAt,
     );
@@ -6612,6 +6647,7 @@ class Phone extends DataClass implements Insertable<Phone> {
           ..write('name: $name, ')
           ..write('secretHash: $secretHash, ')
           ..write('userId: $userId, ')
+          ..write('owner: $owner, ')
           ..write('pairedAt: $pairedAt, ')
           ..write('seenAt: $seenAt')
           ..write(')'))
@@ -6620,7 +6656,7 @@ class Phone extends DataClass implements Insertable<Phone> {
 
   @override
   int get hashCode =>
-      Object.hash(id, name, secretHash, userId, pairedAt, seenAt);
+      Object.hash(id, name, secretHash, userId, owner, pairedAt, seenAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -6629,6 +6665,7 @@ class Phone extends DataClass implements Insertable<Phone> {
           other.name == this.name &&
           other.secretHash == this.secretHash &&
           other.userId == this.userId &&
+          other.owner == this.owner &&
           other.pairedAt == this.pairedAt &&
           other.seenAt == this.seenAt);
 }
@@ -6638,6 +6675,7 @@ class PhonesCompanion extends UpdateCompanion<Phone> {
   final Value<String> name;
   final Value<String> secretHash;
   final Value<String?> userId;
+  final Value<bool> owner;
   final Value<int> pairedAt;
   final Value<int> seenAt;
   final Value<int> rowid;
@@ -6646,6 +6684,7 @@ class PhonesCompanion extends UpdateCompanion<Phone> {
     this.name = const Value.absent(),
     this.secretHash = const Value.absent(),
     this.userId = const Value.absent(),
+    this.owner = const Value.absent(),
     this.pairedAt = const Value.absent(),
     this.seenAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -6655,6 +6694,7 @@ class PhonesCompanion extends UpdateCompanion<Phone> {
     required String name,
     required String secretHash,
     this.userId = const Value.absent(),
+    this.owner = const Value.absent(),
     required int pairedAt,
     required int seenAt,
     this.rowid = const Value.absent(),
@@ -6668,6 +6708,7 @@ class PhonesCompanion extends UpdateCompanion<Phone> {
     Expression<String>? name,
     Expression<String>? secretHash,
     Expression<String>? userId,
+    Expression<bool>? owner,
     Expression<int>? pairedAt,
     Expression<int>? seenAt,
     Expression<int>? rowid,
@@ -6677,6 +6718,7 @@ class PhonesCompanion extends UpdateCompanion<Phone> {
       if (name != null) 'name': name,
       if (secretHash != null) 'secret_hash': secretHash,
       if (userId != null) 'user_id': userId,
+      if (owner != null) 'owner': owner,
       if (pairedAt != null) 'paired_at': pairedAt,
       if (seenAt != null) 'seen_at': seenAt,
       if (rowid != null) 'rowid': rowid,
@@ -6688,6 +6730,7 @@ class PhonesCompanion extends UpdateCompanion<Phone> {
     Value<String>? name,
     Value<String>? secretHash,
     Value<String?>? userId,
+    Value<bool>? owner,
     Value<int>? pairedAt,
     Value<int>? seenAt,
     Value<int>? rowid,
@@ -6697,6 +6740,7 @@ class PhonesCompanion extends UpdateCompanion<Phone> {
       name: name ?? this.name,
       secretHash: secretHash ?? this.secretHash,
       userId: userId ?? this.userId,
+      owner: owner ?? this.owner,
       pairedAt: pairedAt ?? this.pairedAt,
       seenAt: seenAt ?? this.seenAt,
       rowid: rowid ?? this.rowid,
@@ -6718,6 +6762,9 @@ class PhonesCompanion extends UpdateCompanion<Phone> {
     if (userId.present) {
       map['user_id'] = Variable<String>(userId.value);
     }
+    if (owner.present) {
+      map['owner'] = Variable<bool>(owner.value);
+    }
     if (pairedAt.present) {
       map['paired_at'] = Variable<int>(pairedAt.value);
     }
@@ -6737,6 +6784,7 @@ class PhonesCompanion extends UpdateCompanion<Phone> {
           ..write('name: $name, ')
           ..write('secretHash: $secretHash, ')
           ..write('userId: $userId, ')
+          ..write('owner: $owner, ')
           ..write('pairedAt: $pairedAt, ')
           ..write('seenAt: $seenAt, ')
           ..write('rowid: $rowid')
@@ -14897,6 +14945,7 @@ typedef $$PhonesTableCreateCompanionBuilder = PhonesCompanion Function({
   required String name,
   required String secretHash,
   Value<String?> userId,
+  Value<bool> owner,
   required int pairedAt,
   required int seenAt,
   Value<int> rowid,
@@ -14906,6 +14955,7 @@ typedef $$PhonesTableUpdateCompanionBuilder = PhonesCompanion Function({
   Value<String> name,
   Value<String> secretHash,
   Value<String?> userId,
+  Value<bool> owner,
   Value<int> pairedAt,
   Value<int> seenAt,
   Value<int> rowid,
@@ -14954,6 +15004,11 @@ class $$PhonesTableFilterComposer
 
   ColumnFilters<String> get secretHash => $composableBuilder(
     column: $table.secretHash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get owner => $composableBuilder(
+    column: $table.owner,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -15015,6 +15070,11 @@ class $$PhonesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get owner => $composableBuilder(
+    column: $table.owner,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get pairedAt => $composableBuilder(
     column: $table.pairedAt,
     builder: (column) => ColumnOrderings(column),
@@ -15068,6 +15128,9 @@ class $$PhonesTableAnnotationComposer
     column: $table.secretHash,
     builder: (column) => column,
   );
+
+  GeneratedColumn<bool> get owner =>
+      $composableBuilder(column: $table.owner, builder: (column) => column);
 
   GeneratedColumn<int> get pairedAt =>
       $composableBuilder(column: $table.pairedAt, builder: (column) => column);
@@ -15131,6 +15194,7 @@ class $$PhonesTableTableManager
                 Value<String> name = const Value.absent(),
                 Value<String> secretHash = const Value.absent(),
                 Value<String?> userId = const Value.absent(),
+                Value<bool> owner = const Value.absent(),
                 Value<int> pairedAt = const Value.absent(),
                 Value<int> seenAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -15139,6 +15203,7 @@ class $$PhonesTableTableManager
                 name: name,
                 secretHash: secretHash,
                 userId: userId,
+                owner: owner,
                 pairedAt: pairedAt,
                 seenAt: seenAt,
                 rowid: rowid,
@@ -15149,6 +15214,7 @@ class $$PhonesTableTableManager
                 required String name,
                 required String secretHash,
                 Value<String?> userId = const Value.absent(),
+                Value<bool> owner = const Value.absent(),
                 required int pairedAt,
                 required int seenAt,
                 Value<int> rowid = const Value.absent(),
@@ -15157,6 +15223,7 @@ class $$PhonesTableTableManager
                 name: name,
                 secretHash: secretHash,
                 userId: userId,
+                owner: owner,
                 pairedAt: pairedAt,
                 seenAt: seenAt,
                 rowid: rowid,

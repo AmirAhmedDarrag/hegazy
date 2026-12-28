@@ -4,6 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 import 'backup_page.dart';
 import 'license_page.dart';
+
+import 'package:hegazy_link/server.dart';
+
 import 'phone_host.dart';
 import 'reset_form.dart';
 import 'shell.dart';
@@ -17,12 +20,14 @@ class Gate extends StatefulWidget {
     required this.users,
     this.backups,
     this.host,
+    this.drive,
   });
 
   final HegazyDatabase db;
   final UserBook users;
   final Backups? backups;
   final PhoneHost? host;
+  final DriveKeeper? drive;
 
   @override
   State<Gate> createState() => _GateState();
@@ -58,6 +63,7 @@ class _GateState extends State<Gate> {
             users: widget.users,
             backups: widget.backups,
             host: widget.host,
+            drive: widget.drive,
             onSignOut: _leave,
           ),
           // Stopped by the admin while signed in.
@@ -88,7 +94,10 @@ class _GateState extends State<Gate> {
             // A new computer in place of a broken one.
             below: switch (widget.backups) {
               null => null,
-              final backups => RestoreButton(backups: backups),
+              final backups => RestoreButton(
+                backups: backups,
+                drive: widget.drive,
+              ),
             },
             child: UserForm(
               action: 'ابدأ',

@@ -10,6 +10,7 @@ typedef PairedPhone = ({
   String id,
   String name,
   String? user,
+  bool owner,
   DateTime pairedAt,
   DateTime seenAt,
 });
@@ -27,7 +28,11 @@ class PhoneBook {
 
   int get _now => _clock().millisecondsSinceEpoch;
 
-  Future<String> add({required String name, required String secretHash}) async {
+  Future<String> add({
+    required String name,
+    required String secretHash,
+    bool owner = false,
+  }) async {
     final id = const Uuid().v4();
     await _db
         .into(_db.phones)
@@ -36,12 +41,21 @@ class PhoneBook {
             id: id,
             name: name,
             secretHash: secretHash,
+            owner: Value(owner),
             pairedAt: _now,
             seenAt: _now,
           ),
         );
     return id;
   }
+
+  /// Whether anyone watches the shop from outside.
+  Future<bool> hasOwner() async =>
+      (await (_db.select(_db.phones)
+                ..where((p) => p.owner)
+                ..limit(1))
+              .get())
+          .isNotEmpty;
 
   Future<Phone?> find(String id) =>
       (_db.select(_db.phones)..where((p) => p.id.equals(id))).getSingleOrNull();
@@ -79,6 +93,7 @@ class PhoneBook {
           (
             id: r.readTable(_db.phones).id,
             name: r.readTable(_db.phones).name,
+            owner: r.readTable(_db.phones).owner,
             user: r.readTableOrNull(_db.users)?.name,
             pairedAt: DateTime.fromMillisecondsSinceEpoch(
               r.readTable(_db.phones).pairedAt,

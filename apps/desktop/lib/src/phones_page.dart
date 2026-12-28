@@ -30,41 +30,6 @@ class PhonesPage extends StatefulWidget {
 }
 
 class _PhonesPageState extends State<PhonesPage> {
-  late final _all = widget.phones.watchAll(by: widget.admin.id);
-
-  Future<void> _cancel(PairedPhone phone) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final sure = await showDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        title: const Text('إلغاء ربط الموبايل؟'),
-        content: Text(
-          '${_nameOf(phone)} هيخرج في ساعتها، ولازم QR جديد عشان يرجع. '
-          'اللي اتسجل منه هيفضل زي ما هو.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialog, false),
-            child: const Text('رجوع'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialog, true),
-            child: const Text('إلغاء الربط'),
-          ),
-        ],
-      ),
-    );
-    if (sure != true) return;
-    try {
-      await widget.phones.cancel(phone.id, by: widget.admin.id);
-    } catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text(wordsFor(error))));
-    }
-  }
-
-  static String _nameOf(PairedPhone phone) =>
-      [phone.user ?? 'لسه محدش دخل', phone.name].join(' · ');
-
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: widget.host,
@@ -104,20 +69,10 @@ class _PhonesPageState extends State<PhonesPage> {
                       label: const Text('ربط موبايل'),
                     ),
                   ),
-                  StreamBuilder(
-                    stream: _all,
-                    builder: (context, snapshot) {
-                      if (snapshot.hasError) {
-                        return Text(wordsFor(snapshot.error!));
-                      }
-                      final all = snapshot.data ?? const <PairedPhone>[];
-                      if (snapshot.hasData && all.isEmpty) {
-                        return const Text('لسه مفيش موبايلات مربوطة.');
-                      }
-                      return Column(
-                        children: [for (final p in all) _row(p, server)],
-                      );
-                    },
+                  PhoneList(
+                    host: widget.host,
+                    phones: widget.phones,
+                    admin: widget.admin,
                   ),
                 ],
               ),
@@ -126,6 +81,91 @@ class _PhonesPageState extends State<PhonesPage> {
         ],
       );
     },
+  );
+}
+
+/// The paired phones of the staff, or of the [owner], and cancelling one.
+class PhoneList extends StatefulWidget {
+  const PhoneList({
+    super.key,
+    required this.host,
+    required this.phones,
+    required this.admin,
+    this.owner = false,
+    this.onCancelled,
+  });
+
+  final PhoneHost host;
+  final PhoneBook phones;
+  final SignedInUser admin;
+  final bool owner;
+  final Future<void> Function()? onCancelled;
+
+  @override
+  State<PhoneList> createState() => _PhoneListState();
+}
+
+class _PhoneListState extends State<PhoneList> {
+  late final _all = widget.phones.watchAll(by: widget.admin.id);
+
+  Future<void> _cancel(PairedPhone phone) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: const Text('إلغاء ربط الموبايل؟'),
+        content: Text(
+          phone.owner
+              ? '${_nameOf(phone)} مش هيشوف حاجة جديدة، ونسخة المتابعة '
+                    'القديمة هتتمسح من Google Drive. لو فيه موبايل تاني '
+                    'مربوط، يدخل واي فاي المحل مرة عشان يكمّل.'
+              : '${_nameOf(phone)} هيخرج في ساعتها، ولازم QR جديد عشان يرجع. '
+                    'اللي اتسجل منه هيفضل زي ما هو.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: const Text('رجوع'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialog, true),
+            child: const Text('إلغاء الربط'),
+          ),
+        ],
+      ),
+    );
+    if (sure != true) return;
+    try {
+      await widget.phones.cancel(phone.id, by: widget.admin.id);
+      await widget.onCancelled?.call();
+    } catch (error) {
+      messenger.showSnackBar(SnackBar(content: Text(wordsFor(error))));
+    }
+  }
+
+  static String _nameOf(PairedPhone phone) => phone.owner
+      ? phone.name
+      : [phone.user ?? 'لسه محدش دخل', phone.name].join(' · ');
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: widget.host,
+    builder: (context, _) => StreamBuilder(
+      stream: _all,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) return Text(wordsFor(snapshot.error!));
+        final all = [
+          for (final p in snapshot.data ?? const <PairedPhone>[])
+            if (p.owner == widget.owner) p,
+        ];
+        if (snapshot.hasData && all.isEmpty) {
+          return const Text('لسه مفيش موبايلات مربوطة.');
+        }
+        return Column(
+          children: [for (final p in all) _row(p, widget.host.server)],
+        );
+      },
+    ),
   );
 
   Widget _row(PairedPhone phone, PhoneServer? server) {
@@ -151,9 +191,12 @@ class _PhonesPageState extends State<PhonesPage> {
 
 /// The QR one phone scans, until it is used or its time is over.
 class PairDialog extends StatefulWidget {
-  const PairDialog({super.key, required this.server});
+  const PairDialog({super.key, required this.server, this.owner = false});
 
   final PhoneServer server;
+
+  /// For the shop owner's app instead of the staff's.
+  final bool owner;
 
   @override
   State<PairDialog> createState() => _PairDialogState();
@@ -188,6 +231,7 @@ class _PairDialogState extends State<PairDialog> {
       _until = DateTime.now().add(PairingCode.lifetime);
       _code = widget.server.offer(
         hosts,
+        owner: widget.owner,
         onPaired: () {
           _clock?.cancel();
           if (mounted) setState(() => _paired = true);
@@ -205,7 +249,13 @@ class _PairDialogState extends State<PairDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: Text(_paired ? 'الموبايل اتربط' : 'ربط موبايل'),
+    title: Text(
+      _paired
+          ? 'الموبايل اتربط'
+          : widget.owner
+          ? 'ربط موبايل صاحب المحل'
+          : 'ربط موبايل',
+    ),
     content: SizedBox(width: 380, child: _body()),
     actions: [
       if (_noNetwork || (_code != null && !_paired && _left <= Duration.zero))
@@ -219,8 +269,10 @@ class _PairDialogState extends State<PairDialog> {
 
   Widget _body() {
     if (_paired) {
-      return const Text(
-        'دلوقتي الموظف يدخل من الموبايل باسم المستخدم وكلمة السر بتوعه.',
+      return Text(
+        widget.owner
+            ? 'دلوقتي صاحب المحل يختار رقم سري للتطبيق من موبايله.'
+            : 'دلوقتي الموظف يدخل من الموبايل باسم المستخدم وكلمة السر بتوعه.',
       );
     }
     if (_noNetwork) {
@@ -236,8 +288,9 @@ class _PairDialogState extends State<PairDialog> {
       spacing: 14,
       children: [
         QrBox(code.encode(), size: 260),
-        const Text(
-          'من تطبيق «حجازي الموظفين»: ربط بالكمبيوتر، وصوّر الـQR.',
+        Text(
+          'من تطبيق «${widget.owner ? 'حجازي المالك' : 'حجازي الموظفين'}»: '
+          'ربط بالكمبيوتر، وصوّر الـQR.',
           textAlign: TextAlign.center,
         ),
         Text(

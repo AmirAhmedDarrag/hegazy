@@ -46,6 +46,12 @@ enum Permission {
       if (p.byDefault) p,
   };
 
+  /// Seeing everything and recording nothing.
+  static final Set<Permission> viewing = {
+    for (final p in values)
+      if (p.name.endsWith('View')) p,
+  };
+
   /// [chosen] with what each of them needs.
   static Set<Permission> complete(Iterable<Permission> chosen) => {
     for (final p in chosen) ...{p, ?p.needs},

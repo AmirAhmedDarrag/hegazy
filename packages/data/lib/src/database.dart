@@ -277,6 +277,9 @@ class Phones extends Table {
 
   /// Who is signed in on it.
   TextColumn get userId => text().nullable().references(Users, #id)();
+
+  /// The shop owner's: it sees everything and records nothing.
+  BoolColumn get owner => boolean().withDefault(const Constant(false))();
   IntColumn get pairedAt => integer()();
   IntColumn get seenAt => integer()();
 
@@ -335,6 +338,8 @@ class HegazyDatabase extends _$HegazyDatabase {
         ),
       );
 
+  static const version = 8;
+
   static const drawerId = 'drawer';
   static const instapayId = 'instapay';
   static const creditId = 'credit';
@@ -352,7 +357,7 @@ class HegazyDatabase extends _$HegazyDatabase {
   }
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => version;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -401,6 +406,8 @@ class HegazyDatabase extends _$HegazyDatabase {
         await m.createTable(phoneRequests);
         await m.createIndex(phoneRequestsByTime);
       }
+      // Before 7 the table was just made with it.
+      if (from == 7) await m.addColumn(phones, phones.owner);
     },
     onCreate: (m) async {
       await m.createAll();

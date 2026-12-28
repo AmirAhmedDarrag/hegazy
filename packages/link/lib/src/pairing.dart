@@ -10,12 +10,16 @@ class PairingCode {
     required this.port,
     required this.fingerprint,
     required this.token,
+    this.owner = false,
   });
 
   /// Throws [FormatException] for any other QR.
   factory PairingCode.decode(String text) {
     final clean = text.trim();
-    if (!clean.startsWith(_start)) throw const FormatException('not ours');
+    final owner = clean.startsWith(_ownerStart);
+    if (!owner && !clean.startsWith(_start)) {
+      throw const FormatException('not ours');
+    }
     try {
       final json = jsonDecode(
         utf8.decode(
@@ -27,13 +31,14 @@ class PairingCode {
         port: json['p'] as int,
         fingerprint: json['f'] as String,
         token: json['t'] as String,
+        owner: owner,
       );
     } on TypeError {
       throw const FormatException('damaged');
     }
   }
 
-  static const _start = 'HGZP1.';
+  static const _start = 'HGZP1.', _ownerStart = 'HGZO1.';
   static const lifetime = Duration(minutes: 5);
 
   /// Every address of the computer; the phone finds which one it can reach.
@@ -44,8 +49,11 @@ class PairingCode {
   final String fingerprint;
   final String token;
 
+  /// Whether it is for the owner's app, not the staff's.
+  final bool owner;
+
   String encode() =>
-      '$_start${base64Url.encode(utf8.encode(jsonEncode({'h': hosts, 'p': port, 'f': fingerprint, 't': token}))).replaceAll('=', '')}';
+      '${owner ? _ownerStart : _start}${base64Url.encode(utf8.encode(jsonEncode({'h': hosts, 'p': port, 'f': fingerprint, 't': token}))).replaceAll('=', '')}';
 }
 
 /// What a phone keeps to find its computer again and be known by it.
