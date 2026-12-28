@@ -54,10 +54,12 @@ Future<void> start(
     db,
     hasher: const PasswordHasher(memoryKiB: 8, iterations: 1),
   );
+  // A test may start more than once, and each file has to be let go.
+  final opened = db;
   addTearDown(() async {
     await tester.pumpWidget(const SizedBox());
     await settle(tester);
-    await tester.runAsync(db.close);
+    await tester.runAsync(opened.close);
   });
   if (before != null) await tester.runAsync(before);
   await tester.pumpWidget(
