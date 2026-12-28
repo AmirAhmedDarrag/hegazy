@@ -100,12 +100,14 @@ void main() {
     await type(tester, 'كلمة السر', 'secret1');
     await press(tester, find.text('ابدأ'));
     expect(find.byType(Shell), findsNothing);
-    await press(tester, find.text('حفظ وابدأ'));
-    expect(find.text('اكتب اسم المحل'), findsOneWidget);
     await type(tester, 'اسم المحل', 'موبايلات النور');
     await type(tester, 'التليفون', '0223456789');
     await press(tester, find.byKey(const ValueKey(ShopColor.violet)));
     await picture(tester, '0-shop');
+    await type(tester, 'اسم المحل', ' ');
+    await press(tester, find.text('حفظ وابدأ'));
+    expect(find.text('اكتب اسم المحل'), findsOneWidget);
+    await type(tester, 'اسم المحل', 'موبايلات النور');
     await press(tester, find.text('حفظ وابدأ'));
 
     expect(find.byType(Shell), findsOneWidget);
