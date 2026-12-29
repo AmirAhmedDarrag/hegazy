@@ -216,6 +216,7 @@ class StockBook {
             cost: Value(_cost(cost)),
           ),
         );
+    await _db.note(userId, UserAction.itemAdded, name.trim(), at: _clock());
     if (first != null) await _receive(id, first);
     return id;
   });
@@ -250,18 +251,25 @@ class StockBook {
         cost: cost == null ? const Value.absent() : Value(_cost(cost)),
       ),
     );
+    await _db.note(userId, UserAction.itemEdited, name.trim(), at: _clock());
   });
 
   /// A stopped item keeps its history and leaves the lists.
   Future<void> setActive(String id, {required bool active}) =>
       _db.transaction(() async {
         await _users.require(userId, Permission.productsRecord);
-        await _product(id);
+        final product = await _product(id);
         if (!active && await _quantity(_db, productId: id) != 0) {
           throw const StockException(StockProblem.stockLeft);
         }
         await (_db.update(_db.products)..where((p) => p.id.equals(id))).write(
           ProductsCompanion(active: Value(active)),
+        );
+        await _db.note(
+          userId,
+          active ? UserAction.itemResumed : UserAction.itemStopped,
+          product.name,
+          at: _clock(),
         );
       });
 
@@ -271,6 +279,7 @@ class StockBook {
     await _users.require(userId, Permission.productsRecord);
     await _users.require(userId, Permission.cancel);
     final product = await _product(id);
+    await _db.note(userId, UserAction.itemDeleted, product.name, at: _clock());
     final moved =
         await (_db.select(_db.stockMovements)
               ..where((m) => m.productId.equals(id))
@@ -437,6 +446,12 @@ class StockBook {
         await (_db.update(_db.productPieces)
               ..where((p) => p.id.equals(pieceId)))
             .write(ProductPiecesCompanion(serial: Value(clean)));
+        await _db.note(
+          userId,
+          UserAction.itemEdited,
+          '${(await _product(piece.productId)).name} ($clean)',
+          at: _clock(),
+        );
       });
 
   /// Takes goods out for a sale, and gives what they are called and what one

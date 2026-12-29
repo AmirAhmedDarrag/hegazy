@@ -85,7 +85,7 @@ void main() {
   late Wire wire;
   late String admin, staff, line;
   late DateTime now;
-  var open = true;
+  var open = true, sends = 0;
   final phones = <ShopLink>[];
 
   setUpAll(() async => certificate = await ServerCertificate.make());
@@ -93,6 +93,7 @@ void main() {
   setUp(() async {
     now = DateTime(2026, 12, 28, 12);
     open = true;
+    sends = 0;
     db = FonkhanaDatabase(NativeDatabase.memory());
     users = UserBook(db, hasher: quick);
     admin = (await users.createAdmin(
@@ -112,6 +113,7 @@ void main() {
       users: users,
       certificate: certificate,
       isOpen: () => open,
+      onSend: () => sends++,
       clock: () => now,
     );
     await server.start(address: InternetAddress.loopbackIPv4, at: 0);
@@ -234,6 +236,19 @@ void main() {
     expect(both.first.kind, OperationKind.walletOut);
     expect(both.last.entries.map((e) => e.amount), [p(1000), p(-990)]);
     await there.cancel();
+  });
+
+  test('a phone is told what the computer has of its work', () async {
+    final a = await phone();
+    final shop = RemoteShop(a);
+    expect((await shop.received()).count, 0);
+    await transfer(a);
+    // What others did is not counted.
+    await Ledger(db, userId: admin).cashIn(p(5), note: 'x');
+    final got = await shop.received();
+    expect(got.count, 1);
+    expect(got.last, isNotNull);
+    expect(sends, 2);
   });
 
   test('a lost answer is asked about, not recorded again', () async {

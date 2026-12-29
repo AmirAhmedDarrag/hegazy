@@ -46,6 +46,7 @@ class AccountBook {
             phone: Value(phone == null ? null : cleanCode(phone)),
           ),
         );
+    await _db.note(userId, UserAction.accountAdded, clean);
     return id;
   }
 
@@ -61,6 +62,7 @@ class AccountBook {
             phone: Value(phone?.trim()),
           ),
         );
+    await _db.note(userId, UserAction.customerAdded, name.trim());
     return id;
   }
 
@@ -158,6 +160,7 @@ class AccountBook {
         await (_db.update(_db.accounts)..where((a) => a.id.equals(id))).write(
           AccountsCompanion(name: Value(clean), phone: Value(phone?.trim())),
         );
+        await _db.note(userId, UserAction.accountEdited, clean);
       });
 
   /// Takes a line, a machine or an agent away. One that still holds money is
@@ -187,6 +190,7 @@ class AccountBook {
     if ((await _moved('account_id', id)).sum != 0) {
       throw const MoneyException(MoneyProblem.hasBalance);
     }
+    await _db.note(userId, UserAction.accountDeleted, account.name);
     final used = await _db
         .customSelect(
           'SELECT EXISTS (SELECT 1 FROM money_entries WHERE account_id = ?1) '
@@ -229,6 +233,14 @@ class AccountBook {
             ))
             .write(AccountsCompanion(active: Value(active)));
     if (changed == 0) throw const MoneyException(MoneyProblem.notFound);
+    final account = await (_db.select(
+      _db.accounts,
+    )..where((a) => a.id.equals(id))).getSingle();
+    await _db.note(
+      userId,
+      active ? UserAction.accountOpened : UserAction.accountClosed,
+      account.name,
+    );
   }
 
   /// The open machines, for who records what agents fill, even when they may

@@ -627,6 +627,21 @@
   "signInHint": "Use the same username and password as on the computer.",
   "signInPassword": "Password",
   "signInUsername": "Username",
+  "sendAsk": "Send my data",
+  "sendBusy": "Checking with the computer…",
+  "sendDone": "Everything reached the computer. Recorded by you today: {count}, the last at {time}",
+  "@sendDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sendHint": "What you record goes to the computer at once. Tap to be sure",
+  "sendNone": "The phone is connected to the computer, and nothing of yours is recorded today",
   "signOut": "Sign out",
   "signOutBody": "The phone stays paired, and any of the staff can sign in on it.",
   "stepCostChanged": "Cost changed",

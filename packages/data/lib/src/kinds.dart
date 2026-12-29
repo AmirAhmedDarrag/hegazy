@@ -116,3 +116,31 @@ enum RepairEvent {
   unrepaired,
   reopened,
 }
+
+/// What a user did that moved neither money nor goods. The stored value is the
+/// name.
+enum UserAction {
+  signedIn,
+  itemAdded,
+  itemEdited,
+  itemStopped,
+  itemResumed,
+  itemDeleted,
+  repairEdited,
+  repairDeleted,
+  accountAdded,
+  accountEdited,
+  accountClosed,
+  accountOpened,
+  accountDeleted,
+  customerAdded,
+  customerEdited,
+  customerDeleted,
+  userAdded,
+  userEdited,
+  userStopped,
+  userResumed,
+  userDeleted,
+  permissionsChanged,
+  passwordChanged,
+}

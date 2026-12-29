@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 
 import 'access.dart';
 import 'database.dart';
+import 'kinds.dart';
 import 'passwords.dart';
 
 /// Why a user could not be saved or let in. The screens put it into words.
@@ -99,6 +100,7 @@ class UserBook {
     if (!right) throw const UserException(UserProblem.wrongSignIn);
     _failures.remove(clean);
     if (!user!.active) throw const UserException(UserProblem.stopped);
+    await _db.note(user.id, UserAction.signedIn, '', at: _clock());
     return current(user.id);
   }
 
@@ -181,6 +183,7 @@ class UserBook {
       if (same != null) throw const UserException(UserProblem.usernameTaken);
       await _db.into(_db.users).insert(row);
       await _write(row.id.value, permissions ?? Permission.defaults);
+      await _db.note(by, UserAction.userAdded, row.name.value);
     });
     return row.id.value;
   }
@@ -196,6 +199,7 @@ class UserBook {
       _db.userPermissions,
     )..where((p) => p.userId.equals(userId))).go();
     await _write(userId, permissions);
+    await _noteOn(userId, UserAction.permissionsChanged, by);
   });
 
   /// Corrects the name or the username of anyone, the admin too.
@@ -225,6 +229,7 @@ class UserBook {
       UsersCompanion(name: Value(name.trim()), username: Value(clean)),
     );
     _failures.remove(user.username);
+    await _noteOn(userId, UserAction.userEdited, by);
   });
 
   /// Takes a user away for good, and out of every phone at once. Their username
@@ -233,6 +238,7 @@ class UserBook {
     () async {
       await requireAdmin(by);
       await _staff(userId);
+      await _noteOn(userId, UserAction.userDeleted, by);
       await _leavePhones(userId);
       await (_db.delete(
         _db.userPermissions,
@@ -242,6 +248,7 @@ class UserBook {
             'SELECT EXISTS (SELECT 1 FROM money_operations WHERE user_id = ?1) '
             'OR EXISTS (SELECT 1 FROM day_closings WHERE user_id = ?1) '
             'OR EXISTS (SELECT 1 FROM stock_movements WHERE user_id = ?1) '
+            'OR EXISTS (SELECT 1 FROM user_actions WHERE user_id = ?1) '
             'OR EXISTS (SELECT 1 FROM repair_events WHERE user_id = ?1) AS n',
             variables: [Variable(userId)],
           )
@@ -272,6 +279,11 @@ class UserBook {
     await _staff(userId);
     await _update(userId, UsersCompanion(active: Value(active)));
     if (!active) await _leavePhones(userId);
+    await _noteOn(
+      userId,
+      active ? UserAction.userResumed : UserAction.userStopped,
+      by,
+    );
   });
 
   /// Works for the admin's own password too.
@@ -292,6 +304,7 @@ class UserBook {
       await _update(userId, UsersCompanion(passwordHash: Value(hash)));
       await _leavePhones(userId);
       _failures.remove(user.username);
+      await _noteOn(userId, UserAction.passwordChanged, by);
     });
   }
 
@@ -376,6 +389,9 @@ class UserBook {
       throw const UserException(UserProblem.shortPassword);
     }
   }
+
+  Future<void> _noteOn(String id, UserAction action, String by) async =>
+      _db.note(by, action, (await _find(id))!.name);
 
   Future<User?> _find(String id) =>
       (_db.select(_db.users)..where((u) => u.id.equals(id))).getSingleOrNull();

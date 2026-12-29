@@ -12,7 +12,8 @@ class Books {
       stock = StockBook(db, userId: userId),
       repairs = RepairBook(db, userId: userId),
       days = DayBook(db, userId: userId),
-      reports = ReportBook(db, userId: userId);
+      reports = ReportBook(db, userId: userId),
+      activity = ActivityBook(db, userId: userId);
 
   final Ledger ledger;
   final AccountBook accounts;
@@ -21,6 +22,7 @@ class Books {
   final RepairBook repairs;
   final DayBook days;
   final ReportBook reports;
+  final ActivityBook activity;
 }
 
 DateTime? _time(Object? at) =>
@@ -111,6 +113,10 @@ final reads = <String, Future<Object?> Function(Books, Json)>{
   },
   'item': (b, a) async =>
       detailsToJson(await b.stock.details(a['id']! as String)),
+  'received': (b, _) async {
+    final (:count, :last) = await b.activity.received();
+    return {'count': count, 'last': ?last?.millisecondsSinceEpoch};
+  },
   'newBarcode': (b, _) => b.stock.newBarcode(),
   'findRepair': (b, a) => b.repairs.find(_text(a, 'code')),
   'dayLines': (b, a) async =>

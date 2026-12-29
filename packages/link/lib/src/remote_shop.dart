@@ -282,6 +282,21 @@ class RemoteShop {
   Future<void> reopenRepair(String id, {required String what}) =>
       _link.record('reopenRepair', {'id': id}, what: what);
 
+  /// Being sure ---------------------------------------------------------------
+
+  /// How much of this user's work of today the computer has. Asking also makes
+  /// the computer send what is new on to the shop's owner.
+  Future<Received> received() async {
+    final json = await _link.read('received') as Json;
+    return (
+      count: json['count']! as int,
+      last: switch (json['last']) {
+        final int at => DateTime.fromMillisecondsSinceEpoch(at),
+        _ => null,
+      },
+    );
+  }
+
   /// Days ---------------------------------------------------------------------
 
   Stream<OpenDay> watchOpenDay() => _one('openDay', openDayFromJson);

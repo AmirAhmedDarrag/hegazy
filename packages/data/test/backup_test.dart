@@ -212,6 +212,7 @@ void main() {
     await PhoneBook(now).add(name: 'قديم', secretHash: 'x');
     await now.customStatement('ALTER TABLE phones DROP COLUMN owner');
     for (final since in [
+      'DROP TABLE user_actions',
       'DROP INDEX entries_sum',
       'DROP INDEX entries_owed',
       'DROP INDEX operations_by_time',

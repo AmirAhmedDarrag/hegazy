@@ -74,7 +74,12 @@ class ActivationPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 16,
               children: [
-                const Center(child: FonkhanaMark(size: 72)),
+                Center(
+                  child: FonkhanaMark(
+                    size: 72,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
                 Text(
                   'تفعيل البرنامج',
                   textAlign: TextAlign.center,

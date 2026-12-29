@@ -16,6 +16,7 @@ import '../../../../core/theme/foundations/foundations.dart';
 import '../../../money/domain/money_group.dart';
 import '../../../session/presentation/cubits/entry_cubit.dart';
 import '../../../session/presentation/cubits/session_cubit.dart';
+import '../widgets/app_send_card.dart';
 import '../widgets/section_item_widget.dart';
 
 /// The shop's sections, those this user may open.
@@ -128,9 +129,11 @@ class HomeScreen extends BaseScreen<EntryCubit, BaseState> {
         crossAxisAlignment: .stretch,
         spacing: AppSpacing.md,
         children: [
-          Text(
-            wordsTogether([if (link.shop.isNotEmpty) link.shop, user.name]),
-            style: context.textTheme.titleMedium,
+          AppSendCard(
+            title: wordsTogether([
+              if (link.shop.isNotEmpty) link.shop,
+              user.name,
+            ]),
           ),
           Wrap(
             spacing: AppSpacing.md,

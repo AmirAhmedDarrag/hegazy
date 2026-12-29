@@ -31,6 +31,7 @@ class PhoneServer {
     required this.certificate,
     required this.isOpen,
     this.remote,
+    this.onSend,
     DateTime Function()? clock,
   }) : _phones = PhoneBook(_db, clock: clock),
        _clock = clock ?? DateTime.now;
@@ -47,6 +48,9 @@ class PhoneServer {
 
   /// Where the owner's phone finds the shop from outside; null when nowhere.
   final Json? Function()? remote;
+
+  /// Someone in the shop wants what is new sent on to the owner now.
+  final void Function()? onSend;
   final PhoneBook _phones;
   final DateTime Function() _clock;
 
@@ -360,6 +364,7 @@ class _Connection {
         };
     }
     final books = _mustBeIn();
+    if (name == 'received' && !_owner) _server.onSend?.call();
     if (reads[name] case final read?) return read(books, args);
     if (_owner) throw const AccessDenied(null);
     final write = writes[name];

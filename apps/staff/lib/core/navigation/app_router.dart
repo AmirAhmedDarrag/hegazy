@@ -8,6 +8,7 @@ import '../utils/app_context.dart';
 import 'package:fonkhana_data/fonkhana_data.dart';
 import '../base/base_cubit.dart';
 import '../base/base_state.dart';
+import '../../features/home/presentation/cubits/send_cubit.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/credit/presentation/cubits/credit_cubit.dart';
 import '../../features/credit/presentation/cubits/customer_cubit.dart';
@@ -108,7 +109,10 @@ class AppRouter {
         _route<EntryCubit, Object?>(
           Routes.home,
           (_) => getIt<EntryCubit>(),
-          (_) => const HomeScreen(),
+          (_) => BlocProvider(
+            create: (_) => getIt<SendCubit>(),
+            child: const HomeScreen(),
+          ),
         ),
         _route<AccountsCubit, MoneyGroup>(
           Routes.money,

@@ -6499,6 +6499,355 @@ class RepairEventsCompanion extends UpdateCompanion<RepairEventRow> {
   }
 }
 
+class $UserActionsTable extends UserActions
+    with TableInfo<$UserActionsTable, UserActionRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $UserActionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES users (id)',
+    ),
+  );
+  static const VerificationMeta _atMeta = const VerificationMeta('at');
+  @override
+  late final GeneratedColumn<int> at = GeneratedColumn<int>(
+    'at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<UserAction, String> action =
+      GeneratedColumn<String>(
+        'action',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<UserAction>($UserActionsTable.$converteraction);
+  static const VerificationMeta _subjectMeta = const VerificationMeta(
+    'subject',
+  );
+  @override
+  late final GeneratedColumn<String> subject = GeneratedColumn<String>(
+    'subject',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, userId, at, action, subject];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'user_actions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<UserActionRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('at')) {
+      context.handle(_atMeta, at.isAcceptableOrUnknown(data['at']!, _atMeta));
+    } else if (isInserting) {
+      context.missing(_atMeta);
+    }
+    if (data.containsKey('subject')) {
+      context.handle(
+        _subjectMeta,
+        subject.isAcceptableOrUnknown(data['subject']!, _subjectMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_subjectMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  UserActionRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return UserActionRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
+      at: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}at'],
+      )!,
+      action: $UserActionsTable.$converteraction.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}action'],
+        )!,
+      ),
+      subject: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}subject'],
+      )!,
+    );
+  }
+
+  @override
+  $UserActionsTable createAlias(String alias) {
+    return $UserActionsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<UserAction, String, String> $converteraction =
+      const EnumNameConverter<UserAction>(UserAction.values);
+}
+
+class UserActionRow extends DataClass implements Insertable<UserActionRow> {
+  final int id;
+  final String userId;
+  final int at;
+  final UserAction action;
+
+  /// The name of what it was done to, as it was then.
+  final String subject;
+  const UserActionRow({
+    required this.id,
+    required this.userId,
+    required this.at,
+    required this.action,
+    required this.subject,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['user_id'] = Variable<String>(userId);
+    map['at'] = Variable<int>(at);
+    {
+      map['action'] = Variable<String>(
+        $UserActionsTable.$converteraction.toSql(action),
+      );
+    }
+    map['subject'] = Variable<String>(subject);
+    return map;
+  }
+
+  UserActionsCompanion toCompanion(bool nullToAbsent) {
+    return UserActionsCompanion(
+      id: Value(id),
+      userId: Value(userId),
+      at: Value(at),
+      action: Value(action),
+      subject: Value(subject),
+    );
+  }
+
+  factory UserActionRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return UserActionRow(
+      id: serializer.fromJson<int>(json['id']),
+      userId: serializer.fromJson<String>(json['userId']),
+      at: serializer.fromJson<int>(json['at']),
+      action: $UserActionsTable.$converteraction.fromJson(
+        serializer.fromJson<String>(json['action']),
+      ),
+      subject: serializer.fromJson<String>(json['subject']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'userId': serializer.toJson<String>(userId),
+      'at': serializer.toJson<int>(at),
+      'action': serializer.toJson<String>(
+        $UserActionsTable.$converteraction.toJson(action),
+      ),
+      'subject': serializer.toJson<String>(subject),
+    };
+  }
+
+  UserActionRow copyWith({
+    int? id,
+    String? userId,
+    int? at,
+    UserAction? action,
+    String? subject,
+  }) => UserActionRow(
+    id: id ?? this.id,
+    userId: userId ?? this.userId,
+    at: at ?? this.at,
+    action: action ?? this.action,
+    subject: subject ?? this.subject,
+  );
+  UserActionRow copyWithCompanion(UserActionsCompanion data) {
+    return UserActionRow(
+      id: data.id.present ? data.id.value : this.id,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      at: data.at.present ? data.at.value : this.at,
+      action: data.action.present ? data.action.value : this.action,
+      subject: data.subject.present ? data.subject.value : this.subject,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserActionRow(')
+          ..write('id: $id, ')
+          ..write('userId: $userId, ')
+          ..write('at: $at, ')
+          ..write('action: $action, ')
+          ..write('subject: $subject')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, userId, at, action, subject);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is UserActionRow &&
+          other.id == this.id &&
+          other.userId == this.userId &&
+          other.at == this.at &&
+          other.action == this.action &&
+          other.subject == this.subject);
+}
+
+class UserActionsCompanion extends UpdateCompanion<UserActionRow> {
+  final Value<int> id;
+  final Value<String> userId;
+  final Value<int> at;
+  final Value<UserAction> action;
+  final Value<String> subject;
+  const UserActionsCompanion({
+    this.id = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.at = const Value.absent(),
+    this.action = const Value.absent(),
+    this.subject = const Value.absent(),
+  });
+  UserActionsCompanion.insert({
+    this.id = const Value.absent(),
+    required String userId,
+    required int at,
+    required UserAction action,
+    required String subject,
+  }) : userId = Value(userId),
+       at = Value(at),
+       action = Value(action),
+       subject = Value(subject);
+  static Insertable<UserActionRow> custom({
+    Expression<int>? id,
+    Expression<String>? userId,
+    Expression<int>? at,
+    Expression<String>? action,
+    Expression<String>? subject,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (userId != null) 'user_id': userId,
+      if (at != null) 'at': at,
+      if (action != null) 'action': action,
+      if (subject != null) 'subject': subject,
+    });
+  }
+
+  UserActionsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? userId,
+    Value<int>? at,
+    Value<UserAction>? action,
+    Value<String>? subject,
+  }) {
+    return UserActionsCompanion(
+      id: id ?? this.id,
+      userId: userId ?? this.userId,
+      at: at ?? this.at,
+      action: action ?? this.action,
+      subject: subject ?? this.subject,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (at.present) {
+      map['at'] = Variable<int>(at.value);
+    }
+    if (action.present) {
+      map['action'] = Variable<String>(
+        $UserActionsTable.$converteraction.toSql(action.value),
+      );
+    }
+    if (subject.present) {
+      map['subject'] = Variable<String>(subject.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserActionsCompanion(')
+          ..write('id: $id, ')
+          ..write('userId: $userId, ')
+          ..write('at: $at, ')
+          ..write('action: $action, ')
+          ..write('subject: $subject')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $SettingsTable extends Settings with TableInfo<$SettingsTable, Setting> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -7501,6 +7850,7 @@ abstract class _$FonkhanaDatabase extends GeneratedDatabase {
   late final $RepairsTable repairs = $RepairsTable(this);
   late final $RepairPaymentsTable repairPayments = $RepairPaymentsTable(this);
   late final $RepairEventsTable repairEvents = $RepairEventsTable(this);
+  late final $UserActionsTable userActions = $UserActionsTable(this);
   late final $SettingsTable settings = $SettingsTable(this);
   late final $PhonesTable phones = $PhonesTable(this);
   late final $PhoneRequestsTable phoneRequests = $PhoneRequestsTable(this);
@@ -7560,6 +7910,10 @@ abstract class _$FonkhanaDatabase extends GeneratedDatabase {
     'repair_events_by_repair',
     'CREATE INDEX repair_events_by_repair ON repair_events (repair_id)',
   );
+  late final Index userActionsByUser = Index(
+    'user_actions_by_user',
+    'CREATE INDEX user_actions_by_user ON user_actions (user_id, at)',
+  );
   late final Index phoneRequestsByTime = Index(
     'phone_requests_by_time',
     'CREATE INDEX phone_requests_by_time ON phone_requests (at)',
@@ -7585,6 +7939,7 @@ abstract class _$FonkhanaDatabase extends GeneratedDatabase {
     repairs,
     repairPayments,
     repairEvents,
+    userActions,
     settings,
     phones,
     phoneRequests,
@@ -7602,6 +7957,7 @@ abstract class _$FonkhanaDatabase extends GeneratedDatabase {
     saleItemsByReturn,
     repairPaymentsByRepair,
     repairEventsByRepair,
+    userActionsByUser,
     phoneRequestsByTime,
   ];
 }
@@ -7724,6 +8080,24 @@ final class $$UsersTableReferences
     ).filter((f) => f.userId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_repairEventsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$UserActionsTable, List<UserActionRow>>
+  _userActionsRefsTable(_$FonkhanaDatabase db) => MultiTypedResultKey.fromTable(
+    db.userActions,
+    aliasName: 'users__id__user_actions__user_id',
+  );
+
+  $$UserActionsTableProcessedTableManager get userActionsRefs {
+    final manager = $$UserActionsTableTableManager(
+      $_db,
+      $_db.userActions,
+    ).filter((f) => f.userId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_userActionsRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -7909,6 +8283,31 @@ class $$UsersTableFilterComposer
           }) => $$RepairEventsTableFilterComposer(
             $db: $db,
             $table: $db.repairEvents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> userActionsRefs(
+    Expression<bool> Function($$UserActionsTableFilterComposer f) f,
+  ) {
+    final $$UserActionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.userActions,
+      getReferencedColumn: (t) => t.userId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UserActionsTableFilterComposer(
+            $db: $db,
+            $table: $db.userActions,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -8146,6 +8545,31 @@ class $$UsersTableAnnotationComposer
     return f(composer);
   }
 
+  Expression<T> userActionsRefs<T extends Object>(
+    Expression<T> Function($$UserActionsTableAnnotationComposer a) f,
+  ) {
+    final $$UserActionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.userActions,
+      getReferencedColumn: (t) => t.userId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UserActionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.userActions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> phonesRefs<T extends Object>(
     Expression<T> Function($$PhonesTableAnnotationComposer a) f,
   ) {
@@ -8191,6 +8615,7 @@ class $$UsersTableTableManager
             bool dayClosingsRefs,
             bool stockMovementsRefs,
             bool repairEventsRefs,
+            bool userActionsRefs,
             bool phonesRefs,
           })
         > {
@@ -8260,6 +8685,7 @@ class $$UsersTableTableManager
                 dayClosingsRefs = false,
                 stockMovementsRefs = false,
                 repairEventsRefs = false,
+                userActionsRefs = false,
                 phonesRefs = false,
               }) {
                 return PrefetchHooks(
@@ -8270,6 +8696,7 @@ class $$UsersTableTableManager
                     if (dayClosingsRefs) db.dayClosings,
                     if (stockMovementsRefs) db.stockMovements,
                     if (repairEventsRefs) db.repairEvents,
+                    if (userActionsRefs) db.userActions,
                     if (phonesRefs) db.phones,
                   ],
                   addJoins: null,
@@ -8375,6 +8802,26 @@ class $$UsersTableTableManager
                           referencedColumn: 'user_id',
                           typedResults: items,
                         ),
+                      if (userActionsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          User,
+                          $UsersTable,
+                          UserActionRow,
+                          $UserActionsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$UsersTableReferences
+                              ._userActionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$UsersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).userActionsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'user_id',
+                          typedResults: items,
+                        ),
                       if (phonesRefs)
                         await $_getPrefetchedDataByColumns<
                           User,
@@ -8417,6 +8864,7 @@ typedef $$UsersTableProcessedTableManager =
         bool dayClosingsRefs,
         bool stockMovementsRefs,
         bool repairEventsRefs,
+        bool userActionsRefs,
         bool phonesRefs,
       })
     >;
@@ -15345,6 +15793,317 @@ typedef $$RepairEventsTableProcessedTableManager =
       RepairEventRow,
       PrefetchHooks Function({bool repairId, bool userId})
     >;
+typedef $$UserActionsTableCreateCompanionBuilder =
+    UserActionsCompanion Function({
+      Value<int> id,
+      required String userId,
+      required int at,
+      required UserAction action,
+      required String subject,
+    });
+typedef $$UserActionsTableUpdateCompanionBuilder =
+    UserActionsCompanion Function({
+      Value<int> id,
+      Value<String> userId,
+      Value<int> at,
+      Value<UserAction> action,
+      Value<String> subject,
+    });
+
+final class $$UserActionsTableReferences
+    extends
+        BaseReferences<_$FonkhanaDatabase, $UserActionsTable, UserActionRow> {
+  $$UserActionsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $UsersTable _userIdTable(_$FonkhanaDatabase db) =>
+      db.users.createAlias('user_actions__user_id__users__id');
+
+  $$UsersTableProcessedTableManager get userId {
+    final $_column = $_itemColumn<String>('user_id')!;
+
+    final manager = $$UsersTableTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_userIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$UserActionsTableFilterComposer
+    extends Composer<_$FonkhanaDatabase, $UserActionsTable> {
+  $$UserActionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<UserAction, UserAction, String> get action =>
+      $composableBuilder(
+        column: $table.action,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get subject => $composableBuilder(
+    column: $table.subject,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$UsersTableFilterComposer get userId {
+    final $$UsersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$UserActionsTableOrderingComposer
+    extends Composer<_$FonkhanaDatabase, $UserActionsTable> {
+  $$UserActionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get action => $composableBuilder(
+    column: $table.action,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get subject => $composableBuilder(
+    column: $table.subject,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$UsersTableOrderingComposer get userId {
+    final $$UsersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$UserActionsTableAnnotationComposer
+    extends Composer<_$FonkhanaDatabase, $UserActionsTable> {
+  $$UserActionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get at =>
+      $composableBuilder(column: $table.at, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<UserAction, String> get action =>
+      $composableBuilder(column: $table.action, builder: (column) => column);
+
+  GeneratedColumn<String> get subject =>
+      $composableBuilder(column: $table.subject, builder: (column) => column);
+
+  $$UsersTableAnnotationComposer get userId {
+    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$UserActionsTableTableManager
+    extends
+        RootTableManager<
+          _$FonkhanaDatabase,
+          $UserActionsTable,
+          UserActionRow,
+          $$UserActionsTableFilterComposer,
+          $$UserActionsTableOrderingComposer,
+          $$UserActionsTableAnnotationComposer,
+          $$UserActionsTableCreateCompanionBuilder,
+          $$UserActionsTableUpdateCompanionBuilder,
+          (UserActionRow, $$UserActionsTableReferences),
+          UserActionRow,
+          PrefetchHooks Function({bool userId})
+        > {
+  $$UserActionsTableTableManager(_$FonkhanaDatabase db, $UserActionsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$UserActionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$UserActionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$UserActionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> userId = const Value.absent(),
+                Value<int> at = const Value.absent(),
+                Value<UserAction> action = const Value.absent(),
+                Value<String> subject = const Value.absent(),
+              }) => UserActionsCompanion(
+                id: id,
+                userId: userId,
+                at: at,
+                action: action,
+                subject: subject,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String userId,
+                required int at,
+                required UserAction action,
+                required String subject,
+              }) => UserActionsCompanion.insert(
+                id: id,
+                userId: userId,
+                at: at,
+                action: action,
+                subject: subject,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$UserActionsTable, UserActionRow>(table),
+                  $$UserActionsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({userId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (userId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.userId,
+                        referencedTable: $$UserActionsTableReferences
+                            ._userIdTable(db),
+                        referencedColumn: $$UserActionsTableReferences
+                            ._userIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$UserActionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$FonkhanaDatabase,
+      $UserActionsTable,
+      UserActionRow,
+      $$UserActionsTableFilterComposer,
+      $$UserActionsTableOrderingComposer,
+      $$UserActionsTableAnnotationComposer,
+      $$UserActionsTableCreateCompanionBuilder,
+      $$UserActionsTableUpdateCompanionBuilder,
+      (UserActionRow, $$UserActionsTableReferences),
+      UserActionRow,
+      PrefetchHooks Function({bool userId})
+    >;
 typedef $$SettingsTableCreateCompanionBuilder = SettingsCompanion Function({
   required String name,
   required String value,
@@ -16073,6 +16832,8 @@ class $FonkhanaDatabaseManager {
       $$RepairPaymentsTableTableManager(_db, _db.repairPayments);
   $$RepairEventsTableTableManager get repairEvents =>
       $$RepairEventsTableTableManager(_db, _db.repairEvents);
+  $$UserActionsTableTableManager get userActions =>
+      $$UserActionsTableTableManager(_db, _db.userActions);
   $$SettingsTableTableManager get settings =>
       $$SettingsTableTableManager(_db, _db.settings);
   $$PhonesTableTableManager get phones =>

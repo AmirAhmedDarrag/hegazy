@@ -310,7 +310,7 @@ void main() {
     expect(keeper.backedUpAt, now);
   });
 
-  test('a day has one copy, thirty are kept, and one comes back', () async {
+  test('the backup is one file, always brought up to date', () async {
     await keeper.connect(browser: google.browser);
     await keeper.sendNow();
     for (var i = 0; i < 32; i++) {
@@ -320,8 +320,7 @@ void main() {
       expect(keeper.problem, isNull);
     }
     final all = await keeper.backups();
-    expect(all, hasLength(30));
-    expect({for (final f in all) f.name}, hasLength(30));
+    expect(all, hasLength(1));
     await expectLater(
       keeper.bring(all.first.id, code: 'ABCD'),
       drive(DriveProblem.wrongCode),
@@ -393,66 +392,72 @@ void main() {
     expect(keeper.isConnected, isFalse);
   });
 
-  test('another computer does not write over the day of a lost one', () async {
-    await keeper.connect(browser: google.browser);
-    await keeper.sendNow();
-    final code = keeper.recoveryCode!;
-    final old = (await keeper.backups()).single;
-    // The new computer: another admin first, then the same account.
-    final other = await Directory('${folder.path}/other').create();
-    final file = File('${other.path}/fonkhana.db');
-    final fresh = FonkhanaDatabase.open(file);
-    await UserBook(
-      fresh,
-      hasher: const PasswordHasher(memoryKiB: 8, iterations: 1),
-    ).createAdmin(username: 'new', name: 'x', password: 'secret-1');
-    final second = DriveKeeper(
-      File('${other.path}/drive.json'),
-      client: google.client(),
-      every: const Duration(hours: 1),
-      clock: () => now,
-    );
-    addTearDown(() async {
-      await second.close();
-      await fresh.close();
-    });
-    await second.start(BackupBook(fresh, file), PhoneBook(fresh));
-    await second.connect(browser: google.browser);
-    await second.sendNow();
-    expect(await second.backups(), hasLength(2));
-    final back = await second.bring(old.id, code: code);
-    expect(await back.length(), greaterThan(0));
-    // Its own is still one a day.
-    now = now.add(const Duration(hours: 4));
-    await ShopBook(fresh).save(
-      const ShopSettings(name: 'x'),
-      by: (await fresh.select(fresh.users).get()).single.id,
-    );
-    await second.sendNow();
-    expect(await second.backups(), hasLength(2));
-  });
-
-  test('a refused link leaves one file, and the day is still kept', () async {
-    google.noSharing = true;
-    await keeper.connect(browser: google.browser);
-    await pair();
-    for (var i = 0; i < 3; i++) {
-      await Ledger(db, userId: admin).cashIn(100, note: 'x');
-      now = now.add(const Duration(days: 1));
+  test(
+    'another computer does not write over the backup of a lost one',
+    () async {
+      await keeper.connect(browser: google.browser);
       await keeper.sendNow();
-    }
-    expect(keeper.problem, isNotNull);
-    expect(keeper.remote, isNull);
-    expect(await keeper.backups(), hasLength(greaterThanOrEqualTo(3)));
-    expect(
-      google.files.values.where((f) => f['name'] == 'fonkhana-watch.fnk'),
-      hasLength(1),
-    );
-    google.noSharing = false;
-    await keeper.sendNow();
-    expect(keeper.problem, isNull);
-    expect(keeper.remote, isNotNull);
-  });
+      final code = keeper.recoveryCode!;
+      final old = (await keeper.backups()).single;
+      // The new computer: another admin first, then the same account.
+      final other = await Directory('${folder.path}/other').create();
+      final file = File('${other.path}/fonkhana.db');
+      final fresh = FonkhanaDatabase.open(file);
+      await UserBook(
+        fresh,
+        hasher: const PasswordHasher(memoryKiB: 8, iterations: 1),
+      ).createAdmin(username: 'new', name: 'x', password: 'secret-1');
+      final second = DriveKeeper(
+        File('${other.path}/drive.json'),
+        client: google.client(),
+        every: const Duration(hours: 1),
+        clock: () => now,
+      );
+      addTearDown(() async {
+        await second.close();
+        await fresh.close();
+      });
+      await second.start(BackupBook(fresh, file), PhoneBook(fresh));
+      await second.connect(browser: google.browser);
+      await second.sendNow();
+      expect(await second.backups(), hasLength(2));
+      final back = await second.bring(old.id, code: code);
+      expect(await back.length(), greaterThan(0));
+      // Its own is still one.
+      now = now.add(const Duration(hours: 4));
+      await ShopBook(fresh).save(
+        const ShopSettings(name: 'x'),
+        by: (await fresh.select(fresh.users).get()).single.id,
+      );
+      await second.sendNow();
+      expect(await second.backups(), hasLength(2));
+    },
+  );
+
+  test(
+    'a refused link leaves one file, and the backup is still kept',
+    () async {
+      google.noSharing = true;
+      await keeper.connect(browser: google.browser);
+      await pair();
+      for (var i = 0; i < 3; i++) {
+        await Ledger(db, userId: admin).cashIn(100, note: 'x');
+        now = now.add(const Duration(days: 1));
+        await keeper.sendNow();
+      }
+      expect(keeper.problem, isNotNull);
+      expect(keeper.remote, isNull);
+      expect(await keeper.backups(), hasLength(1));
+      expect(
+        google.files.values.where((f) => f['name'] == 'fonkhana-watch.fnk'),
+        hasLength(1),
+      );
+      google.noSharing = false;
+      await keeper.sendNow();
+      expect(keeper.problem, isNull);
+      expect(keeper.remote, isNotNull);
+    },
+  );
 
   test('a phone coming by sends nothing again', () async {
     await keeper.connect(browser: google.browser);

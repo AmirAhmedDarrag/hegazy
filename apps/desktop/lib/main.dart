@@ -78,6 +78,7 @@ class _FonkhanaAppState extends State<FonkhanaApp> {
       File(p.join(file.parent.path, 'phones.json')),
       isOpen: () => widget.licensing?.status.isOpen ?? true,
       remote: () => _drive?.remote,
+      onSend: () => unawaited(_drive?.sendNow()),
     ),
   };
   late final DriveKeeper? _drive = switch (widget.file) {

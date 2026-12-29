@@ -24,17 +24,25 @@ enum MarkStyle {
 /// The mark: the door of a house with a phone in it. The same drawing as
 /// brand/fonkhana.svg.
 class FonkhanaMark extends StatelessWidget {
-  const FonkhanaMark({super.key, this.size = 48, this.style = MarkStyle.shop});
+  const FonkhanaMark({
+    super.key,
+    this.size = 48,
+    this.style = MarkStyle.shop,
+    this.color,
+  });
 
   final double size;
   final MarkStyle style;
+
+  /// The ground, when it is not the style's own: the colour the shop chose.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => Semantics(
     label: 'فون خانة',
     child: CustomPaint(
       size: Size.square(size),
-      painter: FonkhanaMarkPainter(style),
+      painter: FonkhanaMarkPainter(style, color: color),
     ),
   );
 }
@@ -44,6 +52,7 @@ class FonkhanaMarkPainter extends CustomPainter {
     this.style, {
     this.corner = 116,
     this.ground = true,
+    this.color,
   });
 
   final MarkStyle style;
@@ -52,6 +61,9 @@ class FonkhanaMarkPainter extends CustomPainter {
   /// icons themselves need 0.
   final double corner;
   final bool ground;
+  final Color? color;
+
+  Color get _ground => color ?? style.ground;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -59,7 +71,7 @@ class FonkhanaMarkPainter extends CustomPainter {
     if (ground) {
       canvas.drawRRect(
         RRect.fromLTRBR(0, 0, 512, 512, Radius.circular(corner)),
-        Paint()..color = style.ground,
+        Paint()..color = _ground,
       );
     }
     final line = Paint()
@@ -87,7 +99,7 @@ class FonkhanaMarkPainter extends CustomPainter {
         const Offset(232, 400),
         const Offset(280, 400),
         line
-          ..color = style.ground
+          ..color = _ground
           ..strokeWidth = 18,
       );
     if (style != MarkStyle.shop) _badge(canvas);
@@ -101,7 +113,7 @@ class FonkhanaMarkPainter extends CustomPainter {
         centre,
         98,
         Paint()
-          ..color = style.ground
+          ..color = _ground
           ..blendMode = ground ? BlendMode.srcOver : BlendMode.clear,
       )
       ..drawCircle(
@@ -175,5 +187,8 @@ class FonkhanaMarkPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(FonkhanaMarkPainter old) =>
-      style != old.style || corner != old.corner || ground != old.ground;
+      style != old.style ||
+      color != old.color ||
+      corner != old.corner ||
+      ground != old.ground;
 }

@@ -7,7 +7,7 @@ import 'package:fonkhana_link/server.dart';
 
 /// Keeps the program reachable by the shop's phones while it is open.
 class PhoneHost extends ChangeNotifier {
-  PhoneHost(this._kept, {required this.isOpen, this.remote});
+  PhoneHost(this._kept, {required this.isOpen, this.remote, this.onSend});
 
   /// The computer's certificate, and where phones last found it.
   final File _kept;
@@ -15,6 +15,9 @@ class PhoneHost extends ChangeNotifier {
 
   /// Where the owner's phone finds the shop from outside.
   final Map<String, Object?>? Function()? remote;
+
+  /// A phone asked that what is new goes to the owner now.
+  final void Function()? onSend;
 
   PhoneServer? _server;
   Future<void> _work = Future.value();
@@ -41,6 +44,7 @@ class PhoneHost extends ChangeNotifier {
         certificate: certificate,
         isOpen: isOpen,
         remote: remote,
+        onSend: onSend,
       );
       await server.start();
       // Another program may hold it today; tomorrow it is asked for again.

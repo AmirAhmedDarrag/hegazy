@@ -191,7 +191,12 @@ class _Welcome extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Center(child: FonkhanaMark(size: 72)),
+              Center(
+                child: FonkhanaMark(
+                  size: 72,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+              ),
               const SizedBox(height: 16),
               Text(
                 title,

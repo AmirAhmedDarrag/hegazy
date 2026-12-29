@@ -1,8 +1,10 @@
 export 'src/access.dart';
 export 'src/accounts.dart';
+export 'src/activity.dart';
 export 'src/backup.dart';
 export 'src/database.dart' hide $AccountsTable, $CustomersTable;
 export 'src/days.dart';
+export 'src/import.dart';
 export 'src/kinds.dart';
 export 'src/ledger.dart';
 export 'src/money.dart';

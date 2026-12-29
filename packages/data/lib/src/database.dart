@@ -279,6 +279,19 @@ class RepairEvents extends Table {
   IntColumn get cost => integer().nullable()();
 }
 
+/// What each user did beside money and goods, for the report on them.
+@TableIndex(name: 'user_actions_by_user', columns: {#userId, #at})
+@DataClassName('UserActionRow')
+class UserActions extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get userId => text().references(Users, #id)();
+  IntColumn get at => integer()();
+  TextColumn get action => textEnum<UserAction>()();
+
+  /// The name of what it was done to, as it was then.
+  TextColumn get subject => text()();
+}
+
 /// What the admin set, by name.
 class Settings extends Table {
   TextColumn get name => text()();
@@ -346,6 +359,7 @@ class PhoneRequests extends Table {
     Repairs,
     RepairPayments,
     RepairEvents,
+    UserActions,
     Settings,
     Phones,
     PhoneRequests,
@@ -383,6 +397,37 @@ class FonkhanaDatabase extends _$FonkhanaDatabase {
       "SELECT '${names.join(',')}'",
       readsFrom: tables,
     ).watch();
+  }
+
+  /// Remembers that [userId] did [action] to [subject]. The same again at once,
+  /// as when permissions are ticked one by one, is one.
+  Future<void> note(
+    String userId,
+    UserAction action,
+    String subject, {
+    DateTime? at,
+  }) async {
+    final now = (at ?? DateTime.now()).millisecondsSinceEpoch;
+    final last =
+        await (select(userActions)
+              ..where((a) => a.userId.equals(userId))
+              ..orderBy([(a) => OrderingTerm.desc(a.id)])
+              ..limit(1))
+            .getSingleOrNull();
+    if (last != null &&
+        last.action == action &&
+        last.subject == subject &&
+        now - last.at < const Duration(minutes: 5).inMilliseconds) {
+      return;
+    }
+    await into(userActions).insert(
+      UserActionsCompanion.insert(
+        userId: userId,
+        at: now,
+        action: action,
+        subject: subject,
+      ),
+    );
   }
 
   var _written = 0;
@@ -478,6 +523,8 @@ class FonkhanaDatabase extends _$FonkhanaDatabase {
         if (from >= 2) await m.addColumn(accounts, accounts.deleted);
         if (from >= 3) await m.addColumn(products, products.deleted);
         if (from >= 5) await m.addColumn(repairs, repairs.deleted);
+        await m.createTable(userActions);
+        await m.createIndex(userActionsByUser);
       }
     },
     onCreate: (m) async {

@@ -23,7 +23,6 @@ class _Kept {
       shared = json['shared'] as bool? ?? json['watchId'] != null,
       renewing = json['renewing'] as bool? ?? false,
       backupId = json['backupId'] as String?,
-      backupName = json['backupName'] as String?,
       watched = _time(json['watched']),
       backedUp = _time(json['backedUp']),
       doomed = [for (final d in json['doomed'] as List? ?? []) d as String];
@@ -39,9 +38,9 @@ class _Kept {
   /// A phone was cancelled, and what it knows still has to be changed.
   bool renewing;
 
-  /// The day's copy this computer made. One that another computer made is never
+  /// The backup of this computer. One that another computer made is never
   /// written over.
-  String? backupId, backupName;
+  String? backupId;
   String email;
   DateTime? watched, backedUp;
 
@@ -58,7 +57,6 @@ class _Kept {
     'shared': shared,
     'renewing': renewing,
     'backupId': backupId,
-    'backupName': backupName,
     'watched': watched?.millisecondsSinceEpoch,
     'backedUp': backedUp?.millisecondsSinceEpoch,
     'doomed': doomed,
@@ -66,14 +64,14 @@ class _Kept {
 }
 
 /// Keeps two things in the shop's Google Drive while the program is open: a
-/// sealed copy for the owner's phone, and one a day in case the computer is
-/// lost.
+/// sealed copy for the owner's phone, and a backup in case the computer is
+/// lost. Each is one file, always brought up to date.
 class DriveKeeper {
   DriveKeeper(
     this._file, {
     required this.client,
     this.onRemote,
-    this.every = const Duration(minutes: 5),
+    this.every = const Duration(minutes: 2),
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
 
@@ -89,8 +87,8 @@ class DriveKeeper {
 
   static const _watch = 'watch', _backup = 'backup';
 
-  /// The day's copy is made again after this long, so an evening is not lost.
-  static const backupEvery = Duration(hours: 3);
+  /// The backup is brought up to date after this long, once something changed.
+  static const backupEvery = Duration(minutes: 30);
 
   final _changes = StreamController<void>.broadcast();
   _Kept _kept = _Kept.fromJson(const {});
@@ -223,7 +221,6 @@ class DriveKeeper {
           ..watched = null
           ..backedUp = null
           ..backupId = null
-          ..backupName = null
           ..doomed.clear();
       }
       _drive?.close();
@@ -240,7 +237,7 @@ class DriveKeeper {
     unawaited(sendNow());
   }
 
-  /// The daily copies stay in the account; the watching file does not.
+  /// The backup stays in the account; the watching file does not.
   Future<void> disconnect() => _then(() async {
     final drive = _drive;
     try {
@@ -324,9 +321,7 @@ class DriveKeeper {
     await step(() async {
       final last = _kept.backedUp;
       if (changes == _backupSeen ||
-          last != null &&
-              last.day == now.day &&
-              now.difference(last).abs() < backupEvery) {
+          last != null && now.difference(last).abs() < backupEvery) {
         return;
       }
       await _sendBackup(drive, book, now);
@@ -411,38 +406,33 @@ class DriveKeeper {
     BackupBook book,
     DateTime now,
   ) async {
-    String two(int n) => '$n'.padLeft(2, '0');
-    final name = 'fonkhana-${now.year}-${two(now.month)}-${two(now.day)}.fnk';
-    final all = await drive.all(_backup);
-    // Another computer may have made one today, with another code on paper.
-    final mine =
-        _kept.backupName == name && all.any((f) => f.id == _kept.backupId)
-        ? _kept.backupId
-        : null;
-    final sent = await _sealed(
+    // One file, always brought up to date. Another computer's stays as it is:
+    // it may open with another code.
+    Future<DriveFile> put(String? id) => _sealed(
       book,
       forWatching: false,
       key: RecoveryCode.keyOf(_kept.code!)!,
       at: now,
-      use: (sealed) => drive.put(sealed, id: mine, name: name, kind: _backup),
+      use: (sealed) =>
+          drive.put(sealed, id: id, name: 'fonkhana-backup.fnk', kind: _backup),
     );
+    final before = _kept.backupId;
+    DriveFile sent;
+    try {
+      sent = await put(before);
+    } on DriveFileGone {
+      if (before == null) rethrow;
+      sent = await put(null);
+    }
     _kept
       ..backedUp = now
-      ..backupId = sent.id
-      ..backupName = name;
+      ..backupId = sent.id;
     await _save();
-    final older = [
-      for (final f in all)
-        if (f.id != sent.id) f,
-    ];
-    for (final old in older.skip(BackupBook.daysKept - 1)) {
-      await drive.remove(old.id);
-    }
   }
 
   /// Taking one back ----------------------------------------------------------
 
-  /// The daily copies in the account, newest first.
+  /// The backups in the account, one for each computer, newest first.
   Future<List<DriveFile>> backups() {
     final drive = _drive;
     if (drive == null) throw const DriveException(DriveProblem.signedOut);

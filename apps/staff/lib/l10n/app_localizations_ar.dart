@@ -1084,6 +1084,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signInUsername => 'اسم المستخدم';
 
   @override
+  String get sendAsk => 'ابعت البيانات';
+
+  @override
+  String get sendBusy => 'بيتأكد من الكمبيوتر…';
+
+  @override
+  String sendDone(int count, String time) {
+    return 'كل حاجة وصلت للكمبيوتر. مسجّل لك النهاردة: $count، وآخرها الساعة $time';
+  }
+
+  @override
+  String get sendHint =>
+      'اللي بتسجّله بيروح للكمبيوتر في ساعتها. اضغط لو عايز تتأكد';
+
+  @override
+  String get sendNone =>
+      'الموبايل موصول بالكمبيوتر، ومفيش حاجة مسجّلة لك النهاردة';
+
+  @override
   String get signOut => 'خروج';
 
   @override

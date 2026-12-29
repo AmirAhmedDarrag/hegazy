@@ -283,7 +283,7 @@ class _ShopName extends StatelessWidget {
             ),
           )
         else
-          const FonkhanaMark(size: 48),
+          FonkhanaMark(size: 48, color: Theme.of(context).colorScheme.primary),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

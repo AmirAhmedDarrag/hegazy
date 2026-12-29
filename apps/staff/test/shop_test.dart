@@ -68,6 +68,8 @@ void main() {
   ) async {
     await start(tester, before: _fill);
     await enter(tester);
+    await press(tester, find.text('ابعت البيانات'));
+    await until(tester, find.textContaining('مفيش حاجة مسجّلة لك'));
     await picture(tester, 'home');
 
     // A sale of an accessory and of one of two devices.
@@ -155,6 +157,11 @@ void main() {
     await until(tester, find.textContaining('افتحها تاني'));
     await back(tester);
     await back(tester);
+
+    // Two sales, a transfer, goods and two repairs: four steps and a payment.
+    await press(tester, find.text('ابعت البيانات'));
+    await until(tester, find.textContaining('كل حاجة وصلت للكمبيوتر'));
+    await picture(tester, 'home_sent');
 
     // The rest only opens.
     for (final (name, title) in [

@@ -1094,6 +1094,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signInUsername => 'Username';
 
   @override
+  String get sendAsk => 'Send my data';
+
+  @override
+  String get sendBusy => 'Checking with the computer…';
+
+  @override
+  String sendDone(int count, String time) {
+    return 'Everything reached the computer. Recorded by you today: $count, the last at $time';
+  }
+
+  @override
+  String get sendHint =>
+      'What you record goes to the computer at once. Tap to be sure';
+
+  @override
+  String get sendNone =>
+      'The phone is connected to the computer, and nothing of yours is recorded today';
+
+  @override
   String get signOut => 'Sign out';
 
   @override

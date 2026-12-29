@@ -1991,6 +1991,36 @@ abstract class AppLocalizations {
   /// **'اسم المستخدم'**
   String get signInUsername;
 
+  /// No description provided for @sendAsk.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعت البيانات'**
+  String get sendAsk;
+
+  /// No description provided for @sendBusy.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيتأكد من الكمبيوتر…'**
+  String get sendBusy;
+
+  /// No description provided for @sendDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل حاجة وصلت للكمبيوتر. مسجّل لك النهاردة: {count}، وآخرها الساعة {time}'**
+  String sendDone(int count, String time);
+
+  /// No description provided for @sendHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي بتسجّله بيروح للكمبيوتر في ساعتها. اضغط لو عايز تتأكد'**
+  String get sendHint;
+
+  /// No description provided for @sendNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموبايل موصول بالكمبيوتر، ومفيش حاجة مسجّلة لك النهاردة'**
+  String get sendNone;
+
   /// No description provided for @signOut.
   ///
   /// In ar, this message translates to:

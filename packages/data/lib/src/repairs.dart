@@ -179,6 +179,12 @@ class RepairBook {
         if (clean.cost != repair.details.cost) {
           await _step(id, RepairEvent.costChanged, clean.cost);
         }
+        await _db.note(
+          userId,
+          UserAction.repairEdited,
+          '${repair.number}: ${clean.device} · ${clean.customer}',
+          at: _clock(),
+        );
       });
 
   Future<void> setReady(String id, {required bool ready}) =>
@@ -261,6 +267,13 @@ class RepairBook {
     await _users.require(userId, Permission.repairsRecord);
     await _users.require(userId, Permission.cancel);
     await reopen(id);
+    final gone = await _one(id);
+    await _db.note(
+      userId,
+      UserAction.repairDeleted,
+      '${gone.number}: ${gone.details.device} · ${gone.details.customer}',
+      at: _clock(),
+    );
     final standing = await _db
         .customSelect(
           'SELECT p.operation_id AS id FROM repair_payments p '
