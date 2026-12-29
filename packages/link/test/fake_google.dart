@@ -48,8 +48,13 @@ class FakeGoogle {
 
   Future<void> _answer(HttpRequest request) async {
     final body = <int>[];
-    await for (final some in request) {
-      body.addAll(some);
+    try {
+      await for (final some in request) {
+        body.addAll(some);
+      }
+    } on HttpException {
+      // The program was closed while it was asking.
+      return;
     }
     final response = request.response;
     if (down) {
