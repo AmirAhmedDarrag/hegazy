@@ -65,3 +65,4 @@ keystore.properties
 
 # The licence signing key and its password. Only on this computer and the phone.
 /private/
+.firebase/
