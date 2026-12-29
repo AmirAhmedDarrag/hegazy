@@ -200,7 +200,11 @@ class _ShellState extends State<Shell> {
     Section.wallets => _money(const {AccountKind.line, AccountKind.instapay}),
     Section.machines => _money(const {AccountKind.machine}),
     Section.agents => _money(const {AccountKind.agent}),
-    Section.credit => CreditPage(user: widget.user, ledger: _ledger),
+    Section.credit => CreditPage(
+      user: widget.user,
+      ledger: _ledger,
+      book: _book,
+    ),
     Section.cash => _money(const {AccountKind.drawer}),
     Section.sales => SalesPage(
       user: widget.user,
@@ -285,7 +289,7 @@ class _ShopName extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                named ? shop.name : 'فونخانة',
+                named ? shop.name : 'فون خانة',
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: (named ? type.titleMedium : type.headlineSmall)
@@ -296,7 +300,7 @@ class _ShopName extends StatelessWidget {
               ),
               if (named)
                 Text(
-                  'فونخانة',
+                  'فون خانة',
                   style: type.bodySmall?.copyWith(color: Colors.white70),
                 ),
             ],

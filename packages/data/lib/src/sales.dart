@@ -33,9 +33,14 @@ class SoldItem {
     required this.quantity,
     required this.returned,
     required this.price,
+    this.productId,
+    this.pieceId,
   });
 
   final int id;
+
+  /// What it is in stock. A phone is not told.
+  final String? productId, pieceId;
   final String name;
   final String? serial;
   final int quantity, returned, price;
@@ -160,6 +165,29 @@ class SaleBook {
         }
       },
     );
+  });
+
+  /// Undoes a sale with every return of it: the goods and the money go back as
+  /// they were. The invoice stays in the list as cancelled.
+  Future<void> cancel(String saleId) => _db.transaction(() async {
+    final sale = (await _load('s.id = ?1', [Variable(saleId)])).firstOrNull;
+    if (sale == null) throw const MoneyException(MoneyProblem.notFound);
+    for (final r in sale.returns.reversed) {
+      if (!r.cancelled) await _ledger.cancel(r.id);
+    }
+    await _ledger.cancel(saleId);
+  });
+
+  /// Corrects a sale: cancels it and sells [lines] in its place, under a new
+  /// number. Refused while goods of it are returned, and then nothing changes.
+  Future<String> replace(
+    String saleId,
+    List<SaleLine> lines, {
+    String accountId = FonkhanaDatabase.drawerId,
+    String? customerId,
+  }) => _db.transaction(() async {
+    await _ledger.cancel(saleId);
+    return sell(lines, accountId: accountId, customerId: customerId);
   });
 
   /// Takes goods of a sale back at the price they were sold for: [quantities]
@@ -383,6 +411,8 @@ OR ?3 AND (instr(ifnull(c.name, ''), ?4) OR instr(ifnull(c.phone, ''), ?1))''',
                   quantity: i.read('quantity'),
                   returned: i.read('returned'),
                   price: i.read('price'),
+                  productId: i.read('product_id'),
+                  pieceId: i.read('piece_id'),
                 ),
           ],
           returns: [

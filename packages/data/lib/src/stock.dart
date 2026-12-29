@@ -265,6 +265,39 @@ class StockBook {
         );
       });
 
+  /// Takes an item away, with what is left of it. Sales of it keep its name,
+  /// and its barcode is free for another. Money paid for the goods stays paid.
+  Future<void> delete(String id) => _db.transaction(() async {
+    await _users.require(userId, Permission.productsRecord);
+    await _users.require(userId, Permission.cancel);
+    final product = await _product(id);
+    final moved =
+        await (_db.select(_db.stockMovements)
+              ..where((m) => m.productId.equals(id))
+              ..limit(1))
+            .get();
+    if (moved.isEmpty) {
+      await (_db.delete(_db.products)..where((p) => p.id.equals(id))).go();
+      return;
+    }
+    const why = 'الصنف اتمسح';
+    if (product.section == ProductSection.device) {
+      for (final piece in (await details(id)).pieces) {
+        await _move(id, -1, StockReason.correction, piece: piece.id, note: why);
+      }
+    } else if (await _quantity(_db, productId: id) case final left
+        when left != 0) {
+      await _move(id, -left, StockReason.correction, note: why);
+    }
+    await (_db.update(_db.products)..where((p) => p.id.equals(id))).write(
+      const ProductsCompanion(
+        active: Value(false),
+        deleted: Value(true),
+        barcode: Value(null),
+      ),
+    );
+  });
+
   /// A barcode nothing has, for goods that came without one: an EAN-13 in the
   /// range kept for use inside a shop.
   Future<String> newBarcode() async {
@@ -480,7 +513,7 @@ class StockBook {
       await _free(db, piece.serial);
     }
     await (db.update(db.products)..where((p) => p.id.equals(productId))).write(
-      const ProductsCompanion(active: Value(true)),
+      const ProductsCompanion(active: Value(true), deleted: Value(false)),
     );
   }
 
@@ -549,7 +582,7 @@ class StockBook {
     await _mayLook();
     return _items(
       '''
-p.active = ?1 AND (?2 IS NULL OR p.section = ?2) AND (?3 IS NULL OR p.used = ?3)
+NOT p.deleted AND p.active = ?1 AND (?2 IS NULL OR p.section = ?2) AND (?3 IS NULL OR p.used = ?3)
 AND (?4 = '' OR instr(lower(p.name), ?4) OR (?5 <> '' AND (
   instr(ifnull(p.barcode, ''), ?5) OR EXISTS (
     SELECT 1 FROM product_pieces x WHERE x.product_id = p.id
@@ -585,7 +618,9 @@ AND (?4 = '' OR instr(lower(p.name), ?4) OR (?5 <> '' AND (
 
   Future<StockDetails> details(String id) async {
     await _mayLook();
-    final item = (await _items('p.id = ?1', [Variable(id)])).firstOrNull;
+    final item = (await _items('NOT p.deleted AND p.id = ?1', [
+      Variable(id),
+    ])).firstOrNull;
     if (item == null) throw const StockException(StockProblem.notFound);
     final sees = (await _users.current(userId)).can(Permission.costsView);
     final pieces = await _db
@@ -714,7 +749,7 @@ AND (?4 = '' OR instr(lower(p.name), ?4) OR (?5 <> '' AND (
   Future<Product> _product(String id) async =>
       await (_db.select(
         _db.products,
-      )..where((p) => p.id.equals(id))).getSingleOrNull() ??
+      )..where((p) => p.id.equals(id) & p.deleted.not())).getSingleOrNull() ??
       (throw const StockException(StockProblem.notFound));
 
   Future<ProductPiece> _pieceInStock(String id) async {
@@ -786,7 +821,7 @@ AND (?4 = '' OR instr(lower(p.name), ?4) OR (?5 <> '' AND (
     final same = await _db
         .customSelect(
           'SELECT 1 FROM products WHERE lower(name) = lower(?1) '
-          'AND section = ?2 AND NOT used AND id <> ?3',
+          'AND section = ?2 AND NOT used AND NOT deleted AND id <> ?3',
           variables: [
             Variable(name),
             Variable(section.name),

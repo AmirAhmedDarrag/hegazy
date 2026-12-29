@@ -217,6 +217,8 @@ void main() {
       'DROP INDEX operations_by_time',
       'ALTER TABLE stock_movements DROP COLUMN cost',
       'ALTER TABLE stock_movements DROP COLUMN cost_before',
+      for (final t in ['users', 'accounts', 'customers', 'products', 'repairs'])
+        'ALTER TABLE $t DROP COLUMN deleted',
     ]) {
       await now.customStatement(since);
     }

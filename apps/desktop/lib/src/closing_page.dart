@@ -3,6 +3,7 @@ import 'package:fonkhana_design/fonkhana_design.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'day_picker.dart';
+import 'form_dialog.dart';
 import 'money_page.dart';
 import 'words.dart';
 
@@ -324,7 +325,7 @@ class _Confirm extends StatelessWidget {
         if (!counted.containsKey(l.accountId)) l.name,
     ];
     return AlertDialog(
-      title: const Text('قفل اليوم؟'),
+      title: const DialogTitle('قفل اليوم؟'),
       scrollable: true,
       content: SizedBox(
         width: 420,

@@ -43,6 +43,8 @@ Json accountToJson(Account a) => {
 };
 
 Account accountFromJson(Json j) => Account(
+  // A phone is sent only what was not.
+  deleted: false,
   id: j['id']! as String,
   kind: AccountKind.values.byName(j['kind']! as String),
   name: j['name']! as String,

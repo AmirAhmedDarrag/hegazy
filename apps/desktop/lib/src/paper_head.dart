@@ -45,7 +45,7 @@ class PaperHead extends StatelessWidget {
       else if (shop.name.isEmpty)
         const FonkhanaMark(size: 52),
       Text(
-        shop.name.isEmpty ? 'فونخانة' : shop.name,
+        shop.name.isEmpty ? 'فون خانة' : shop.name,
         textAlign: TextAlign.center,
         style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
       ),

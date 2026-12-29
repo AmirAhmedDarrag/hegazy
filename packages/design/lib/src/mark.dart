@@ -31,7 +31,7 @@ class FonkhanaMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: 'فونخانة',
+    label: 'فون خانة',
     child: CustomPaint(
       size: Size.square(size),
       painter: FonkhanaMarkPainter(style),

@@ -11,6 +11,9 @@ enum MoneyProblem {
   /// Several customers have this name; one has to be chosen.
   customerUnclear,
   moreThanOwed,
+
+  /// It cannot be deleted while it holds money, or while they owe.
+  hasBalance,
   notFound,
   alreadyCancelled,
   cannotCancel,

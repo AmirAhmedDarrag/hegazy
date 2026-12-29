@@ -4,6 +4,7 @@ import 'package:fonkhana_data/fonkhana_data.dart';
 import 'package:fonkhana_design/fonkhana_design.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'form_dialog.dart';
 import 'money_page.dart';
 import 'words.dart';
 
@@ -44,6 +45,20 @@ class _AccountsPageState extends State<AccountsPage> {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(wordsFor(error))));
+    }
+  }
+
+  Future<void> _delete(Account a) async {
+    final sure = await confirm(
+      context,
+      title: 'مسح ${a.name}؟',
+      body:
+          'مش هيظهر تاني في البرنامج. العمليات القديمة هتفضل في الحركات '
+          'والتقارير باسمه.',
+      button: 'مسح الحساب',
+    );
+    if (sure && mounted) {
+      await attempt(context, () => widget.book.delete(a.id));
     }
   }
 
@@ -133,6 +148,15 @@ class _AccountsPageState extends State<AccountsPage> {
                         ? TextButton(
                             onPressed: () => _setActive(a),
                             child: Text(a.active ? 'قفل' : 'فتح'),
+                          )
+                        : null,
+                  ),
+                  SizedBox(
+                    width: 80,
+                    child: _isNamed(a.kind)
+                        ? TextButton(
+                            onPressed: () => _delete(a),
+                            child: const Text('مسح'),
                           )
                         : null,
                   ),
@@ -232,7 +256,7 @@ class _AccountDialogState extends State<_AccountDialog> {
       if (opening != widget.opening) {
         await widget.ledger.setOpening(_id!, opening);
       }
-      if (mounted) Navigator.pop(context);
+      if (mounted) closeDialog<void>(context);
     } catch (error) {
       if (mounted) {
         setState(() {
@@ -245,7 +269,7 @@ class _AccountDialogState extends State<_AccountDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: Text(switch (widget.account) {
+    title: DialogTitle(switch (widget.account) {
       final account? => 'تعديل ${account.name}',
       null => switch (widget.kind) {
         AccountKind.line => 'خط فودافون كاش جديد',

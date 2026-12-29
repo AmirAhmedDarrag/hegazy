@@ -44,6 +44,21 @@ class RecordedOperation {
   /// The accounts it moved, by name.
   final List<({String account, AccountKind kind, int amount})> entries;
 
+  /// Whether its amounts can be corrected here. The others are corrected where
+  /// they were made: a sale from its invoice, an opening from its account.
+  bool get isPlain => const {
+    OperationKind.walletIn,
+    OperationKind.walletOut,
+    OperationKind.machineService,
+    OperationKind.cardWithdrawal,
+    OperationKind.machineTopUp,
+    OperationKind.agentTopUp,
+    OperationKind.agentPayment,
+    OperationKind.creditCollection,
+    OperationKind.cashIn,
+    OperationKind.cashOut,
+  }.contains(kind);
+
   /// Whether [user] may cancel it. The ledger decides again when they do.
   bool canBeCancelledBy(SignedInUser user) {
     if (cancelled ||
@@ -290,7 +305,7 @@ class Ledger {
     final same = [
       for (final c in await (_db.select(
         _db.customers,
-      )..where((c) => c.name.equals(name))).get())
+      )..where((c) => c.name.equals(name) & c.deleted.not())).get())
         // Another number is another person.
         if (typed.isEmpty ||
             (c.phone ?? '').isEmpty ||
@@ -495,6 +510,76 @@ class Ledger {
         },
       );
 
+  /// Corrects the amounts or the note of an operation: cancels it and records
+  /// it again on the same accounts, now. [first] is what moved on the account,
+  /// and [second] what the customer paid or was given, for those that have both.
+  /// Both stay in the history, as with [cancel].
+  Future<String> correct(
+    String operationId, {
+    required int first,
+    int? second,
+    String? note,
+  }) => _db.transaction(() async {
+    final operation = await _operation(operationId);
+    if (operation == null) throw const MoneyException(MoneyProblem.notFound);
+    final entries = await _entriesOf(operationId);
+    // Checked before anything is written.
+    final again = switch (operation.kind) {
+      OperationKind.walletIn => () => walletIn(
+        entries.first.accountId,
+        received: first,
+        paidOut: second!,
+        note: note,
+      ),
+      OperationKind.walletOut => () => walletOut(
+        entries.first.accountId,
+        sent: first,
+        charged: second!,
+        customerId: entries.last.customerId,
+        note: note,
+      ),
+      OperationKind.machineService => () => machineService(
+        entries.first.accountId,
+        amount: first,
+        charged: second!,
+        customerId: entries.last.customerId,
+        note: note,
+      ),
+      OperationKind.cardWithdrawal => () => cardWithdrawal(
+        entries.first.accountId,
+        drawn: first,
+        paidOut: second!,
+        note: note,
+      ),
+      OperationKind.machineTopUp => () => machineTopUp(
+        entries.first.accountId,
+        first,
+        note: note,
+      ),
+      OperationKind.agentTopUp => () => agentTopUp(
+        entries.last.accountId,
+        entries.first.accountId,
+        first,
+        note: note,
+      ),
+      OperationKind.agentPayment => () => agentPayment(
+        entries.first.accountId,
+        first,
+        note: note,
+      ),
+      OperationKind.creditCollection => () => creditCollection(
+        entries.first.customerId!,
+        first,
+        note: note,
+      ),
+      OperationKind.cashIn => () => cashIn(first, note: note ?? ''),
+      OperationKind.cashOut => () => cashOut(first, note: note ?? ''),
+      _ => throw const MoneyException(MoneyProblem.cannotCancel),
+    };
+    await cancel(operationId);
+    return again();
+  });
+
   /// Balances -----------------------------------------------------------------
 
   Future<int> balance(String accountId) async {
@@ -544,7 +629,7 @@ class Ledger {
         .customSelect(
           'SELECT c.id, c.name, c.phone, ifnull(sum(e.amount), 0) AS owed '
           'FROM customers c LEFT JOIN money_entries e ON e.customer_id = c.id '
-          'GROUP BY c.id ORDER BY owed DESC, c.name',
+          'WHERE NOT c.deleted GROUP BY c.id ORDER BY owed DESC, c.name',
         )
         .get();
     return [
@@ -720,9 +805,30 @@ class Ledger {
             ),
           );
     }
+    await _bringBack(lines);
     await after?.call(operationId);
     return operationId;
   });
+
+  /// What was deleted and holds money again, after an old operation of it was
+  /// cancelled, is not left out of sight.
+  Future<void> _bringBack(List<_Entry> lines) async {
+    for (final l in lines) {
+      if ((await _find(l.account))!.deleted && await _balance(l.account) != 0) {
+        await (_db.update(_db.accounts)..where((a) => a.id.equals(l.account)))
+            .write(const AccountsCompanion(deleted: Value(false)));
+      }
+      if (l.customer case final id?) {
+        final customer = await (_db.select(
+          _db.customers,
+        )..where((c) => c.id.equals(id))).getSingle();
+        if (customer.deleted && await _owedBy(id) != 0) {
+          await (_db.update(_db.customers)..where((c) => c.id.equals(id)))
+              .write(const CustomersCompanion(deleted: Value(false)));
+        }
+      }
+    }
+  }
 
   _Entry _entry(String account, int amount) =>
       (account: account, amount: amount, customer: null);

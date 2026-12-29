@@ -87,6 +87,11 @@ class _RepairsPageState extends State<RepairsPage> {
     );
   }
 
+  void _deleted() => setState(() {
+    _chosen = null;
+    _repair = null;
+  });
+
   Future<void> _receive() async {
     final id = await showDialog<String>(
       context: context,
@@ -212,6 +217,7 @@ class _RepairsPageState extends State<RepairsPage> {
                         repair: snapshot.requireData,
                         user: widget.user,
                         repairs: widget.repairs,
+                        onDeleted: _deleted,
                       ),
                     );
                   },
@@ -268,8 +274,10 @@ class _Details extends StatelessWidget {
     required this.repair,
     required this.user,
     required this.repairs,
+    required this.onDeleted,
   });
 
+  final VoidCallback onDeleted;
   final Repair repair;
   final SignedInUser user;
   final RepairBook repairs;
@@ -283,6 +291,22 @@ class _Details extends StatelessWidget {
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(wordsFor(error))));
     }
+  }
+
+  Future<void> _delete(BuildContext context) async {
+    final sure = await confirm(
+      context,
+      title: 'مسح صيانة ${repair.number}؟',
+      body: [
+        if (repair.paid != 0)
+          'العميل دفع عليها ${formatPounds(repair.paid)}، وهيتلغوا وينقصوا من '
+              'الدرج.',
+        'الصيانة مش هتظهر تاني. امسحها لو اتسجلت غلط بس.',
+      ].join('\n\n'),
+      button: 'مسح الصيانة',
+    );
+    if (!sure || !context.mounted) return;
+    if (await attempt(context, () => repairs.delete(repair.id))) onDeleted();
   }
 
   @override
@@ -379,6 +403,11 @@ class _Details extends StatelessWidget {
                   OutlinedButton(
                     onPressed: () => _do(context, () => repairs.reopen(r.id)),
                     child: const Text('اتسجل غلط؟ افتحها تاني'),
+                  ),
+                if (records && user.can(Permission.cancel))
+                  OutlinedButton(
+                    onPressed: () => _delete(context),
+                    child: const Text('مسح الصيانة'),
                   ),
               ],
             ),

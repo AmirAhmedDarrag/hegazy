@@ -76,7 +76,7 @@ void main() {
     // The transfer was partly paid for, so it cannot simply vanish.
     await press(tester, find.widgetWithText(TextButton, 'إلغاء').last);
     await press(tester, find.widgetWithText(FilledButton, 'إلغاء العملية'));
-    expect(find.textContaining('ما ينفعش تتلغي'), findsOneWidget);
+    expect(find.textContaining('ما ينفعش تتعدّل أو تتلغي'), findsOneWidget);
     expect((await balances(tester))[credit], 715);
 
     await press(tester, find.text('الباقي كله: 715'));

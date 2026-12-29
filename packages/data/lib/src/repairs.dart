@@ -255,6 +255,31 @@ class RepairBook {
     await _become(repair, RepairStatus.received, RepairEvent.reopened);
   });
 
+  /// Takes a repair away, with every payment and refund of it that still
+  /// stands, as if the device had never come. Its number is not used again.
+  Future<void> delete(String id) => _db.transaction(() async {
+    await _users.require(userId, Permission.repairsRecord);
+    await _users.require(userId, Permission.cancel);
+    await reopen(id);
+    final standing = await _db
+        .customSelect(
+          'SELECT p.operation_id AS id FROM repair_payments p '
+          'JOIN money_operations o ON o.id = p.operation_id '
+          'WHERE p.repair_id = ?1 AND NOT EXISTS (SELECT 1 '
+          'FROM money_operations c WHERE c.cancels = o.id) '
+          // What was given back goes first: it came out of what was paid.
+          "ORDER BY o.kind = 'repairRefund' DESC, o.rowid DESC",
+          variables: [Variable(id)],
+        )
+        .get();
+    for (final r in standing) {
+      await _ledger.cancel(r.read('id'));
+    }
+    await (_db.update(_db.repairs)..where((r) => r.id.equals(id))).write(
+      const RepairsCompanion(deleted: Value(true)),
+    );
+  });
+
   /// Refuses undoing a payment of a finished repair, or one that was given
   /// back since. [Ledger.cancel] calls it in its own transaction.
   static Future<void> mayUndo(FonkhanaDatabase db, String operationId) async {
@@ -312,9 +337,10 @@ OR instr(lower(r.device), ?2))''',
     await _users.require(userId, Permission.repairsView);
     final number = _numberIn(cleanCode(code));
     if (number == null) return null;
-    final found = await (_db.select(
-      _db.repairs,
-    )..where((r) => r.number.equals(number))).getSingleOrNull();
+    final found =
+        await (_db.select(_db.repairs)
+              ..where((r) => r.number.equals(number) & r.deleted.not()))
+            .getSingleOrNull();
     return found?.id;
   }
 
@@ -425,7 +451,8 @@ OR instr(lower(r.device), ?2))''',
   }) async {
     final rows = await _db
         .customSelect(
-          'SELECT r.*, $_paid AS paid FROM repairs r WHERE $where '
+          'SELECT r.*, $_paid AS paid FROM repairs r '
+          'WHERE NOT r.deleted AND ($where) '
           'ORDER BY ${first == null ? '' : 'r.number = $first DESC, '}'
           'r.number DESC LIMIT $limit',
           variables: values,

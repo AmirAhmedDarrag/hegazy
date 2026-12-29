@@ -19,7 +19,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.byType(FonkhanaMark), findsOneWidget);
-    expect(find.text('فونخانة'), findsOneWidget);
+    expect(find.text('فون خانة'), findsOneWidget);
     expect(find.text('تطبيق الموظفين'), findsOneWidget);
     expect(
       Directionality.of(tester.element(find.byType(FonkhanaMark))),

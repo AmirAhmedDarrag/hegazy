@@ -94,6 +94,11 @@ class _ProductsPageState extends State<ProductsPage> {
     );
   }
 
+  void _deleted() => setState(() {
+    _chosen = null;
+    _details = null;
+  });
+
   Future<void> _add() async {
     final id = await showDialog<String>(
       context: context,
@@ -208,6 +213,7 @@ class _ProductsPageState extends State<ProductsPage> {
                       piece: _piece,
                       user: widget.user,
                       stock: widget.stock,
+                      onDeleted: _deleted,
                     );
                   },
                 ),
@@ -260,8 +266,10 @@ class _Details extends StatelessWidget {
     required this.piece,
     required this.user,
     required this.stock,
+    required this.onDeleted,
   });
 
+  final VoidCallback onDeleted;
   final StockDetails details;
   final String? piece;
   final SignedInUser user;
@@ -276,6 +284,23 @@ class _Details extends StatelessWidget {
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(wordsFor(error))));
     }
+  }
+
+  Future<void> _delete(BuildContext context) async {
+    final item = details.item;
+    final sure = await confirm(
+      context,
+      title: 'مسح ${item.name}؟',
+      body: [
+        if (item.quantity > 0)
+          'فيه ${item.quantity} منه في المخزون، وهيتشالوا معاه. فلوس الشرا مش '
+              'هترجع للدرج؛ لو الشرا نفسه اتسجل غلط، الغيه من الحركات الأول.',
+        'الفواتير القديمة هتفضل زي ما هي.',
+      ].join('\n\n'),
+      button: 'مسح الصنف',
+    );
+    if (!sure || !context.mounted) return;
+    if (await attempt(context, () => stock.delete(item.id))) onDeleted();
   }
 
   @override
@@ -385,6 +410,11 @@ class _Details extends StatelessWidget {
                       OutlinedButton(
                         onPressed: () => _setActive(context),
                         child: Text(item.active ? 'وقف الصنف' : 'رجّع الصنف'),
+                      ),
+                    if (records && user.can(Permission.cancel))
+                      OutlinedButton(
+                        onPressed: () => _delete(context),
+                        child: const Text('مسح الصنف'),
                       ),
                   ],
                 ),

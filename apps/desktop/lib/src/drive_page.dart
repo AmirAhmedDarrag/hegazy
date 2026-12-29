@@ -64,7 +64,7 @@ class _ConnectDialogState extends State<_ConnectDialog> {
   Future<void> _connect() async {
     try {
       await widget.drive.connect(browser: openBrowser, cancelled: _stop.future);
-      if (mounted) Navigator.pop(context, true);
+      if (mounted) closeDialog(context, true);
     } catch (error) {
       if (mounted) setState(() => _problem = wordsFor(error));
     }
@@ -72,7 +72,7 @@ class _ConnectDialogState extends State<_ConnectDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('ربط Google Drive'),
+    title: const DialogTitle('ربط Google Drive'),
     content: SizedBox(
       width: 420,
       child: switch (_problem) {
@@ -189,7 +189,7 @@ class _OwnerPageState extends State<OwnerPage> {
     final sure = await showDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
-        title: const Text('فصل Google Drive؟'),
+        title: const DialogTitle('فصل Google Drive؟'),
         content: const Text(
           'المتابعة من بره المحل والنسخ اليومية على Drive هتقف. '
           'النسخ القديمة هتفضل في الحساب.',
@@ -240,7 +240,7 @@ class _OwnerPageState extends State<OwnerPage> {
                     title: 'موبايل صاحب المحل',
                     children: [
                       const Text(
-                        'صاحب المحل ينزّل تطبيق «فونخانة المالك»، ويعمل scan '
+                        'صاحب المحل ينزّل تطبيق «فون خانة المالك»، ويعمل scan '
                         'للـQR مرة واحدة وهو على واي فاي المحل. بيشوف كل حاجة '
                         'حتى الأرباح، وما يقدرش يسجّل ولا يعدّل.',
                       ),

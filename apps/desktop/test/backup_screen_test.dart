@@ -67,7 +67,10 @@ void main() {
     File(photo).writeAsStringSync('no database');
     chooseBackup = () async => photo;
     await press(tester, find.text('رجّع نسخة من ملف'));
-    await settleUntil(tester, find.textContaining('مش نسخة من برنامج فونخانة'));
+    await settleUntil(
+      tester,
+      find.textContaining('مش نسخة من برنامج فون خانة'),
+    );
 
     chooseBackup = () async => usb;
     await press(tester, find.text('رجّع نسخة من ملف'));

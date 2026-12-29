@@ -33,9 +33,12 @@ String wordsFor(Object error) => switch (error) {
       'اتسجلت عملية جديدة وانت بتقفل. راجع الأرقام واقفل تاني',
     MoneyProblem.nothingToClose => 'مفيش عمليات من آخر تقفيل',
     MoneyProblem.moreThanOwed => 'المبلغ أكبر من الباقي',
+    MoneyProblem.hasBalance =>
+      'ما ينفعش يتمسح ورصيده مش صفر. صفّي الرصيد الأول',
     MoneyProblem.notFound => 'مش موجود',
     MoneyProblem.alreadyCancelled => 'العملية دي اتلغت قبل كده',
-    MoneyProblem.cannotCancel => 'ما ينفعش تتلغي، لأن فيه دفع اتسجل بعدها',
+    MoneyProblem.cannotCancel =>
+      'ما ينفعش تتعدّل أو تتلغي، لأن فيه دفع اتسجل بعدها',
     MoneyProblem.openingExists => 'رصيد أول المدة متسجل قبل كده',
   },
   StockException(:final problem, :final code, :final item) => switch (problem) {
@@ -76,7 +79,7 @@ String wordsFor(Object error) => switch (error) {
     BackupProblem.notSaved =>
       'النسخة ما اتحفظتش. اتأكد إن المكان موصّل وفيه مساحة',
     BackupProblem.unreadable => 'الملف ما اتقراش. اتأكد إنه موجود وموصّل',
-    BackupProblem.notABackup => 'الملف ده مش نسخة من برنامج فونخانة',
+    BackupProblem.notABackup => 'الملف ده مش نسخة من برنامج فون خانة',
     BackupProblem.damaged => 'النسخة دي تالفة. جرّب نسخة تانية',
     BackupProblem.newer =>
       'النسخة دي من إصدار أحدث. حدّث البرنامج الأول وبعدها رجّعها',

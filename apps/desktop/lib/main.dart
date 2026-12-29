@@ -205,7 +205,7 @@ class _FonkhanaAppState extends State<FonkhanaApp> {
   );
 
   Widget _app(ShopColor color) => MaterialApp(
-    title: 'فونخانة',
+    title: 'فون خانة',
     debugShowCheckedModeBanner: false,
     navigatorKey: _navigator,
     scaffoldMessengerKey: _messenger,

@@ -2,6 +2,7 @@ import 'package:fonkhana_data/fonkhana_data.dart';
 import 'package:fonkhana_design/fonkhana_design.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'form_dialog.dart';
 import 'user_form.dart';
 import 'words.dart';
 
@@ -42,7 +43,7 @@ class _UsersPageState extends State<UsersPage> {
       context: context,
       barrierDismissible: false,
       builder: (dialog) => AlertDialog(
-        title: const Text('مستخدم جديد'),
+        title: const DialogTitle('مستخدم جديد'),
         content: SizedBox(
           width: 380,
           child: Column(
@@ -63,7 +64,7 @@ class _UsersPageState extends State<UsersPage> {
                     name: name,
                     password: password,
                   );
-                  if (dialog.mounted) Navigator.pop(dialog, id);
+                  if (dialog.mounted) closeDialog(dialog, id);
                 },
               ),
             ],
@@ -211,11 +212,43 @@ class _UserPanelState extends State<_UserPanel> {
     );
   }
 
+  Future<void> _edit() => showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => EditDialog(
+      title: 'تعديل ${widget.user.name}',
+      fields: [
+        (label: 'الاسم', value: widget.user.name, isLatin: false),
+        (label: 'اسم المستخدم', value: widget.user.username, isLatin: true),
+      ],
+      onSave: (typed) => widget.users.edit(
+        widget.user.id,
+        name: typed[0],
+        username: typed[1],
+        by: widget.adminId,
+      ),
+    ),
+  );
+
+  Future<void> _delete() async {
+    final sure = await confirm(
+      context,
+      title: 'مسح ${widget.user.name}؟',
+      body:
+          'هيخرج من البرنامج والموبايل في ساعتها، ومش هيقدر يدخل تاني. اللي '
+          'سجّله قبل كده هيفضل باسمه. لو عايز توقفه شوية بس، استخدم «إيقاف '
+          'الحساب».',
+      button: 'مسح المستخدم',
+    );
+    if (!sure) return;
+    await _try(() => widget.users.delete(widget.user.id, by: widget.adminId));
+  }
+
   Future<void> _password() => showDialog<void>(
     context: context,
     barrierDismissible: false,
     builder: (dialog) => AlertDialog(
-      title: Text('كلمة سر جديدة: ${widget.user.name}'),
+      title: DialogTitle('كلمة سر جديدة: ${widget.user.name}'),
       content: SizedBox(
         width: 380,
         child: UserForm(
@@ -228,7 +261,7 @@ class _UserPanelState extends State<_UserPanel> {
               password,
               by: widget.adminId,
             );
-            if (dialog.mounted) Navigator.pop(dialog);
+            if (dialog.mounted) closeDialog<void>(dialog);
           },
         ),
       ),
@@ -258,11 +291,12 @@ class _UserPanelState extends State<_UserPanel> {
               children: [
                 Text(user.name, style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(width: 10),
+                OutlinedButton(onPressed: _edit, child: const Text('تعديل')),
                 OutlinedButton(
                   onPressed: _password,
                   child: const Text('كلمة سر جديدة'),
                 ),
-                if (!user.isAdmin)
+                if (!user.isAdmin) ...[
                   OutlinedButton(
                     onPressed: () => _try(
                       () => widget.users.setActive(
@@ -273,6 +307,8 @@ class _UserPanelState extends State<_UserPanel> {
                     ),
                     child: Text(user.active ? 'إيقاف الحساب' : 'تشغيل الحساب'),
                   ),
+                  OutlinedButton(onPressed: _delete, child: const Text('مسح')),
+                ],
               ],
             ),
             const SizedBox(height: 16),

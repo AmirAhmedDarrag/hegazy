@@ -19,6 +19,9 @@ class Users extends Table {
   BoolColumn get isAdmin => boolean().withDefault(const Constant(false))();
   BoolColumn get active => boolean().withDefault(const Constant(true))();
 
+  /// Out of every list. What was recorded with it keeps its name.
+  BoolColumn get deleted => boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -41,6 +44,9 @@ class Accounts extends Table {
   TextColumn get phone => text().nullable()();
   BoolColumn get active => boolean().withDefault(const Constant(true))();
 
+  /// Out of every list. What was recorded with it keeps its name.
+  BoolColumn get deleted => boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -49,6 +55,9 @@ class Customers extends Table {
   TextColumn get id => text()();
   TextColumn get name => text()();
   TextColumn get phone => text().nullable()();
+
+  /// Out of every list. What was recorded with it keeps its name.
+  BoolColumn get deleted => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -134,6 +143,9 @@ class Products extends Table {
   IntColumn get cost => integer().nullable()();
   IntColumn get price => integer()();
   BoolColumn get active => boolean().withDefault(const Constant(true))();
+
+  /// Out of every list. What was recorded with it keeps its name.
+  BoolColumn get deleted => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -236,6 +248,9 @@ class Repairs extends Table {
   /// What was agreed on; null until it is.
   IntColumn get cost => integer().nullable()();
   TextColumn get status => textEnum<RepairStatus>()();
+
+  /// Out of every list. What was recorded with it keeps its name.
+  BoolColumn get deleted => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -352,7 +367,7 @@ class FonkhanaDatabase extends _$FonkhanaDatabase {
   /// Widget tests, whose time stands still, keep it on their own isolate.
   static var onItsOwn = true;
 
-  static const version = 9;
+  static const version = 10;
 
   static const drawerId = 'drawer';
   static const instapayId = 'instapay';
@@ -401,7 +416,9 @@ class FonkhanaDatabase extends _$FonkhanaDatabase {
     onUpgrade: (m, from, _) async {
       if (from < 2) {
         // An agent was tied to one machine.
-        await m.alterTable(TableMigration(accounts));
+        await m.alterTable(
+          TableMigration(accounts, newColumns: [accounts.deleted]),
+        );
         await m.createTable(dayClosings);
         await m.createTable(dayClosingLines);
         await _neverChange(['day_closings', 'day_closing_lines']);
@@ -453,6 +470,14 @@ class FonkhanaDatabase extends _$FonkhanaDatabase {
           await m.addColumn(stockMovements, stockMovements.cost);
           await m.addColumn(stockMovements, stockMovements.costBefore);
         }
+      }
+      if (from < 10) {
+        await m.addColumn(users, users.deleted);
+        await m.addColumn(customers, customers.deleted);
+        // The others were just made with it.
+        if (from >= 2) await m.addColumn(accounts, accounts.deleted);
+        if (from >= 3) await m.addColumn(products, products.deleted);
+        if (from >= 5) await m.addColumn(repairs, repairs.deleted);
       }
     },
     onCreate: (m) async {

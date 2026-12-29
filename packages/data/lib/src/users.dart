@@ -88,9 +88,10 @@ class UserBook {
       count: (_failures[clean]?.count ?? 0) + 1,
       last: _clock(),
     );
-    final user = await (_db.select(
-      _db.users,
-    )..where((u) => u.username.equals(clean))).getSingleOrNull();
+    final user =
+        await (_db.select(_db.users)
+              ..where((u) => u.username.equals(clean) & u.deleted.not()))
+            .getSingleOrNull();
     // An unknown name takes as long as a wrong password.
     final right = user == null
         ? await _hasher.hash(password).then((_) => false)
@@ -197,6 +198,70 @@ class UserBook {
     await _write(userId, permissions);
   });
 
+  /// Corrects the name or the username of anyone, the admin too.
+  Future<void> edit(
+    String userId, {
+    required String name,
+    required String username,
+    required String by,
+  }) => _db.transaction(() async {
+    await requireAdmin(by);
+    final user = await _find(userId);
+    if (user == null || user.deleted) {
+      throw const UserException(UserProblem.notFound);
+    }
+    if (name.trim().isEmpty) {
+      throw const UserException(UserProblem.nameMissing);
+    }
+    final clean = _checkUsername(username);
+    final same = await (_db.select(
+      _db.users,
+    )..where((u) => u.username.equals(clean))).getSingleOrNull();
+    if (same != null && same.id != userId) {
+      throw const UserException(UserProblem.usernameTaken);
+    }
+    await _update(
+      userId,
+      UsersCompanion(name: Value(name.trim()), username: Value(clean)),
+    );
+    _failures.remove(user.username);
+  });
+
+  /// Takes a user away for good, and out of every phone at once. Their username
+  /// is free again. What they recorded keeps their name.
+  Future<void> delete(String userId, {required String by}) => _db.transaction(
+    () async {
+      await requireAdmin(by);
+      await _staff(userId);
+      await _leavePhones(userId);
+      await (_db.delete(
+        _db.userPermissions,
+      )..where((p) => p.userId.equals(userId))).go();
+      final recorded = await _db
+          .customSelect(
+            'SELECT EXISTS (SELECT 1 FROM money_operations WHERE user_id = ?1) '
+            'OR EXISTS (SELECT 1 FROM day_closings WHERE user_id = ?1) '
+            'OR EXISTS (SELECT 1 FROM stock_movements WHERE user_id = ?1) '
+            'OR EXISTS (SELECT 1 FROM repair_events WHERE user_id = ?1) AS n',
+            variables: [Variable(userId)],
+          )
+          .getSingle();
+      if (recorded.read<bool>('n')) {
+        await _update(
+          userId,
+          UsersCompanion(
+            // Nobody can type it: a username has no space.
+            username: Value('deleted $userId'),
+            active: const Value(false),
+            deleted: const Value(true),
+          ),
+        );
+      } else {
+        await (_db.delete(_db.users)..where((u) => u.id.equals(userId))).go();
+      }
+    },
+  );
+
   /// A stopped user is out at once. What they recorded keeps their name.
   Future<void> setActive(
     String userId, {
@@ -221,7 +286,9 @@ class UserBook {
     await _db.transaction(() async {
       await requireAdmin(by);
       final user = await _find(userId);
-      if (user == null) throw const UserException(UserProblem.notFound);
+      if (user == null || user.deleted) {
+        throw const UserException(UserProblem.notFound);
+      }
       await _update(userId, UsersCompanion(passwordHash: Value(hash)));
       await _leavePhones(userId);
       _failures.remove(user.username);
@@ -261,10 +328,12 @@ class UserBook {
   /// Everyone, the admin first.
   Stream<List<User>> watchAll({required String by}) async* {
     await requireAdmin(by);
-    yield* (_db.select(_db.users)..orderBy([
-          (u) => OrderingTerm.desc(u.isAdmin),
-          (u) => OrderingTerm.asc(u.name),
-        ]))
+    yield* (_db.select(_db.users)
+          ..where((u) => u.deleted.not())
+          ..orderBy([
+            (u) => OrderingTerm.desc(u.isAdmin),
+            (u) => OrderingTerm.asc(u.name),
+          ]))
         .watch();
   }
 
@@ -313,7 +382,9 @@ class UserBook {
 
   Future<void> _staff(String id) async {
     final user = await _find(id);
-    if (user == null) throw const UserException(UserProblem.notFound);
+    if (user == null || user.deleted) {
+      throw const UserException(UserProblem.notFound);
+    }
     if (user.isAdmin) throw const UserException(UserProblem.adminIsFixed);
   }
 

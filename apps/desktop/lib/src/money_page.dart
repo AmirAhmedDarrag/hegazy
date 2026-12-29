@@ -5,6 +5,7 @@ import 'package:fonkhana_design/fonkhana_design.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'customer_fields.dart';
+import 'form_dialog.dart';
 import 'words.dart';
 
 /// Records money on the accounts of [kinds]: choose the account, then the
@@ -255,6 +256,20 @@ enum _Form {
     AccountKind.drawer => [cashIn, cashOut],
     AccountKind.agent => [agentTopUp, agentPayment],
     AccountKind.credit => const [],
+  };
+
+  /// The form an operation was recorded with, for those corrected in place.
+  static _Form? recording(OperationKind kind) => switch (kind) {
+    OperationKind.walletIn => walletIn,
+    OperationKind.walletOut => walletOut,
+    OperationKind.machineService => service,
+    OperationKind.cardWithdrawal => card,
+    OperationKind.machineTopUp => topUp,
+    OperationKind.agentTopUp => agentTopUp,
+    OperationKind.agentPayment => agentPayment,
+    OperationKind.cashIn => cashIn,
+    OperationKind.cashOut => cashOut,
+    _ => null,
   };
 
   Future<String> record(
@@ -667,12 +682,56 @@ class OperationRow extends StatelessWidget {
   final SignedInUser user;
   final Ledger ledger;
 
+  Future<void> _edit(BuildContext context) => showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) {
+      final o = operation;
+      final form = _Form.recording(o.kind);
+      final second = form?.second;
+      int amount(String text) => switch (parsePounds(text)) {
+        final n? when n > 0 => n,
+        _ => throw const Typo('اكتب المبلغ بالأرقام، أكبر من صفر'),
+      };
+      return EditDialog(
+        title: 'تعديل ${wordsForKind(o.kind)}',
+        about:
+            'العملية القديمة هتتلغي، وتتسجل تاني دلوقتي بالأرقام الجديدة على '
+            'نفس الحسابات.',
+        fields: [
+          (
+            label: form?.first ?? 'المبلغ',
+            value: formatPounds(o.entries.first.amount.abs()),
+            isLatin: true,
+          ),
+          if (second != null)
+            (
+              label: second,
+              value: formatPounds(o.entries.last.amount.abs()),
+              isLatin: true,
+            ),
+          (
+            label: form?.needsNote ?? false ? 'البيان' : 'ملاحظة (لو فيه)',
+            value: o.note ?? '',
+            isLatin: false,
+          ),
+        ],
+        onSave: (typed) => ledger.correct(
+          o.id,
+          first: amount(typed.first),
+          second: second == null ? null : amount(typed[1]),
+          note: typed.last,
+        ),
+      );
+    },
+  );
+
   Future<void> _cancel(BuildContext context) async {
     final o = operation;
     final sure = await showDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
-        title: const Text('إلغاء العملية؟'),
+        title: const DialogTitle('إلغاء العملية؟'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -735,6 +794,11 @@ class OperationRow extends StatelessWidget {
             ],
           ),
         ),
+        if (o.isPlain && o.canBeCancelledBy(user))
+          TextButton(
+            onPressed: () => _edit(context),
+            child: const Text('تعديل'),
+          ),
         if (o.canBeCancelledBy(user))
           TextButton(
             onPressed: () => _cancel(context),

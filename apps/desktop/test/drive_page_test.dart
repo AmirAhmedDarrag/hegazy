@@ -85,7 +85,7 @@ void main() {
     await press(tester, find.text('ربط موبايل صاحب المحل'));
     await settle(tester);
     if (find.byType(QrBox).evaluate().isNotEmpty) {
-      expect(find.textContaining('فونخانة المالك'), findsWidgets);
+      expect(find.textContaining('فون خانة المالك'), findsWidgets);
       await picture(tester, 'owner_pair');
     }
     await press(tester, find.text('قفل'));

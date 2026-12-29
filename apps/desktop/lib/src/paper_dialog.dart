@@ -168,7 +168,7 @@ class _PaperDialogState extends State<PaperDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: Text(widget.title),
+    title: DialogTitle(widget.title),
     content: SizedBox(
       width: 340,
       child: Column(

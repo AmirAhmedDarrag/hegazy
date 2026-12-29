@@ -98,7 +98,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In ar, this message translates to:
-  /// **'فونخانة المالك'**
+  /// **'فون خانة المالك'**
   String get appTitle;
 
   /// No description provided for @appSubtitle.
@@ -452,7 +452,7 @@ abstract class AppLocalizations {
   /// No description provided for @connectHint.
   ///
   /// In ar, this message translates to:
-  /// **'كن على واي فاي المحل وبرنامج فونخانة مفتوح على الكمبيوتر. عشان تتابع من بره المحل، الأدمن يربط Google Drive الأول.'**
+  /// **'كن على واي فاي المحل وبرنامج فون خانة مفتوح على الكمبيوتر. عشان تتابع من بره المحل، الأدمن يربط Google Drive الأول.'**
   String get connectHint;
 
   /// No description provided for @connectSearching.
@@ -662,7 +662,7 @@ abstract class AppLocalizations {
   /// No description provided for @linkBadCode.
   ///
   /// In ar, this message translates to:
-  /// **'الكود ده مش كود ربط موبايل صاحب المحل من برنامج فونخانة.'**
+  /// **'الكود ده مش كود ربط موبايل صاحب المحل من برنامج فون خانة.'**
   String get linkBadCode;
 
   /// No description provided for @linkCancelled.

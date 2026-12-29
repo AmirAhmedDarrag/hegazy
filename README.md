@@ -1,4 +1,4 @@
-# Fonkhana · فونخانة
+# Fonkhana · فون خانة
 
 Management of a mobile phone shop. The plan and its steps are in [PLAN.md](PLAN.md).
 

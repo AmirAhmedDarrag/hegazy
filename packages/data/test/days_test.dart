@@ -257,6 +257,9 @@ void main() {
       ..execute('DROP TABLE products')
       ..execute('DROP TABLE day_closing_lines')
       ..execute('DROP TABLE day_closings')
+      ..execute('ALTER TABLE users DROP COLUMN deleted')
+      ..execute('ALTER TABLE accounts DROP COLUMN deleted')
+      ..execute('ALTER TABLE customers DROP COLUMN deleted')
       ..execute(
         'ALTER TABLE accounts ADD COLUMN machine_id TEXT REFERENCES accounts (id)',
       )

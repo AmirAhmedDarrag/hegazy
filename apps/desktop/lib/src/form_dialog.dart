@@ -16,6 +16,37 @@ class ProblemText extends StatelessWidget {
   );
 }
 
+/// The title of every dialog, with a button that closes it and changes nothing.
+class DialogTitle extends StatelessWidget {
+  const DialogTitle(this.title, {super.key});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: 12,
+    children: [
+      Expanded(child: Text(title)),
+      IconButton(
+        onPressed: () => closeDialog<void>(context),
+        icon: const Icon(Icons.close),
+        tooltip: 'إغلاق',
+      ),
+    ],
+  );
+}
+
+/// Closes the dialog [context] is in, unless it is already closing: what was
+/// being saved can end just after the person closed it, and a second pop would
+/// take the page under it.
+void closeDialog<T>(BuildContext context, [T? result]) {
+  if (!context.mounted) return;
+  if (ModalRoute.of(context)?.isCurrent ?? false) {
+    Navigator.pop(context, result);
+  }
+}
+
 /// Something typed that cannot be used.
 class Typo implements Exception {
   const Typo(this.words);
@@ -53,7 +84,7 @@ class FormDialogState<T> extends State<FormDialog<T>> {
     });
     try {
       final result = await widget.onSave();
-      if (mounted) Navigator.pop(context, result);
+      if (mounted) closeDialog(context, result);
     } catch (error) {
       if (mounted) {
         setState(() {
@@ -66,7 +97,7 @@ class FormDialogState<T> extends State<FormDialog<T>> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: Text(widget.title),
+    title: DialogTitle(widget.title),
     content: SizedBox(
       width: 480,
       child: SingleChildScrollView(
@@ -105,4 +136,104 @@ Widget poundsField(TextEditingController controller, String label) => TextField(
 int? amountIn(TextEditingController field, String what) {
   if (field.text.trim().isEmpty) return null;
   return parsePounds(field.text) ?? (throw Typo('اكتب $what بالأرقام'));
+}
+
+/// Asks before something is deleted or undone. [body] says what goes with it.
+Future<bool> confirm(
+  BuildContext context, {
+  required String title,
+  required String body,
+  required String button,
+}) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: DialogTitle(title),
+        content: SizedBox(width: 400, child: Text(body)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: const Text('رجوع'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialog, true),
+            child: Text(button),
+          ),
+        ],
+      ),
+    ) ??
+    false;
+
+/// Runs [work] and tells its problem, if any. True once it is done.
+Future<bool> attempt(BuildContext context, Future<void> Function() work) async {
+  final messenger = ScaffoldMessenger.of(context);
+  try {
+    await work();
+    return true;
+  } catch (error) {
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(wordsFor(error))));
+    return false;
+  }
+}
+
+typedef EditedField = ({String label, String value, bool isLatin});
+
+/// Corrects a few words or amounts of something already there. [onSave] is
+/// given them in the order of [fields].
+class EditDialog extends StatefulWidget {
+  const EditDialog({
+    super.key,
+    required this.title,
+    required this.fields,
+    required this.onSave,
+    this.about,
+  });
+
+  final String title;
+  final String? about;
+  final List<EditedField> fields;
+  final Future<void> Function(List<String> typed) onSave;
+
+  @override
+  State<EditDialog> createState() => _EditDialogState();
+}
+
+class _EditDialogState extends State<EditDialog> {
+  final _form = GlobalKey<FormDialogState<void>>();
+  late final _typed = [
+    for (final f in widget.fields) TextEditingController(text: f.value),
+  ];
+
+  @override
+  void dispose() {
+    for (final t in _typed) {
+      t.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FormDialog<void>(
+    key: _form,
+    title: widget.title,
+    onSave: () => widget.onSave([for (final t in _typed) t.text]),
+    children: [
+      if (widget.about case final about?) Text(about),
+      for (final (i, f) in widget.fields.indexed)
+        TextField(
+          controller: _typed[i],
+          autofocus: i == 0,
+          textDirection: f.isLatin ? TextDirection.ltr : null,
+          textInputAction: i == _typed.length - 1
+              ? TextInputAction.done
+              : TextInputAction.next,
+          onSubmitted: i == _typed.length - 1
+              ? (_) => _form.currentState?.save()
+              : null,
+          decoration: InputDecoration(labelText: f.label),
+        ),
+    ],
+  );
 }

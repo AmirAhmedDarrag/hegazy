@@ -1,9 +1,8 @@
 import 'package:file_selector/file_selector.dart';
 import 'package:fonkhana_data/fonkhana_data.dart';
 import 'package:fonkhana_design/fonkhana_design.dart';
-import 'package:material_ui/material_ui.dart';
-
 import 'package:fonkhana_link/server.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'day_picker.dart';
 import 'drive_page.dart';
@@ -23,7 +22,7 @@ class Backups {
 
 const _files = [
   XTypeGroup(
-    label: 'نسخة فونخانة',
+    label: 'نسخة فون خانة',
     extensions: ['db'],
     // Without it macOS shows the file but does not let it be chosen.
     uniformTypeIdentifiers: ['public.data'],
@@ -48,7 +47,7 @@ Future<void> _restore(
   final sure = await showDialog<bool>(
     context: context,
     builder: (dialog) => AlertDialog(
-      title: const Text('ترجّع النسخة دي؟'),
+      title: const DialogTitle('ترجّع النسخة دي؟'),
       content: SizedBox(
         width: 460,
         child: Column(

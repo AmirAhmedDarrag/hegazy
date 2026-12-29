@@ -37,6 +37,13 @@ class SalesPage extends StatefulWidget {
 
 class _SalesPageState extends State<SalesPage> {
   var _past = false;
+  final _new = GlobalKey<_NewSaleState>();
+
+  Future<void> _correct(Sale sale) async {
+    if (await _new.currentState!.correct(sale) && mounted) {
+      setState(() => _past = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -69,10 +76,10 @@ class _SalesPageState extends State<SalesPage> {
             sizing: StackFit.expand,
             children: [
               if (sells)
-                _NewSale(page: widget, shown: !past && widget.shown)
+                _NewSale(key: _new, page: widget, shown: !past && widget.shown)
               else
                 const SizedBox(),
-              _PastSales(page: widget),
+              _PastSales(page: widget, onCorrect: _correct),
             ],
           ),
         ),
@@ -83,8 +90,8 @@ class _SalesPageState extends State<SalesPage> {
 
 /// One line of the sale being made.
 class _CartLine {
-  _CartLine(this.item, {this.piece})
-    : price = TextEditingController(text: formatPounds(item.price));
+  _CartLine(this.item, {this.piece, int? price})
+    : price = TextEditingController(text: formatPounds(price ?? item.price));
 
   final StockItem item;
   final StockPiece? piece;
@@ -111,7 +118,7 @@ enum _Pay {
 }
 
 class _NewSale extends StatefulWidget {
-  const _NewSale({required this.page, required this.shown});
+  const _NewSale({super.key, required this.page, required this.shown});
 
   final SalesPage page;
   final bool shown;
@@ -132,6 +139,84 @@ class _NewSaleState extends State<_NewSale> {
   String? _account;
   String? _problem;
   var _busy = false;
+
+  /// The invoice being corrected, and how many of each item it holds: they are
+  /// back on the shelf once it is replaced.
+  Sale? _corrects;
+  var _held = <String, int>{};
+
+  /// Opens [sale] here with what was sold and how it was paid. False when it
+  /// cannot be, and the person was told why.
+  Future<bool> correct(Sale sale) async {
+    if (_lines.isNotEmpty) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('فيه بيع مفتوح. خلّصه أو شيل اللي فيه الأول'),
+          ),
+        );
+      return false;
+    }
+    final lines = <_CartLine>[];
+    final ready = await attempt(context, () async {
+      for (final i in sale.items) {
+        final item = (await widget.page.stock.details(i.productId!)).item;
+        lines.add(
+          _CartLine(
+            item,
+            price: i.price,
+            piece: i.pieceId == null
+                ? null
+                : (id: i.pieceId!, serial: i.serial!, cost: null),
+          )..quantity = i.quantity,
+        );
+      }
+    });
+    if (!ready || !mounted || _lines.isNotEmpty) return false;
+    setState(() {
+      _corrects = sale;
+      _held = {};
+      for (final l in lines) {
+        _held[l.item.id] = (_held[l.item.id] ?? 0) + l.quantity;
+      }
+      _lines.addAll(lines);
+      _problem = null;
+      _pay = _Pay.values.firstWhere((p) => p.kinds.contains(sale.paidBy));
+      _account = _pay == _Pay.wallet || _pay == _Pay.card
+          ? sale.accountId
+          : null;
+      _customer.clear();
+      if (_pay == _Pay.credit) {
+        _customer.name.text = sale.customer ?? '';
+        _customer.phone.text = sale.phone ?? '';
+      }
+    });
+    return true;
+  }
+
+  /// Leaves the invoice as it was.
+  void _leave() {
+    final lines = [..._lines];
+    setState(() {
+      _lines.clear();
+      _reset();
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      for (final l in lines) {
+        l.price.dispose();
+      }
+    });
+  }
+
+  void _reset() {
+    _corrects = null;
+    _held = {};
+    _problem = null;
+    _customer.clear();
+    _pay = _Pay.cash;
+    _account = null;
+  }
 
   @override
   void didUpdateWidget(_NewSale old) {
@@ -206,7 +291,8 @@ class _NewSaleState extends State<_NewSale> {
       final item = details.item;
       final there = _lines.where((l) => l.item.id == itemId);
       if (item.section == ProductSection.accessory) {
-        if ((there.firstOrNull?.quantity ?? 0) >= item.quantity) {
+        final taken = there.firstOrNull?.quantity ?? 0;
+        if (taken >= item.quantity + (_held[itemId] ?? 0)) {
           throw StockException(StockProblem.notEnough, item: item.name);
         }
         setState(() {
@@ -280,6 +366,19 @@ class _NewSaleState extends State<_NewSale> {
       _problem = null;
     });
     final page = widget.page;
+    final corrects = _corrects;
+    Future<String> sell(
+      List<SaleLine> lines, {
+      String accountId = FonkhanaDatabase.drawerId,
+      String? customerId,
+    }) => corrects == null
+        ? page.sales.sell(lines, accountId: accountId, customerId: customerId)
+        : page.sales.replace(
+            corrects.id,
+            lines,
+            accountId: accountId,
+            customerId: customerId,
+          );
     final sold = [..._lines];
     final lines = [
       for (final l in sold)
@@ -293,12 +392,12 @@ class _NewSaleState extends State<_NewSale> {
     try {
       final id = _pay == _Pay.credit
           ? await page.ledger.onCredit(
-              (customer) => page.sales.sell(lines, customerId: customer),
+              (customer) => sell(lines, customerId: customer),
               customerId: _customer.chosen?.id,
               name: _customer.name.text,
               phone: _customer.phone.text,
             )
-          : await page.sales.sell(lines, accountId: account!);
+          : await sell(lines, accountId: account!);
       final sale = await page.sales.sale(id);
       if (!mounted) return;
       setState(() {
@@ -308,9 +407,7 @@ class _NewSaleState extends State<_NewSale> {
           _lines.remove(line);
           if (more > 0) _lines.add(_CartLine(line.item)..quantity = more);
         }
-        _customer.clear();
-        _pay = _Pay.cash;
-        _account = null;
+        _reset();
       });
       WidgetsBinding.instance.addPostFrameCallback((_) {
         for (final l in sold) {
@@ -333,7 +430,7 @@ class _NewSaleState extends State<_NewSale> {
             SnackBar(
               duration: const Duration(seconds: 2),
               content: Text(
-                'اتباع. فاتورة ${sale.number} بـ${formatPounds(sale.total)}',
+                '${corrects == null ? 'اتباع' : 'اتعدلت'}. فاتورة ${sale.number} بـ${formatPounds(sale.total)}',
               ),
             ),
           );
@@ -372,6 +469,22 @@ class _NewSaleState extends State<_NewSale> {
                   prefixIcon: Icon(Icons.search),
                 ),
               ),
+              if (_corrects case final sale?)
+                Row(
+                  spacing: 12,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'بتعدّل فاتورة ${sale.number}. لما تحفظ، القديمة هتتلغي '
+                        'والجديدة تاخد رقم جديد.',
+                      ),
+                    ),
+                    OutlinedButton(
+                      onPressed: _busy ? null : _leave,
+                      child: const Text('سيبها زي ما هي'),
+                    ),
+                  ],
+                ),
               Expanded(child: _found == null ? _cart() : _results()),
             ],
           ),
@@ -595,13 +708,15 @@ class _NewSaleState extends State<_NewSale> {
               ? null
               : () => _sell(accounts, prints: true),
           icon: const Icon(Icons.print_outlined),
-          label: const Text('بيع + طباعة'),
+          label: Text(
+            _corrects == null ? 'بيع + طباعة' : 'حفظ التعديل + طباعة',
+          ),
         ),
         OutlinedButton(
           onPressed: _busy || _lines.isEmpty
               ? null
               : () => _sell(accounts, prints: false),
-          child: const Text('بيع'),
+          child: Text(_corrects == null ? 'بيع' : 'حفظ التعديل'),
         ),
       ],
     );
@@ -616,7 +731,7 @@ class _PieceDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SimpleDialog(
-    title: Text('أنهي $name؟'),
+    title: DialogTitle('أنهي $name؟'),
     children: [
       for (final p in pieces)
         SimpleDialogOption(
@@ -631,8 +746,9 @@ class _PieceDialog extends StatelessWidget {
 }
 
 class _PastSales extends StatefulWidget {
-  const _PastSales({required this.page});
+  const _PastSales({required this.page, required this.onCorrect});
 
+  final void Function(Sale sale) onCorrect;
   final SalesPage page;
 
   @override
@@ -642,6 +758,29 @@ class _PastSales extends StatefulWidget {
 class _PastSalesState extends State<_PastSales> {
   late var _sales = widget.page.sales.watchSales();
   String? _chosen;
+
+  Future<void> _cancel(Sale sale) async {
+    final sure = await confirm(
+      context,
+      title: 'إلغاء فاتورة ${sale.number}؟',
+      body:
+          'البضاعة هترجع للمخزون، والفلوس هتترد من نفس المكان اللي دخلته. '
+          'الفاتورة هتفضل في القايمة مكتوب عليها «ملغية».',
+      button: 'إلغاء الفاتورة',
+    );
+    if (sure && mounted) {
+      await attempt(context, () => widget.page.sales.cancel(sale.id));
+    }
+  }
+
+  /// The ledger decides again when they do.
+  bool _undoes(Sale sale) {
+    final user = widget.page.user;
+    return user.can(Permission.cancel) &&
+        user.can(Permission.salesRecord) &&
+        (sale.paidBy == AccountKind.drawer ||
+            user.can(Permission.recordOf(sale.paidBy)));
+  }
 
   void _open(Widget dialog) => showDialog<void>(
     context: context,
@@ -800,6 +939,17 @@ class _PastSalesState extends State<_PastSales> {
                 ),
                 child: const Text('مرتجع'),
               ),
+            if (_undoes(sale)) ...[
+              if (sale.returns.every((r) => r.cancelled))
+                OutlinedButton(
+                  onPressed: () => widget.onCorrect(sale),
+                  child: const Text('تعديل'),
+                ),
+              OutlinedButton(
+                onPressed: () => _cancel(sale),
+                child: const Text('إلغاء الفاتورة'),
+              ),
+            ],
           ],
         ),
     ],

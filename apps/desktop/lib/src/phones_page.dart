@@ -7,6 +7,7 @@ import 'package:fonkhana_link/server.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'day_picker.dart';
+import 'form_dialog.dart';
 import 'money_page.dart';
 import 'phone_host.dart';
 import 'qr.dart';
@@ -46,7 +47,7 @@ class _PhonesPageState extends State<PhonesPage> {
                 title: 'موبايلات الموظفين',
                 children: [
                   const Text(
-                    'الموظف ينزّل تطبيق «فونخانة الموظفين»، ويكون على نفس واي فاي '
+                    'الموظف ينزّل تطبيق «فون خانة الموظفين»، ويكون على نفس واي فاي '
                     'المحل، ويعمل scan للـQR، ويدخل باسم المستخدم وكلمة السر '
                     'بتوعه. البرنامج لازم يفضل مفتوح على الكمبيوتر.',
                   ),
@@ -113,7 +114,7 @@ class _PhoneListState extends State<PhoneList> {
     final sure = await showDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
-        title: const Text('إلغاء ربط الموبايل؟'),
+        title: const DialogTitle('إلغاء ربط الموبايل؟'),
         content: Text(
           phone.owner
               ? '${_nameOf(phone)} مش هيشوف حاجة جديدة، ونسخة المتابعة '
@@ -249,7 +250,7 @@ class _PairDialogState extends State<PairDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: Text(
+    title: DialogTitle(
       _paired
           ? 'الموبايل اتربط'
           : widget.owner
@@ -289,7 +290,7 @@ class _PairDialogState extends State<PairDialog> {
       children: [
         QrBox(code.encode(), size: 260),
         Text(
-          'من تطبيق «${widget.owner ? 'فونخانة المالك' : 'فونخانة الموظفين'}»: '
+          'من تطبيق «${widget.owner ? 'فون خانة المالك' : 'فون خانة الموظفين'}»: '
           'ربط بالكمبيوتر، وصوّر الـQR.',
           textAlign: TextAlign.center,
         ),

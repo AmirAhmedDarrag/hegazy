@@ -3,15 +3,22 @@ import 'package:fonkhana_design/fonkhana_design.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'customer_fields.dart';
+import 'form_dialog.dart';
 import 'money_page.dart';
 import 'words.dart';
 
 /// What each customer owes and from which operations, and collecting it.
 class CreditPage extends StatefulWidget {
-  const CreditPage({super.key, required this.user, required this.ledger});
+  const CreditPage({
+    super.key,
+    required this.user,
+    required this.ledger,
+    required this.book,
+  });
 
   final SignedInUser user;
   final Ledger ledger;
+  final AccountBook book;
 
   @override
   State<CreditPage> createState() => _CreditPageState();
@@ -20,7 +27,36 @@ class CreditPage extends StatefulWidget {
 class _CreditPageState extends State<CreditPage> {
   late final _customers = widget.ledger.watchCustomers();
   var _search = '';
+  var _everyone = false;
   String? _chosen;
+
+  Future<void> _edit(CustomerDebt c) => showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => EditDialog(
+      title: 'تعديل ${c.name}',
+      fields: [
+        (label: 'اسم العميل', value: c.name, isLatin: false),
+        (label: 'تليفون العميل', value: c.phone ?? '', isLatin: true),
+      ],
+      onSave: (typed) =>
+          widget.book.editCustomer(c.id, name: typed[0], phone: typed[1]),
+    ),
+  );
+
+  Future<void> _delete(CustomerDebt c) async {
+    final sure = await confirm(
+      context,
+      title: 'مسح ${c.name}؟',
+      body:
+          'مش هيظهر تاني في قايمة العملا. الفواتير والعمليات القديمة هتفضل '
+          'باسمه.',
+      button: 'مسح العميل',
+    );
+    if (sure && mounted) {
+      await attempt(context, () => widget.book.deleteCustomer(c.id));
+    }
+  }
 
   Future<void> _oldDebt(List<CustomerDebt> customers) => showDialog<void>(
     context: context,
@@ -41,7 +77,7 @@ class _CreditPageState extends State<CreditPage> {
       final shown = _search.trim().isEmpty
           ? [
               for (final c in all)
-                if (c.owed != 0 || c.id == _chosen) c,
+                if (_everyone || c.owed != 0 || c.id == _chosen) c,
             ]
           : CustomerFields.matching(all, _search).toList();
       final chosen = all.where((c) => c.id == _chosen).firstOrNull;
@@ -68,6 +104,14 @@ class _CreditPageState extends State<CreditPage> {
                   decoration: const InputDecoration(
                     labelText: 'بحث بالاسم أو التليفون',
                     prefixIcon: Icon(Icons.search),
+                  ),
+                ),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: FilterChip(
+                    label: const Text('كل العملا'),
+                    selected: _everyone,
+                    onSelected: (on) => setState(() => _everyone = on),
                   ),
                 ),
                 if (widget.user.isAdmin)
@@ -124,6 +168,21 @@ class _CreditPageState extends State<CreditPage> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: 20,
                       children: [
+                        if (widget.user.can(Permission.creditRecord))
+                          Wrap(
+                            spacing: 10,
+                            children: [
+                              OutlinedButton(
+                                onPressed: () => _edit(chosen),
+                                child: const Text('تعديل العميل'),
+                              ),
+                              if (widget.user.can(Permission.cancel))
+                                OutlinedButton(
+                                  onPressed: () => _delete(chosen),
+                                  child: const Text('مسح العميل'),
+                                ),
+                            ],
+                          ),
                         if (chosen.owed <= 0)
                           Text('${chosen.name} مفيش عليه حاجة.')
                         else if (widget.user.can(Permission.creditRecord))
@@ -324,7 +383,7 @@ class _OldDebtDialogState extends State<_OldDebtDialog> {
         name: _customer.name.text,
         phone: _customer.phone.text,
       );
-      if (mounted) Navigator.pop(context);
+      if (mounted) closeDialog<void>(context);
     } catch (error) {
       if (mounted) {
         setState(() {
@@ -337,7 +396,7 @@ class _OldDebtDialogState extends State<_OldDebtDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('دين من قبل البرنامج'),
+    title: const DialogTitle('دين من قبل البرنامج'),
     content: SizedBox(
       width: 460,
       child: Column(

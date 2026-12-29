@@ -9,7 +9,7 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get appTitle => 'تفعيل فونخانة';
+  String get appTitle => 'تفعيل فون خانة';
 
   @override
   String get appSubtitle => 'تفعيل البرنامج';
@@ -300,7 +300,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get licenseWrongPassword => 'كلمة السر غلط';
 
   @override
-  String get licenseBadKeyFile => 'ده مش ملف مفتاح فونخانة، أو ناقص';
+  String get licenseBadKeyFile => 'ده مش ملف مفتاح فون خانة، أو ناقص';
 
   @override
   String get licenseKeyExists => 'المفتاح موجود على الموبايل ده بالفعل';

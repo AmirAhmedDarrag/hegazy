@@ -41,6 +41,8 @@ String wordsForProblem(Object error) => switch (error) {
     MoneyProblem.alreadyCancelled => l10n.moneyAlreadyCancelled,
     MoneyProblem.cannotCancel => l10n.moneyCannotCancel,
     MoneyProblem.openingExists => l10n.moneyOpeningExists,
+    // Only the computer deletes.
+    MoneyProblem.hasBalance => l10n.linkFailed,
   },
   StockException(:final problem, :final code, :final item) => switch (problem) {
     StockProblem.nameMissing => l10n.stockNameMissing,
