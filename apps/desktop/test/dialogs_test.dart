@@ -31,7 +31,7 @@ void main() {
     await start(tester);
     await makeAdmin(tester);
     await press(tester, section(Section.settings));
-
+    await press(tester, find.text('المستخدمين والصلاحيات'));
     await press(tester, find.text('مستخدم جديد'));
     await type(tester, 'الاسم', 'أحمد');
     await picture(tester, 'dialog_user');

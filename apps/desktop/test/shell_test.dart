@@ -38,6 +38,8 @@ void main() {
     await start(tester);
     await makeAdmin(tester);
     await press(tester, section(Section.settings));
+    await picture(tester, '3-settings');
+    await press(tester, find.text('المستخدمين والصلاحيات'));
     await press(tester, find.text('مستخدم جديد'));
     await type(tester, 'الاسم', 'أحمد');
     await type(tester, 'اسم المستخدم', 'ahmed');
@@ -60,7 +62,12 @@ void main() {
     await press(tester, find.byTooltip('خروج'));
     await signIn(tester, 'ahmed', 'secret2');
     for (final s in Section.values) {
-      final closed = {Section.machines, Section.reports, Section.settings};
+      final closed = {
+        Section.machines,
+        Section.reports,
+        Section.staff,
+        Section.settings,
+      };
       expect(
         section(s),
         closed.contains(s) ? findsNothing : findsOneWidget,

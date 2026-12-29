@@ -22,6 +22,12 @@ ThemeData fonkhanaTheme([ShopColor color = ShopColor.blue]) {
       outlineVariant: HColors.rule,
       error: HColors.moneyOut,
     ),
+    textTheme: const TextTheme(
+      headlineMedium: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
+      titleMedium: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+      bodyMedium: TextStyle(fontSize: 15),
+      labelLarge: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+    ),
     scaffoldBackgroundColor: HColors.page,
     dividerColor: HColors.rule,
     filledButtonTheme: FilledButtonThemeData(

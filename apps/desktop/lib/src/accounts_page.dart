@@ -5,6 +5,7 @@ import 'package:fonkhana_design/fonkhana_design.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'form_dialog.dart';
+import 'pieces.dart';
 import 'money_page.dart';
 import 'words.dart';
 
@@ -134,13 +135,12 @@ class _AccountsPageState extends State<AccountsPage> {
                       child: Amount((openings[a.id] ?? 0).abs()),
                     ),
                   ),
-                  TextButton(
+                  EditButton(
                     onPressed: () => _edit(
                       a.kind,
                       account: a, // Stored below zero for an agent.
                       opening: (openings[a.id] ?? 0).abs(),
                     ),
-                    child: const Text('تعديل'),
                   ),
                   SizedBox(
                     width: 80,
@@ -152,12 +152,9 @@ class _AccountsPageState extends State<AccountsPage> {
                         : null,
                   ),
                   SizedBox(
-                    width: 80,
+                    width: 100,
                     child: _isNamed(a.kind)
-                        ? TextButton(
-                            onPressed: () => _delete(a),
-                            child: const Text('مسح'),
-                          )
+                        ? DeleteButton(onPressed: () => _delete(a))
                         : null,
                   ),
                 ],

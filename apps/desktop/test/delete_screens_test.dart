@@ -61,7 +61,10 @@ void main() {
     await signIn(tester, 'admin', 'secret1');
   }
 
-  Finder button(String text) => find.widgetWithText(OutlinedButton, text);
+  Finder button(String text) => find.ancestor(
+    of: find.text(text),
+    matching: find.bySubtype<ButtonStyleButton>(),
+  );
   Finder sure(String text) => find.widgetWithText(FilledButton, text);
   Future<void> fill(WidgetTester tester, String label, String text) =>
       tester.enterText(
@@ -81,6 +84,7 @@ void main() {
   testWidgets('a user is corrected, stopped, and deleted', (tester) async {
     await open(tester);
     await press(tester, section(Section.settings));
+    await press(tester, find.text('المستخدمين والصلاحيات'));
     await press(tester, find.widgetWithText(ListTile, 'أحمد'));
     await press(tester, button('تعديل'));
     await fill(tester, 'الاسم', 'أحمد علي');

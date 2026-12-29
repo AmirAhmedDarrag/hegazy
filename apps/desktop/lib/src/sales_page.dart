@@ -8,6 +8,7 @@ import 'form_dialog.dart';
 import 'invoice.dart';
 import 'money_page.dart';
 import 'paper_dialog.dart';
+import 'pieces.dart';
 import 'scan_catcher.dart';
 import 'words.dart';
 
@@ -103,13 +104,17 @@ class _CartLine {
 }
 
 enum _Pay {
-  cash('كاش', [AccountKind.drawer]),
-  wallet('محفظة', [AccountKind.line, AccountKind.instapay]),
-  card('فيزا', [AccountKind.machine]),
-  credit('آجل', [AccountKind.credit]);
+  cash('كاش', Icons.payments_outlined, [AccountKind.drawer]),
+  wallet('محفظة', Icons.phone_android_outlined, [
+    AccountKind.line,
+    AccountKind.instapay,
+  ]),
+  card('فيزا', Icons.credit_card, [AccountKind.machine]),
+  credit('آجل', Icons.schedule_outlined, [AccountKind.credit]);
 
-  const _Pay(this.label, this.kinds);
+  const _Pay(this.label, this.icon, this.kinds);
   final String label;
+  final IconData icon;
   final List<AccountKind> kinds;
 
   /// Cash moves with a sale without being asked about.
@@ -538,7 +543,11 @@ class _NewSaleState extends State<_NewSale> {
   );
 
   Widget _cart() => _lines.isEmpty
-      ? const Center(child: Text('امسح أول صنف عشان تبدأ البيع'))
+      ? const EmptyHint(
+          'امسح باركود أول صنف، أو اكتب اسمه فوق واختاره.\n'
+          'بعدها اختار الدفع ودوس «بيع».',
+          icon: Icons.qr_code_scanner,
+        )
       : ListView(
           children: [
             for (final l in _lines)
@@ -650,8 +659,8 @@ class _NewSaleState extends State<_NewSale> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text('الإجمالي'),
-            Amount(_lines.fold(0, (n, l) => n + l.total), size: 28),
+            Text('الإجمالي', style: Theme.of(context).textTheme.titleMedium),
+            Amount(_lines.fold(0, (n, l) => n + l.total), size: 36),
           ],
         ),
         Wrap(
@@ -661,7 +670,9 @@ class _NewSaleState extends State<_NewSale> {
             for (final p in _Pay.values)
               if (p.isFor(user))
                 ChoiceChip(
+                  avatar: Icon(p.icon),
                   label: Text(p.label),
+                  padding: const EdgeInsets.all(10),
                   showCheckmark: false,
                   selected: p == _pay,
                   onSelected: (_) => setState(() {
@@ -839,7 +850,10 @@ class _PastSalesState extends State<_PastSales> {
           ),
           Expanded(
             child: chosen == null
-                ? const Center(child: Text('اختار فاتورة عشان تشوفها'))
+                ? const EmptyHint(
+                    'اختار فاتورة عشان تشوفها، أو تطبعها، أو ترجّع منها.',
+                    icon: Icons.receipt_long_outlined,
+                  )
                 : SingleChildScrollView(
                     padding: const EdgeInsets.only(top: 12),
                     child: _details(chosen),
@@ -941,13 +955,11 @@ class _PastSalesState extends State<_PastSales> {
               ),
             if (_undoes(sale)) ...[
               if (sale.returns.every((r) => r.cancelled))
-                OutlinedButton(
-                  onPressed: () => widget.onCorrect(sale),
-                  child: const Text('تعديل'),
-                ),
-              OutlinedButton(
+                EditButton(onPressed: () => widget.onCorrect(sale)),
+              DeleteButton(
                 onPressed: () => _cancel(sale),
-                child: const Text('إلغاء الفاتورة'),
+                label: 'إلغاء الفاتورة',
+                icon: Icons.undo,
               ),
             ],
           ],

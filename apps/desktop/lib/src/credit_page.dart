@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'customer_fields.dart';
 import 'form_dialog.dart';
+import 'pieces.dart';
 import 'money_page.dart';
 import 'words.dart';
 
@@ -161,7 +162,10 @@ class _CreditPageState extends State<CreditPage> {
           ),
           Expanded(
             child: chosen == null
-                ? const Center(child: Text('اختار عميل عشان تشوف اللي عليه'))
+                ? const EmptyHint(
+                    'اختار عميل عشان تشوف اللي عليه، وتحصّل منه.',
+                    icon: Icons.person_search_outlined,
+                  )
                 : SingleChildScrollView(
                     padding: const EdgeInsets.only(top: 16),
                     child: Column(
@@ -172,14 +176,14 @@ class _CreditPageState extends State<CreditPage> {
                           Wrap(
                             spacing: 10,
                             children: [
-                              OutlinedButton(
+                              EditButton(
                                 onPressed: () => _edit(chosen),
-                                child: const Text('تعديل العميل'),
+                                label: 'تعديل العميل',
                               ),
                               if (widget.user.can(Permission.cancel))
-                                OutlinedButton(
+                                DeleteButton(
                                   onPressed: () => _delete(chosen),
-                                  child: const Text('مسح العميل'),
+                                  label: 'مسح العميل',
                                 ),
                             ],
                           ),

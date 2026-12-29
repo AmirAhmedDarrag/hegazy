@@ -25,6 +25,11 @@ A phone application always needs its flavor and env file:
 cd apps/staff && make run-dev
 ```
 
+For Google Drive, build with the OAuth client of the shop's program (kept out of git):
+```bash
+cd apps/desktop && flutter build macos --release --dart-define-from-file=../../private/google.json
+```
+
 ## Checking a phone application
 ```bash
 cd apps/staff && dart analyze lib test && dart run beetleware_lints && flutter test

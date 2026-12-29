@@ -1,21 +1,62 @@
 import 'package:fonkhana_data/fonkhana_data.dart';
+import 'package:fonkhana_link/server.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'accounts_page.dart';
 import 'backup_page.dart';
-
-import 'package:fonkhana_link/server.dart';
-
 import 'drive_page.dart';
+import 'import_page.dart';
 import 'license_page.dart';
 import 'phone_host.dart';
 import 'phones_page.dart';
+import 'pieces.dart';
 import 'printing_page.dart';
 import 'users_page.dart';
 
-enum _Part { users, accounts, printing, phones, owner, backups, license }
+enum SettingsPart {
+  accounts(
+    'الخطوط والمكن والمناديب',
+    'ضيف خطوطك ومكنك ومناديبك، واكتب رصيد أول المدة',
+    Icons.account_balance_wallet_outlined,
+  ),
+  excel(
+    'استيراد من إكسل',
+    'املا شيت واحد ودخّل كل بياناتك مرة واحدة',
+    Icons.table_view_outlined,
+  ),
+  users(
+    'المستخدمين والصلاحيات',
+    'ضيف موظف، وحدد يشوف إيه ويسجّل إيه',
+    Icons.groups_outlined,
+  ),
+  printing(
+    'المحل والطابعات',
+    'اسم المحل واللوجو واللون، والفاتورة والملصقات',
+    Icons.storefront_outlined,
+  ),
+  phones(
+    'الموبايلات',
+    'اربط موبايل موظف بـQR عشان يسجّل من عليه',
+    Icons.smartphone_outlined,
+  ),
+  owner(
+    'صاحب المحل وDrive',
+    'متابعة المحل من أي مكان، ونسخة على Google Drive',
+    Icons.add_to_drive,
+  ),
+  backups(
+    'النسخ الاحتياطي',
+    'احفظ نسخة من بياناتك، أو رجّع نسخة قديمة',
+    Icons.backup_outlined,
+  ),
+  license('التفعيل', 'مدة تفعيل البرنامج على الكمبيوتر ده', Icons.key_outlined);
 
-/// The admin's settings, one part at a time.
+  const SettingsPart(this.title, this.about, this.icon);
+  final String title, about;
+  final IconData icon;
+}
+
+/// The admin's settings: all the parts, then one of them at a time.
 class SettingsPage extends StatefulWidget {
   const SettingsPage({
     super.key,
@@ -25,9 +66,11 @@ class SettingsPage extends StatefulWidget {
     required this.book,
     required this.shop,
     required this.phones,
+    required this.imports,
     this.backups,
     this.host,
     this.drive,
+    this.part,
   });
 
   final UserBook users;
@@ -36,87 +79,99 @@ class SettingsPage extends StatefulWidget {
   final AccountBook book;
   final ShopBook shop;
   final PhoneBook phones;
+  final ImportBook imports;
   final Backups? backups;
   final PhoneHost? host;
   final DriveKeeper? drive;
+
+  /// The one to begin with.
+  final SettingsPart? part;
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
 }
 
 class _SettingsPageState extends State<SettingsPage> {
-  var _part = _Part.users;
+  late var _part = widget.part;
+
+  bool _has(SettingsPart part) => switch (part) {
+    SettingsPart.phones => widget.host != null,
+    SettingsPart.owner => widget.host != null && widget.drive != null,
+    SettingsPart.backups => widget.backups != null,
+    SettingsPart.license => LicenseScope.of(context) != null,
+    _ => true,
+  };
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      const SizedBox(height: 12),
-      SegmentedButton(
-        showSelectedIcon: false,
-        segments: [
-          const ButtonSegment(
-            value: _Part.users,
-            label: Text('المستخدمين والصلاحيات'),
-          ),
-          const ButtonSegment(
-            value: _Part.accounts,
-            label: Text('الخطوط والمكن والمناديب'),
-          ),
-          const ButtonSegment(
-            value: _Part.printing,
-            label: Text('المحل والطابعات'),
-          ),
-          if (widget.host != null)
-            const ButtonSegment(value: _Part.phones, label: Text('الموبايلات')),
-          if (widget.host != null && widget.drive != null)
-            const ButtonSegment(
-              value: _Part.owner,
-              label: Text('صاحب المحل وDrive'),
+  Widget build(BuildContext context) {
+    final part = _part;
+    if (part == null) {
+      return SingleChildScrollView(
+        padding: const EdgeInsets.only(top: 16),
+        child: EvenGrid(
+          least: 300,
+          children: [
+            for (final p in SettingsPart.values)
+              if (_has(p))
+                BigChoice(
+                  icon: p.icon,
+                  label: p.title,
+                  about: p.about,
+                  onTap: () => setState(() => _part = p),
+                ),
+          ],
+        ),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 12),
+        Row(
+          spacing: 14,
+          children: [
+            OutlinedButton.icon(
+              onPressed: () => setState(() => _part = null),
+              icon: const Icon(Icons.arrow_back),
+              label: const Text('كل الإعدادات'),
             ),
-          if (widget.backups != null)
-            const ButtonSegment(
-              value: _Part.backups,
-              label: Text('النسخ الاحتياطي'),
-            ),
-          if (LicenseScope.of(context) != null)
-            const ButtonSegment(value: _Part.license, label: Text('التفعيل')),
-        ],
-        selected: {_part},
-        onSelectionChanged: (chosen) => setState(() => _part = chosen.single),
-      ),
-      Expanded(
-        child: switch (_part) {
-          _Part.users => UsersPage(users: widget.users, admin: widget.admin),
-          _Part.accounts => AccountsPage(
-            ledger: widget.ledger,
-            book: widget.book,
-          ),
-          _Part.printing => PrintingPage(
-            shop: widget.shop,
-            admin: widget.admin,
-          ),
-          _Part.phones => PhonesPage(
-            host: widget.host!,
-            phones: widget.phones,
-            admin: widget.admin,
-          ),
-          _Part.owner => OwnerPage(
-            host: widget.host!,
-            drive: widget.drive!,
-            phones: widget.phones,
-            admin: widget.admin,
-          ),
-          _Part.license => LicenseSettings(
-            licensing: LicenseScope.of(context)!,
-          ),
-          _Part.backups => BackupPage(
-            backups: widget.backups!,
-            drive: widget.drive,
-            admin: widget.admin,
-          ),
-        },
-      ),
-    ],
-  );
+            Text(part.title, style: Theme.of(context).textTheme.titleLarge),
+          ],
+        ),
+        Expanded(child: _content(part)),
+      ],
+    );
+  }
+
+  Widget _content(SettingsPart part) => switch (part) {
+    SettingsPart.users => UsersPage(users: widget.users, admin: widget.admin),
+    SettingsPart.accounts => AccountsPage(
+      ledger: widget.ledger,
+      book: widget.book,
+    ),
+    SettingsPart.excel => ImportPage(book: widget.imports),
+    SettingsPart.printing => PrintingPage(
+      shop: widget.shop,
+      admin: widget.admin,
+    ),
+    SettingsPart.phones => PhonesPage(
+      host: widget.host!,
+      phones: widget.phones,
+      admin: widget.admin,
+    ),
+    SettingsPart.owner => OwnerPage(
+      host: widget.host!,
+      drive: widget.drive!,
+      phones: widget.phones,
+      admin: widget.admin,
+    ),
+    SettingsPart.license => LicenseSettings(
+      licensing: LicenseScope.of(context)!,
+    ),
+    SettingsPart.backups => BackupPage(
+      backups: widget.backups!,
+      drive: widget.drive,
+      admin: widget.admin,
+    ),
+  };
 }

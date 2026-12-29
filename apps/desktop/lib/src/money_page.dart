@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'customer_fields.dart';
 import 'form_dialog.dart';
+import 'pieces.dart';
 import 'words.dart';
 
 /// Records money on the accounts of [kinds]: choose the account, then the
@@ -14,12 +15,20 @@ class MoneyPage extends StatefulWidget {
   const MoneyPage({
     super.key,
     required this.kinds,
+    this.start,
+    this.onAdd,
     required this.user,
     required this.ledger,
     required this.book,
   });
 
   final Set<AccountKind> kinds;
+
+  /// The operation to begin with; the first of the account without one.
+  final OperationKind? start;
+
+  /// Opens where accounts are added, for who may.
+  final VoidCallback? onAdd;
   final SignedInUser user;
   final Ledger ledger;
   final AccountBook book;
@@ -53,12 +62,19 @@ class _MoneyPageState extends State<MoneyPage> {
               a,
         ]..sort((a, b) => a.kind.index.compareTo(b.kind.index));
         if (shown.isEmpty) {
-          return Center(
-            child: Text(
-              widget.user.isAdmin
-                  ? 'مفيش حسابات هنا لسه. ضيفها من الإعدادات'
-                  : 'مفيش حسابات هنا لسه. الأدمن يضيفها من الإعدادات',
-            ),
+          final add = widget.onAdd;
+          return EmptyHint(
+            add == null
+                ? 'مفيش حسابات هنا لسه. الأدمن يضيفها من الإعدادات.'
+                : 'مفيش حسابات هنا لسه. ضيفها واكتب رصيدها وابدأ سجّل عليها.',
+            icon: Icons.account_balance_wallet_outlined,
+            action: add == null
+                ? null
+                : FilledButton.icon(
+                    onPressed: add,
+                    icon: const Icon(Icons.add),
+                    label: const Text('ضيف حساب'),
+                  ),
           );
         }
         final chosen =
@@ -122,6 +138,7 @@ class _MoneyPageState extends State<MoneyPage> {
                         // amount is never saved on the wrong one.
                         key: ValueKey('record ${chosen.id}'),
                         account: chosen,
+                        start: widget.start,
                         balances: held,
                         ledger: widget.ledger,
                       ),
@@ -219,18 +236,51 @@ class _AccountTile extends StatelessWidget {
 
 /// What can be recorded, by the kind of account it starts from.
 enum _Form {
-  walletIn('استقبال تحويل', 'وصل المحفظة', 'العميل استلم', 1, -1, earns: true),
-  walletOut('إرسال تحويل', 'خرج من المحفظة', 'العميل دفع', -1, 1, earns: true),
-  service('خدمة', 'خرج من المكنة', 'العميل دفع', -1, 1, earns: true),
-  card('سحب فيزا', 'اتسحب من الفيزا', 'العميل استلم', 1, -1, earns: true),
-  topUp('شحن من الدرج', 'المبلغ', null, 1, -1),
-  cashIn('داخل', 'المبلغ', null, 1, 0),
-  cashOut('خارج', 'المبلغ', null, -1, 0),
-  agentTopUp('شحن من المندوب', 'المبلغ', null, -1, 0),
-  agentPayment('دفع للمندوب', 'المبلغ', null, 1, -1);
+  walletIn(
+    'استقبال تحويل',
+    'العميل حوّل لك وعايز كاش',
+    'وصل المحفظة',
+    'العميل استلم',
+    1,
+    -1,
+    earns: true,
+  ),
+  walletOut(
+    'إرسال تحويل',
+    'العميل دفع كاش وانت بتحوّل له',
+    'خرج من المحفظة',
+    'العميل دفع',
+    -1,
+    1,
+    earns: true,
+  ),
+  service(
+    'خدمة',
+    'شحن أو فاتورة للعميل من المكنة',
+    'خرج من المكنة',
+    'العميل دفع',
+    -1,
+    1,
+    earns: true,
+  ),
+  card(
+    'سحب فيزا',
+    'العميل سحب بالفيزا وعايز كاش',
+    'اتسحب من الفيزا',
+    'العميل استلم',
+    1,
+    -1,
+    earns: true,
+  ),
+  topUp('شحن من الدرج', 'حطيت فلوس من الدرج على المكنة', 'المبلغ', null, 1, -1),
+  cashIn('داخل', 'فلوس دخلت الدرج', 'المبلغ', null, 1, 0),
+  cashOut('خارج', 'مصروف أو فلوس خرجت من الدرج', 'المبلغ', null, -1, 0),
+  agentTopUp('شحن من المندوب', 'المندوب شحن لك مكنة', 'المبلغ', null, -1, 0),
+  agentPayment('دفع للمندوب', 'دفعت له من الدرج', 'المبلغ', null, 1, -1);
 
   const _Form(
     this.label,
+    this.about,
     this.first,
     this.second,
     this.accountSign,
@@ -238,12 +288,25 @@ enum _Form {
     this.earns = false,
   });
 
-  final String label, first;
+  /// What happened, as the person at the counter would say it.
+  final String label, about, first;
 
   /// The customer's side; null when the same amount moves on both.
   final String? second;
   final int accountSign, drawerSign;
   final bool earns;
+
+  OperationKind get kind => switch (this) {
+    walletIn => OperationKind.walletIn,
+    walletOut => OperationKind.walletOut,
+    service => OperationKind.machineService,
+    card => OperationKind.cardWithdrawal,
+    topUp => OperationKind.machineTopUp,
+    cashIn => OperationKind.cashIn,
+    cashOut => OperationKind.cashOut,
+    agentTopUp => OperationKind.agentTopUp,
+    agentPayment => OperationKind.agentPayment,
+  };
 
   bool get needsNote => this == cashIn || this == cashOut;
 
@@ -259,18 +322,8 @@ enum _Form {
   };
 
   /// The form an operation was recorded with, for those corrected in place.
-  static _Form? recording(OperationKind kind) => switch (kind) {
-    OperationKind.walletIn => walletIn,
-    OperationKind.walletOut => walletOut,
-    OperationKind.machineService => service,
-    OperationKind.cardWithdrawal => card,
-    OperationKind.machineTopUp => topUp,
-    OperationKind.agentTopUp => agentTopUp,
-    OperationKind.agentPayment => agentPayment,
-    OperationKind.cashIn => cashIn,
-    OperationKind.cashOut => cashOut,
-    _ => null,
-  };
+  static _Form? recording(OperationKind kind) =>
+      values.where((f) => f.kind == kind).firstOrNull;
 
   Future<String> record(
     Ledger ledger,
@@ -320,6 +373,7 @@ class _RecordForm extends StatefulWidget {
     super.key,
     required this.user,
     required this.account,
+    this.start,
     required this.balances,
     required this.ledger,
     required this.book,
@@ -327,6 +381,7 @@ class _RecordForm extends StatefulWidget {
 
   final SignedInUser user;
   final Account account;
+  final OperationKind? start;
   final Map<String, int> balances;
   final Ledger ledger;
   final AccountBook book;
@@ -336,7 +391,11 @@ class _RecordForm extends StatefulWidget {
 }
 
 class _RecordFormState extends State<_RecordForm> {
-  late _Form _form = _Form.of(widget.account.kind).first;
+  late _Form _form = () {
+    final all = _Form.of(widget.account.kind);
+    final start = widget.start == null ? null : _Form.recording(widget.start!);
+    return all.contains(start) ? start! : all.first;
+  }();
   final _first = TextEditingController();
   final _second = TextEditingController();
   final _note = TextEditingController();
@@ -442,15 +501,16 @@ class _RecordFormState extends State<_RecordForm> {
   Widget build(BuildContext context) => PageCard(
     title: 'عملية على ${widget.account.name}',
     children: [
-      Wrap(
-        spacing: 8,
-        runSpacing: 8,
+      EvenGrid(
+        least: 210,
         children: [
           for (final f in _Form.of(widget.account.kind))
-            ChoiceChip(
-              label: Text(f.label),
+            BigChoice(
+              icon: iconForKind(f.kind),
+              label: f.label,
+              about: f.about,
               selected: f == _form,
-              onSelected: (_) => setState(() {
+              onTap: () => setState(() {
                 _form = f;
                 _clear();
               }),
@@ -530,9 +590,14 @@ class _RecordFormState extends State<_RecordForm> {
         ),
       Align(
         alignment: AlignmentDirectional.centerStart,
-        child: FilledButton(
+        child: FilledButton.icon(
           onPressed: _busy ? null : _save,
-          child: const Text('تسجيل'),
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(200, 54),
+            textStyle: Theme.of(context).textTheme.titleMedium,
+          ),
+          icon: const Icon(Icons.check),
+          label: const Text('تسجيل'),
         ),
       ),
     ],
@@ -551,6 +616,7 @@ class _RecordFormState extends State<_RecordForm> {
     keyboardType: const TextInputType.numberWithOptions(decimal: true),
     textDirection: TextDirection.ltr,
     textAlign: TextAlign.end,
+    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
     textInputAction: TextInputAction.next,
     decoration: InputDecoration(labelText: label, suffixText: 'جنيه'),
   );
@@ -770,6 +836,7 @@ class OperationRow extends StatelessWidget {
     return Row(
       spacing: 12,
       children: [
+        IconGround(iconForKind(o.about), size: 34),
         SizedBox(width: 82, child: Text(_when(o.at))),
         Expanded(
           child: Column(
@@ -795,14 +862,12 @@ class OperationRow extends StatelessWidget {
           ),
         ),
         if (o.isPlain && o.canBeCancelledBy(user))
-          TextButton(
-            onPressed: () => _edit(context),
-            child: const Text('تعديل'),
-          ),
+          EditButton(onPressed: () => _edit(context)),
         if (o.canBeCancelledBy(user))
-          TextButton(
+          DeleteButton(
             onPressed: () => _cancel(context),
-            child: const Text('إلغاء'),
+            label: 'إلغاء',
+            icon: Icons.undo,
           ),
       ],
     );

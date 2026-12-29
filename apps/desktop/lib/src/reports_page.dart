@@ -3,19 +3,9 @@ import 'package:fonkhana_design/fonkhana_design.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'charts.dart';
+import 'days_choice.dart';
 import 'money_page.dart';
 import 'words.dart';
-
-enum _Period {
-  openDay('اليوم المفتوح'),
-  week('آخر 7 أيام'),
-  month('الشهر ده'),
-  lastMonth('الشهر اللي فات'),
-  chosen('من يوم ليوم');
-
-  const _Period(this.label);
-  final String label;
-}
 
 String _date(DateTime day) => '${day.day}/${day.month}/${day.year}';
 
@@ -30,84 +20,24 @@ class ReportsPage extends StatefulWidget {
 }
 
 class _ReportsPageState extends State<ReportsPage> {
-  var _period = _Period.openDay;
-
-  /// The first and the last day, both counted.
-  DateTimeRange? _days;
-  DateTime? _from, _to;
+  var _days = ChosenDays(Period.openDay);
   late var _report = _follow();
 
-  Stream<ShopReport> _follow() {
-    final now = DateTime.now();
-    final (from, to) = switch (_period) {
-      _Period.openDay => (null, null),
-      _Period.week => (DateTime(now.year, now.month, now.day - 6), null),
-      _Period.month => (DateTime(now.year, now.month), null),
-      _Period.lastMonth => (
-        DateTime(now.year, now.month - 1),
-        DateTime(now.year, now.month),
-      ),
-      _Period.chosen => (
-        _days!.start,
-        DateTime(_days!.end.year, _days!.end.month, _days!.end.day + 1),
-      ),
-    };
-    _from = from;
-    _to = to;
-    return widget.reports.watch(from: from, to: to);
-  }
-
-  Future<void> _choose(_Period period) async {
-    if (period == _Period.chosen) {
-      final now = DateTime.now();
-      final days = await showDateRangePicker(
-        context: context,
-        firstDate: DateTime(2020),
-        lastDate: now,
-        initialDateRange: _days,
-        initialEntryMode: DatePickerEntryMode.calendarOnly,
-        helpText: 'اختار أول يوم وآخر يوم',
-        saveText: 'اعرض',
-        builder: (context, picker) => Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520, maxHeight: 620),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: picker,
-            ),
-          ),
-        ),
-      );
-      if (days == null || !mounted) return;
-      _days = days;
-    }
-    setState(() {
-      _period = period;
-      _report = _follow();
-    });
-  }
+  Stream<ShopReport> _follow() =>
+      widget.reports.watch(from: _days.from, to: _days.to);
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       const SizedBox(height: 16),
-      Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          for (final p in _Period.values)
-            ChoiceChip(
-              label: Text(
-                p == _Period.chosen && _period == p
-                    ? 'من ${_date(_days!.start)} لـ ${_date(_days!.end)}'
-                    : p.label,
-              ),
-              showCheckmark: false,
-              selected: p == _period,
-              onSelected: (_) => _choose(p),
-            ),
-        ],
+      DaysChoice(
+        begins: Period.openDay,
+        chosen: _days,
+        onChosen: (days) => setState(() {
+          _days = days;
+          _report = _follow();
+        }),
       ),
       const SizedBox(height: 16),
       Expanded(
@@ -117,7 +47,11 @@ class _ReportsPageState extends State<ReportsPage> {
             if (snapshot.hasError) return Text(wordsFor(snapshot.error!));
             if (!snapshot.hasData) return const SizedBox();
             return SingleChildScrollView(
-              child: _Report(snapshot.requireData, from: _from, to: _to),
+              child: _Report(
+                snapshot.requireData,
+                from: _days.from,
+                to: _days.to,
+              ),
             );
           },
         ),

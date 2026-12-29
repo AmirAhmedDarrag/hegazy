@@ -288,6 +288,7 @@ void main() {
     await picture(tester, '31-license');
 
     // It ends while a window is open.
+    await press(tester, find.text('كل الإعدادات'));
     await press(tester, find.text('المستخدمين والصلاحيات'));
     await press(tester, find.text('مستخدم جديد'));
     now = day0.add(const Duration(days: 15));

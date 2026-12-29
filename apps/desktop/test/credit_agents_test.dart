@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fonkhana_data/fonkhana_data.dart';
 import 'package:fonkhana_desktop/src/shell.dart';
+import 'package:fonkhana_desktop/src/pieces.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support.dart';
@@ -25,7 +26,7 @@ void main() {
     await press(tester, section(Section.wallets));
     // Money given to the customer has nothing to pay later.
     expect(find.byType(FilterChip), findsNothing);
-    await press(tester, find.widgetWithText(ChoiceChip, 'إرسال تحويل'));
+    await press(tester, find.widgetWithText(BigChoice, 'إرسال تحويل'));
     await type(tester, 'خرج من المحفظة', '1000');
     await type(tester, 'العميل دفع', '1010');
     await press(tester, find.byType(FilterChip));

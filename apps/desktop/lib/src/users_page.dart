@@ -3,6 +3,7 @@ import 'package:fonkhana_design/fonkhana_design.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'form_dialog.dart';
+import 'pieces.dart';
 import 'user_form.dart';
 import 'words.dart';
 
@@ -145,7 +146,10 @@ class _UsersPageState extends State<UsersPage> {
           ),
           Expanded(
             child: chosen == null
-                ? const Center(child: Text('اختار مستخدم عشان تشوف صلاحياته'))
+                ? const EmptyHint(
+                    'اختار مستخدم عشان تشوف صلاحياته وتعدّلها.',
+                    icon: Icons.manage_accounts_outlined,
+                  )
                 : _UserPanel(
                     key: ValueKey(chosen.id),
                     users: widget.users,
@@ -291,7 +295,7 @@ class _UserPanelState extends State<_UserPanel> {
               children: [
                 Text(user.name, style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(width: 10),
-                OutlinedButton(onPressed: _edit, child: const Text('تعديل')),
+                EditButton(onPressed: _edit),
                 OutlinedButton(
                   onPressed: _password,
                   child: const Text('كلمة سر جديدة'),
@@ -307,7 +311,7 @@ class _UserPanelState extends State<_UserPanel> {
                     ),
                     child: Text(user.active ? 'إيقاف الحساب' : 'تشغيل الحساب'),
                   ),
-                  OutlinedButton(onPressed: _delete, child: const Text('مسح')),
+                  DeleteButton(onPressed: _delete),
                 ],
               ],
             ),

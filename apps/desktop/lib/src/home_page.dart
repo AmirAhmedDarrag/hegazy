@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'charts.dart';
 import 'money_page.dart';
+import 'pieces.dart';
+import 'settings_page.dart';
 import 'shell.dart';
 import 'words.dart';
 
@@ -17,6 +19,8 @@ class HomePage extends StatefulWidget {
     required this.repairs,
     required this.days,
     required this.reports,
+    required this.stock,
+    required this.users,
     required this.onOpen,
   });
 
@@ -26,7 +30,10 @@ class HomePage extends StatefulWidget {
   final RepairBook repairs;
   final DayBook days;
   final ReportBook reports;
-  final ValueChanged<Section> onOpen;
+  final StockBook stock;
+  final UserBook users;
+  final void Function(Section, {OperationKind? start, SettingsPart? part})
+  onOpen;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -93,6 +100,108 @@ class _HomePageState extends State<HomePage> {
   }
 
   bool _can(Permission p) => widget.user.can(p);
+
+  /// What is done most, each one press away.
+  Widget _actions() {
+    final wallets =
+        _can(Permission.vodafoneRecord) || _can(Permission.instapayRecord);
+    final actions = [
+      if (_can(Permission.salesRecord))
+        ('بيع جديد', Icons.shopping_cart_outlined, Section.sales, null),
+      if (wallets)
+        for (final (label, kind) in [
+          ('استقبال تحويل', OperationKind.walletIn),
+          ('إرسال تحويل', OperationKind.walletOut),
+        ])
+          (label, iconForKind(kind), Section.wallets, kind),
+      if (_can(Permission.machinesRecord))
+        for (final (label, kind) in [
+          ('خدمة مكنة', OperationKind.machineService),
+          ('سحب فيزا', OperationKind.cardWithdrawal),
+        ])
+          (label, iconForKind(kind), Section.machines, kind),
+      if (_can(Permission.repairsRecord))
+        (
+          'استلام صيانة',
+          Icons.build_outlined,
+          Section.repairs,
+          OperationKind.repairPayment,
+        ),
+      if (_can(Permission.creditRecord))
+        ('تحصيل آجل', Icons.schedule_outlined, Section.credit, null),
+      if (_can(Permission.cashRecord))
+        (
+          'تسجيل مصروف',
+          Icons.payments_outlined,
+          Section.cash,
+          OperationKind.cashOut,
+        ),
+    ];
+    return EvenGrid(
+      least: 190,
+      children: [
+        for (final (label, icon, section, start) in actions)
+          BigChoice(
+            icon: icon,
+            label: label,
+            onTap: () => widget.onOpen(section, start: start),
+          ),
+      ],
+    );
+  }
+
+  late final _items = widget.stock.watchItems();
+  late final _staff = widget.users.watchAll(by: widget.user.id);
+
+  /// What a new shop does first. It goes once there is something to work with.
+  Widget _firstSteps(List<Account> accounts) => _follow(_items, (items) {
+    final opened = accounts.any(
+      (a) => a.kind == AccountKind.line || a.kind == AccountKind.machine,
+    );
+    if (opened && items.isNotEmpty) return const SizedBox();
+    return _follow(
+      _staff,
+      (staff) => Padding(
+        padding: const EdgeInsets.only(bottom: 20),
+        child: PageCard(
+          title: 'ابدأ من هنا',
+          children: [
+            EvenGrid(
+              least: 260,
+              children: [
+                for (final (label, about, part, done) in [
+                  (
+                    'دخّل بياناتك من إكسل',
+                    'البضاعة والأرصدة والعملا مرة واحدة',
+                    SettingsPart.excel,
+                    items.isNotEmpty,
+                  ),
+                  (
+                    'أو ضيف خطوطك ومكنك',
+                    'واحد واحد، برصيد أول المدة',
+                    SettingsPart.accounts,
+                    opened,
+                  ),
+                  (
+                    'ضيف الموظفين',
+                    'كل واحد باسمه وكلمة سره',
+                    SettingsPart.users,
+                    staff.length > 1,
+                  ),
+                ])
+                  BigChoice(
+                    icon: done ? Icons.check : part.icon,
+                    label: label,
+                    about: done ? 'تمام' : about,
+                    onTap: () => widget.onOpen(Section.settings, part: part),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  });
 
   Widget _follow<T>(Stream<T> stream, Widget Function(T now) build) =>
       StreamBuilder(
@@ -218,10 +327,7 @@ class _HomePageState extends State<HomePage> {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  Text(
-                    wordsForStatus(r.status),
-                    style: const TextStyle(color: HColors.muted),
-                  ),
+                  StatusBadge(r.status),
                 ],
               ),
           ]);
@@ -233,10 +339,16 @@ class _HomePageState extends State<HomePage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 20,
         children: [
+          _actions(),
           _follow(
             _accounts,
-            (accounts) =>
+            (accounts) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (widget.user.isAdmin) _firstSteps(accounts),
                 _follow(_balances, (balances) => _money(accounts, balances)),
+              ],
+            ),
           ),
           if (charts.isNotEmpty)
             Row(

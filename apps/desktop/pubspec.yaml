@@ -2,7 +2,7 @@ name: fonkhana_desktop
 description: "Fonkhana desktop application."
 publish_to: none
 resolution: workspace
-version: 0.2.0+6
+version: 0.3.0+7
 
 environment:
   sdk: ^3.14.3

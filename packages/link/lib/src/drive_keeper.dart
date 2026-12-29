@@ -71,7 +71,7 @@ class DriveKeeper {
     this._file, {
     required this.client,
     this.onRemote,
-    this.every = const Duration(minutes: 2),
+    this.every = const Duration(minutes: 5),
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
 

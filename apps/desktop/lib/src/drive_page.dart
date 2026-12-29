@@ -191,8 +191,8 @@ class _OwnerPageState extends State<OwnerPage> {
       builder: (dialog) => AlertDialog(
         title: const DialogTitle('فصل Google Drive؟'),
         content: const Text(
-          'المتابعة من بره المحل والنسخ اليومية على Drive هتقف. '
-          'النسخ القديمة هتفضل في الحساب.',
+          'المتابعة من بره المحل وتحديث النسخة اللي على Drive هيقفوا. '
+          'آخر نسخة هتفضل في الحساب.',
         ),
         actions: [
           TextButton(
@@ -284,7 +284,7 @@ class _OwnerPageState extends State<OwnerPage> {
       return [
         const Text(
           'بحساب Google للمحل: صاحب المحل يتابع من أي مكان بفرق حوالي 5 دقايق، '
-          'ونسخة احتياطية تتحفظ كل يوم بره الكمبيوتر. الملفات كلها مشفّرة.',
+          'ونسخة احتياطية واحدة بره الكمبيوتر، بتتحدّث لوحدها. الملفات مشفّرة.',
         ),
         Align(
           alignment: AlignmentDirectional.centerStart,
@@ -310,7 +310,7 @@ class _OwnerPageState extends State<OwnerPage> {
         ProblemText(wordsForDrive(problem)),
       if (_showCode) ...[
         const Text(
-          'رمز الاسترجاع: اكتبه على ورقة واحفظه بره الكمبيوتر. من غيره النسخ '
+          'رمز الاسترجاع: اكتبه على ورقة واحفظه بره الكمبيوتر. من غيره النسخة '
           'اللي على Drive ما تتفتحش لو الكمبيوتر ضاع.',
         ),
         SelectableText(

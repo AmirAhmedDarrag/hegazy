@@ -7,6 +7,7 @@ import 'form_dialog.dart';
 import 'barcode_strip.dart';
 import 'labels.dart';
 import 'money_page.dart';
+import 'pieces.dart';
 import 'paper_dialog.dart';
 import 'shop_scope.dart';
 import 'product_dialogs.dart';
@@ -197,8 +198,9 @@ class _ProductsPageState extends State<ProductsPage> {
         ),
         Expanded(
           child: _details == null
-              ? const Center(
-                  child: Text('امسح الباركود أو اختار صنف عشان تشوف تفاصيله'),
+              ? const EmptyHint(
+                  'امسح الباركود أو اختار صنف عشان تشوف تفاصيله.',
+                  icon: Icons.qr_code_scanner,
                 )
               : StreamBuilder(
                   key: ValueKey(_chosen),
@@ -383,7 +385,7 @@ class _Details extends StatelessWidget {
                         icon: const Icon(Icons.add),
                         label: const Text('بضاعة وصلت'),
                       ),
-                      OutlinedButton(
+                      EditButton(
                         onPressed: () => open(
                           EditProductDialog(
                             stock: stock,
@@ -391,7 +393,6 @@ class _Details extends StatelessWidget {
                             seesCost: user.can(Permission.costsView),
                           ),
                         ),
-                        child: const Text('تعديل'),
                       ),
                       if (item.section == ProductSection.accessory)
                         OutlinedButton(
@@ -412,9 +413,9 @@ class _Details extends StatelessWidget {
                         child: Text(item.active ? 'وقف الصنف' : 'رجّع الصنف'),
                       ),
                     if (records && user.can(Permission.cancel))
-                      OutlinedButton(
+                      DeleteButton(
                         onPressed: () => _delete(context),
-                        child: const Text('مسح الصنف'),
+                        label: 'مسح الصنف',
                       ),
                   ],
                 ),
@@ -444,36 +445,36 @@ class _Details extends StatelessWidget {
                       spacing: 12,
                       children: [
                         Expanded(
-                          child: Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: SelectableText(
-                              p.serial,
-                              textDirection: TextDirection.ltr,
-                            ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              SelectableText(
+                                p.serial,
+                                textDirection: TextDirection.ltr,
+                              ),
+                              if (p.cost case final cost?)
+                                Text(
+                                  'اتشرى بـ ${formatPounds(cost)}',
+                                  style: const TextStyle(color: HColors.muted),
+                                ),
+                            ],
                           ),
                         ),
-                        if (p.cost case final cost?) ...[
-                          const Text(
-                            'اتشرى بـ',
-                            style: TextStyle(color: HColors.muted),
-                          ),
-                          Amount(cost),
-                        ],
                         IconButton(
                           tooltip: 'ملصق',
                           onPressed: () => label(serial: p.serial),
                           icon: const Icon(Icons.qr_code_2_outlined),
                         ),
                         if (records) ...[
-                          TextButton(
+                          EditButton(
                             onPressed: () =>
                                 open(SerialDialog(stock: stock, piece: p)),
-                            child: const Text('تعديل السيريال'),
+                            label: 'تعديل السيريال',
                           ),
-                          TextButton(
+                          DeleteButton(
                             onPressed: () =>
                                 open(RemovePieceDialog(stock: stock, piece: p)),
-                            child: const Text('شيل'),
+                            label: 'شيل',
                           ),
                         ],
                       ],

@@ -135,6 +135,32 @@ String wordsForRepair(RepairEvent event) => switch (event) {
   RepairEvent.reopened => 'اتفتح تاني',
 };
 
+String wordsForAction(UserAction action) => switch (action) {
+  UserAction.signedIn => 'دخل البرنامج',
+  UserAction.itemAdded => 'ضاف صنف',
+  UserAction.itemEdited => 'عدّل صنف',
+  UserAction.itemStopped => 'وقّف صنف',
+  UserAction.itemResumed => 'رجّع صنف',
+  UserAction.itemDeleted => 'مسح صنف',
+  UserAction.repairEdited => 'عدّل صيانة',
+  UserAction.repairDeleted => 'مسح صيانة',
+  UserAction.accountAdded => 'ضاف حساب',
+  UserAction.accountEdited => 'عدّل حساب',
+  UserAction.accountClosed => 'قفل حساب',
+  UserAction.accountOpened => 'فتح حساب',
+  UserAction.accountDeleted => 'مسح حساب',
+  UserAction.customerAdded => 'ضاف عميل',
+  UserAction.customerEdited => 'عدّل عميل',
+  UserAction.customerDeleted => 'مسح عميل',
+  UserAction.userAdded => 'ضاف مستخدم',
+  UserAction.userEdited => 'عدّل مستخدم',
+  UserAction.userStopped => 'وقّف مستخدم',
+  UserAction.userResumed => 'شغّل مستخدم',
+  UserAction.userDeleted => 'مسح مستخدم',
+  UserAction.permissionsChanged => 'غيّر صلاحيات',
+  UserAction.passwordChanged => 'غيّر كلمة سر',
+};
+
 String wordsForDrive(DriveProblem problem) => switch (problem) {
   DriveProblem.notSetUp => 'النسخة دي من البرنامج لسه مش متجهزة لـGoogle Drive',
   DriveProblem.offline => 'مفيش إنترنت على الكمبيوتر',

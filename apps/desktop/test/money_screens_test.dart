@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fonkhana_data/fonkhana_data.dart';
 import 'package:fonkhana_desktop/src/shell.dart';
+import 'package:fonkhana_desktop/src/pieces.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support.dart';
@@ -76,7 +77,7 @@ void main() {
     await press(tester, section(Section.wallets));
     expect(find.text('8,000'), findsOneWidget, reason: 'the lines together');
     await press(tester, find.byKey(ValueKey(line2)));
-    await tester.tap(find.widgetWithText(ChoiceChip, 'استقبال تحويل'));
+    await tester.tap(find.widgetWithText(BigChoice, 'استقبال تحويل'));
     await tester.pump();
     await type(tester, 'وصل المحفظة', '1000');
     await type(tester, 'العميل استلم', '990');

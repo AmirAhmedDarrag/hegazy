@@ -6,6 +6,7 @@ import 'day_picker.dart';
 import 'form_dialog.dart';
 import 'money_page.dart';
 import 'paper_dialog.dart';
+import 'pieces.dart';
 import 'repair_papers.dart';
 import 'labels.dart';
 import 'scan_catcher.dart';
@@ -24,7 +25,15 @@ enum _Filter {
 
 /// Devices left for repair: taking them in, and giving them back.
 class RepairsPage extends StatefulWidget {
-  const RepairsPage({super.key, required this.user, required this.repairs});
+  const RepairsPage({
+    super.key,
+    required this.user,
+    required this.repairs,
+    this.receives = false,
+  });
+
+  /// Whether it opens with taking a device in.
+  final bool receives;
 
   final SignedInUser user;
   final RepairBook repairs;
@@ -41,6 +50,15 @@ class _RepairsPageState extends State<RepairsPage> {
   String? _chosen;
   Stream<Repair>? _repair;
   String? _problem;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.receives) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _receive();
+    });
+  }
 
   /// A search looks everywhere: who asks for a device does not know its state.
   Stream<List<Repair>> _follow() => widget.repairs.watchRepairs(
@@ -200,8 +218,10 @@ class _RepairsPageState extends State<RepairsPage> {
         ),
         Expanded(
           child: _repair == null
-              ? const Center(
-                  child: Text('امسح الاستيكر أو اختار جهاز عشان تشوفه'),
+              ? const EmptyHint(
+                  'امسح الاستيكر أو اختار جهاز عشان تشوفه.\n'
+                  'عميل سايب جهاز؟ دوس «استلام جهاز».',
+                  icon: Icons.build_outlined,
                 )
               : StreamBuilder(
                   key: ValueKey(_chosen),
@@ -263,7 +283,7 @@ class _RepairTile extends StatelessWidget {
         repair.details.customer,
         style: const TextStyle(color: HColors.muted),
       ),
-      trailing: Text(wordsForStatus(repair.status)),
+      trailing: StatusBadge(repair.status),
       onTap: onTap,
     ),
   );
@@ -388,10 +408,9 @@ class _Details extends StatelessWidget {
                           open(_PayDialog(repair: r, repairs: repairs)),
                       child: const Text('دفعة'),
                     ),
-                  OutlinedButton(
+                  EditButton(
                     onPressed: () =>
                         open(_DetailsDialog(repair: r, repairs: repairs)),
-                    child: const Text('تعديل'),
                   ),
                   OutlinedButton(
                     onPressed: () =>
@@ -405,9 +424,9 @@ class _Details extends StatelessWidget {
                     child: const Text('اتسجل غلط؟ افتحها تاني'),
                   ),
                 if (records && user.can(Permission.cancel))
-                  OutlinedButton(
+                  DeleteButton(
                     onPressed: () => _delete(context),
-                    child: const Text('مسح الصيانة'),
+                    label: 'مسح الصيانة',
                   ),
               ],
             ),

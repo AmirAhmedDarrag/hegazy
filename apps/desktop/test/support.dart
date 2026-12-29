@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fonkhana_data/fonkhana_data.dart';
 import 'package:fonkhana_desktop/main.dart';
 import 'package:fonkhana_desktop/src/licensing/licensing.dart';
+import 'package:fonkhana_desktop/src/pieces.dart';
 import 'package:fonkhana_desktop/src/shell.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -151,7 +152,7 @@ Future<void> record(
   String form,
   Map<String, String> fields,
 ) async {
-  await press(tester, find.widgetWithText(ChoiceChip, form));
+  await press(tester, find.widgetWithText(BigChoice, form));
   for (final MapEntry(:key, :value) in fields.entries) {
     await type(tester, key, value);
   }
